@@ -7,14 +7,17 @@ if: >-
 
 ## User Privileges
 
-* Create a dedicated user in Bamboo for <code class="expression">space.vars.OIM</code>. This user should not be used to perform any manual operations from the Bamboo user interface. This user is referred to as the **Integration User** throughout the documentation.
-* The Integration User must have at least **Read** permission for the Deployment Projects and Environments that need to be synchronized.
-* Users can authenticate using a **Personal Access Token (PAT)** (recommended) or **Basic Authentication**. Refer to the [Appendix](#appendix) for details on generating a PAT or enabling basic authentication.
+* Configure a dedicated Bamboo user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space.vars.OIM</code>. This user shouldn't perform any other action from Bamboo's user interface. This user is referred to as the **Integration User** throughout the documentation.
+* **Required permissions**:
+  * At least **Read** permission for the Deployment Projects and Environments that need to be synchronized.
+* Users can authenticate using a **Personal Access Token (PAT)** (recommended) or **Basic Authentication**.
+  * Refer to the [Appendix](#appendix) for details on generating a PAT or enabling basic authentication.
 
 ## API Rate Limiting
 
 * In Bamboo Data Center, REST API rate limiting can be configured under **Bamboo Administration > Security > Rate Limiting**.
-* To avoid synchronization delays or API throttling during high-frequency polling, it is recommended to add the dedicated integration user to the **Rate Limiting Exemptions** allowlist or increase the request threshold. Refer to [How to Configure Rate Limiting Exemptions in Bamboo](#how-to-configure-rate-limiting-exemptions-in-bamboo) for step-by-step instructions.
+* To avoid synchronization delays or API throttling during high-frequency polling, it is recommended to add the dedicated integration user to the **Rate Limiting Exemptions** allowlist or increase the request threshold.
+  * Refer to [How to Configure Rate Limiting Exemptions in Bamboo](#how-to-configure-rate-limiting-exemptions-in-bamboo) for step-by-step instructions.
 
 # System Configuration
 
@@ -26,17 +29,14 @@ Refer to the screenshot given below for reference:
   <img src="../assets/Bamboo_System_Configuration.png" width="1200" alt="Bamboo System Configuration"/>
 </p>
 
-## Bamboo System Form Details
-
-| Field Name | When is the field visible | Description |
+| Field Name | When field is visible on the System form | Description |
 | --- | --- | --- |
 | **System Name** | Always | Provide a unique name for the Bamboo system instance. |
-| **Instance URL** | Always | Provide the base URL of the Bamboo instance. For example: `http://{hostname}:{port}` or `https://bamboo.yourcompany.com`. |
+| **Instance URL** | Always | Provide the base URL of the Bamboo instance. For example: `http://{hostname}:{port}`. |
 | **Authentication Type** | Always | Select the authentication method: <br> • **Personal Access Token** (Recommended): Authenticates via Bearer token. <br> • **Basic Authentication**: Authenticates via username and password. |
 | **Username** | Always | Provide the username of the dedicated user configured to communicate with the Bamboo instance. |
 | **Password** | When Authentication Type is **Basic Authentication** | Provide the password for the specified user to access the Bamboo instance. |
 | **Personal Access Token** | When Authentication Type is **Personal Access Token** | Provide the Personal Access Token (PAT) generated in Bamboo for the specified user. Refer to [How to Generate a Personal Access Token in Bamboo](#how-to-generate-a-personal-access-token-in-bamboo). |
-| **Base URL for Remote Link** | Always | Provide an alternate base URL for the Bamboo instance if links to Bamboo entities should use a different host or public domain than the configured Instance URL. <br> **Note**: If left blank, the configured Instance URL is used to generate remote links. |
 
 If the system is deployed on HTTPS and a self-signed certificate is used, then you will have to import the SSL Certificate to be able to access the system from <code class="expression">space.vars.OIM</code>. Click [Import SSL Certificates](../getting-started/ssl-certificate-configuration.md) to learn how to import SSL certificate.
 
@@ -52,7 +52,9 @@ In Bamboo, **Deployment Projects** represent parent projects, and **Environments
 
 # Integration Configuration
 
-Set a time to synchronize data between Bamboo and the target system. Also, define parameters and conditions, if any, for integration. Click [Integration Configuration](../integrate/integration-configuration.md) to learn the step-by-step process to configure an integration between two systems.
+Set a time to synchronize data between Bamboo and the target system. Also, define parameters and conditions, if any, for integration.
+
+Click [Integration Configuration](../integrate/integration-configuration.md) to learn the step-by-step process to configure an integration between two systems.
 
 <p align="center">
   <img src="../assets/Bamboo_Integration_Configuration.png" width="1200" alt="Bamboo Integration Configuration"/>
@@ -85,17 +87,22 @@ Criteria-based synchronization is **not supported** for Bamboo Deployment Result
 
 Personal Access Token (PAT) authentication using a Bearer token is the recommended authentication method.
 
+<p align="center">
+  <img src="../assets/Bamboo_PAT_Generation.png" width="1200" alt="Bamboo Personal Access Token Generation"/>
+</p>
+
 1. Log in to your Bamboo Data Center instance.
 2. Click your profile avatar in the top-right corner and select **Profile** or **Personal Access Tokens**.
 3. Under the **Personal Access Tokens** tab, click **Create token**.
-4. Provide a descriptive name for the token (e.g., `OpsHub Integration Token`) and set an appropriate expiration policy.
-5. Click **Create**.
-6. Copy the generated token immediately and store it securely. Use this token in the **Personal Access Token** field in <code class="expression">space.vars.OIM</code>.
+4. Provide a descriptive **Token name** (e.g., `OpsHub Integration Token`).
+5. Under **Permissions**, ensure **Read permissions** is selected so the token is allowed to read data from Bamboo (or select **Same as user** to inherit the integration user's permissions).
+6. Under **Expiry**, select an appropriate expiration policy (e.g., **Do not expire**).
+7. Click **Create**.
+8. Copy the generated token immediately and store it securely. Use this token in the **Personal Access Token** field in <code class="expression">space.vars.OIM</code>.
 
 ## How to Enable Basic Authentication for API Calls in Bamboo
 
-> [!WARNING]
-> Atlassian marks Basic authentication over REST API as insecure and recommends using Personal Access Tokens instead. Basic authentication must be explicitly enabled by a Bamboo administrator.
+> **Note**: Atlassian marks Basic authentication over REST API as insecure and recommends using Personal Access Tokens instead. Basic authentication must be explicitly enabled by a Bamboo administrator.
 
 <p align="center">
   <img src="../assets/Bamboo_Admin_Authentication.png" width="1200" alt="Bamboo Administration Authentication Methods"/>
