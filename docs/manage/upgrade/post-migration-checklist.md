@@ -640,8 +640,6 @@ To address this and align with modern standards:
 **Applicable When**
 
 * System: Jira
-* Entity: Test Execution
-* Field: Step Results
 * Scenario: Applicable only when the Jira deployment type is Cloud and Zephyr Scale is selected as the test management plugin.
 
 **Actions**
