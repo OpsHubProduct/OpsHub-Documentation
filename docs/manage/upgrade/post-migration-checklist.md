@@ -632,3 +632,18 @@ To address this and align with modern standards:
 * ReadyOne authentication has been migrated to OAuth to:
   * Eliminate the dependency on the ReadyOne service.
   * Align with modern security and authentication standards.
+
+
+
+# Migrating <code class="expression">space.vars.OIM</code> version to 7.242 or above
+
+**Applicable When**
+
+* System: Jira
+* Entity: Test Execution
+* Field: Step Results
+* Scenario: Applicable only when the Jira deployment type is Cloud and Zephyr Scale is selected as the test management plugin.
+
+**Actions**
+
+* Provide the Zephyr Scale Extension ID for the Jira instance in the system configuration. For instructions on obtaining the Extension ID, refer to the [Zephyr Scale Extension ID](../../connectors/jirazephyrscale.md#zephyr-scale-extension-id)   section.
