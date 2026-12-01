@@ -27,7 +27,7 @@ Connector responsibility:
 - Call the end system API to retrieve property metadata for:
     - Given `projectId`
     - Given `elementTypeId`
-    - Optional `metaType`
+    - Optional `type`
     - Optional `stereotypes`
 - Convert the response into `MbsePropertyMeta` format.
 - Return complete and accurate metadata definitions.
@@ -40,7 +40,7 @@ Connector responsibility:
 GET: /mbse/api/1.0/properties
     ?projectId={projectId}
     &elementTypeId={elementTypeId}
-    &metaType={metaType}
+    &type={type}
     &stereotypes={stereotypes}
 ```
 
@@ -52,7 +52,7 @@ GET: /mbse/api/1.0/properties
 |----------------|-----------|--------------|-------------|
 | projectId      | True      | String       | ID of the project. |
 | elementTypeId  | True      | String       | ID of the element type as defined in element types JSON. |
-| metaType       | False     | String       | UML metatype of the element (e.g., `uml:Class`, `uml:Signal`). |
+| type       | False     | String       | UML type of the element (e.g., `uml:Class`, `uml:Signal`). |
 | stereotypes    | False     | List<String> | Qualified names or names provided in element types JSON for stereotypes. |
 
 ---
@@ -62,11 +62,11 @@ GET: /mbse/api/1.0/properties
 1. Metadata must be scoped to:
     - `projectId`
     - `elementTypeId`
-2. If `metaType` is provided:
-    - Return properties applicable to that UML metatype.
+2. If `type` is provided:
+    - Return properties applicable to that UML type.
 3. If `stereotypes` are provided:
     - Return stereotype-specific properties.
-4. If neither `metaType` nor `stereotypes` are provided:
+4. If neither `type` nor `stereotypes` are provided:
     - Return base properties applicable to the element type.
 5. The response must include:
     - Data type information
@@ -185,13 +185,13 @@ projectId=123
 &elementTypeId=Block
 ```
 
-### Get Property Metadata for Specific Metatype and Stereotype
+### Get Property Metadata for Specific type and Stereotype
 
 ```bash
 GET /mbse/api/1.0/properties?
 projectId=123
 &elementTypeId=Block
-&metaType=uml:Class
+&type=uml:Class
 &stereotypes=SysML::Blocks::Block
 ```
 

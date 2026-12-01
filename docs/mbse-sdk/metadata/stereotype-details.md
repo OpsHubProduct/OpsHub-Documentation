@@ -11,7 +11,7 @@ API Name: Stereotypes – Get Details
 
 # Overview
 
-This API returns stereotype metadata for a given UML metatype and list of stereotypes.
+This API returns stereotype metadata for a given UML type and list of stereotypes.
 
 MBSE Core uses this API to:
 
@@ -22,7 +22,7 @@ MBSE Core uses this API to:
 
 Connector responsibility:
 
-- For the given `metaType` and `stereotypes`:
+- For the given `type` and `stereotypes`:
     1. Load stereotype definitions from the end system.
     2. Resolve stereotype IDs if required.
     3. Fetch tag definitions associated with those stereotypes.
@@ -36,7 +36,7 @@ Connector responsibility:
 ```bash
 GET: /mbse/api/1.0/stereotypes
     ?projectId={projectId}
-    &metaType={metaType}
+    &type={type}
     &stereotypes={stereotypes}
     &expandTags={expandTags}
 ```
@@ -48,7 +48,7 @@ GET: /mbse/api/1.0/stereotypes
 | Name        | Mandatory | Type          | Description |
 |-------------|-----------|--------------|-------------|
 | projectId   | True      | String       | ID of the project. |
-| metaType    | True      | String       | UML metatype of the element (e.g., `uml:Class`, `uml:Signal`). |
+| type    | True      | String       | UML type of the element (e.g., `uml:Class`, `uml:Signal`). |
 | stereotypes | True      | List<String> | Qualified names or names defined in element types JSON for stereotypes. |
 | expandTags  | False     | Boolean      | If `true`, include tag definitions in the response. If `false`, return stereotype details without tag definitions. |
 
@@ -58,7 +58,7 @@ GET: /mbse/api/1.0/stereotypes
 
 1. The response must be scoped to:
     - `projectId`
-    - `metaType`
+    - `type`
 2. Only the requested stereotypes must be returned.
 3. If `expandTags = true`:
     - Include tag definitions (`tagDefinitions`) for each stereotype.
@@ -160,7 +160,7 @@ If `TIME_UNIT` is used, the `timeUnit` value must be one of the following:
 | HTTP Status | Description |
 |------------|-------------|
 | 400        | Invalid request parameters. |
-| 404        | Project or metatype not found. |
+| 404        | Project or type not found. |
 | 500        | Internal server error while fetching stereotype metadata. |
 
 ---
@@ -172,7 +172,7 @@ If `TIME_UNIT` is used, the `timeUnit` value must be one of the following:
 ```bash
 GET /mbse/api/1.0/stereotypes?
 projectId=123
-&metaType=uml:Class
+&type=uml:Class
 &stereotypes=SysML::Blocks::Block
 &expandTags=true
 ```
