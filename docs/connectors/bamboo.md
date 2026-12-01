@@ -8,8 +8,8 @@ if: >-
 ## User Privileges
 
 * Configure a dedicated Bamboo user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space.vars.OIM</code>. This user shouldn't perform any other action from Bamboo's user interface. This user is referred to as the **Integration User** throughout the documentation.
-* **Required permissions**:
-  * At least **Read** permission for the Deployment Projects and Environments that need to be synchronized.
+* **Minimum required permissions**:
+  * **Read** permission for the Deployment Projects and Environments that need to be synchronized.
 * Users can authenticate using a **Personal Access Token (PAT)** (recommended) or **Basic Authentication**.
   * Refer to the [Appendix](#appendix) for details on generating a PAT or enabling basic authentication.
 
@@ -48,7 +48,11 @@ Map the fields between Bamboo and the target system to ensure that the data betw
   <img src="../assets/Bamboo_Mapping_Configuration.png" width="1200" alt="Bamboo Mapping Configuration"/>
 </p>
 
-In Bamboo, **Deployment Projects** represent parent projects, and **Environments** represent child projects. While configuring mapping, you can select the project scope at the parent project level (Deployment Project) or at the child project level (Environment).
+In Bamboo, **Deployment Projects** represent parent projects, and **Environments** represent child projects. For example, in the screenshot below, **Test Deployment Project** is the parent Deployment Project, and **Dev Environment**, **QA Environment**, and **Prod Environment** are its child projects (Environments). While configuring mapping, you can select the project scope at either the parent project level (Deployment Project) or the child project level (Environment).
+
+<p align="center">
+  <img src="../assets/Bamboo_Project_Hierarchy.png" width="1200" alt="Bamboo Deployment Project and Environment Hierarchy"/>
+</p>
 
 # Integration Configuration
 
