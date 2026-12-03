@@ -114,7 +114,7 @@ Our security practices are aligned with widely accepted standards and frameworks
             <td>Spring Framework Improper Path Limitation in XsltView (<a href="https://github.com/advisories/GHSA-pc63-qcmh-9cmg">GHSA-pc63-qcmh-9cmg</a>)</td>
             <td>Not directly impacted as we do not use XsltView in our product.</td>
             <td>7.238</td>
-            <td>Nov 2026</td>
+            <td>Dec 2026</td>
         </tr>
         <tr>
             <td>Third party</td>
@@ -122,7 +122,15 @@ Our security practices are aligned with widely accepted standards and frameworks
             <td>Spring Framework Server Sent Event stream corruption while rendering fragments (<a href="https://github.com/advisories/GHSA-j9f9-w8pj-32f8">GHSA-j9f9-w8pj-32f8</a>)</td>
             <td>Not directly impacted as we do not use the affected classes in our product.</td>
             <td>7.238</td>
-            <td>Nov 2026</td>
+            <td>Dec 2026</td>
+        </tr>
+        <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Uncontrolled Memory Allocation During Google Guava Collection Deserialization (<a href="https://github.com/advisories/GHSA-xxph-c9ww-hj94">GHSA-xxph-c9ww-hj94</a>)</td>
+            <td>Not directly impacted as we do not use the affected classes in our product.</td>
+            <td>7.241</td>
+            <td>Dec 2026</td>
         </tr>
     </tbody>
 </table>
