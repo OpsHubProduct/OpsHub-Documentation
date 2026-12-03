@@ -107,7 +107,7 @@ Given below are the systems supported currently by <code class="expression">spac
         </tr>
         <tr>
             <td>10</td>
-            <td>Broadcom Service Desk Manager*</td>
+            <td>Broadcom Service Desk Manager</td>
             <td>alb-165</td>
             <td>Change Request, Incident, Problem, Issue</td>
             <td>Current state</td>
@@ -635,7 +635,7 @@ Given below are the systems supported currently by <code class="expression">spac
         </tr>
         <tr>
             <td>76</td>
-            <td>Windchill PLM*</td>
+            <td>Windchill PLM</td>
             <td>13.x</td>
             <td>Issue, Part, Change Request, and Engineering Material (each with associated Soft Types and Subtypes).
             </td>
