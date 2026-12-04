@@ -1779,7 +1779,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * Iteration level status update synchronization is not supported as of now for Test Run entity when the test type is Generic or Cucumber.
   * Synchronization of Test Step attachments larger than 20 MB is not supported due to the GraphQL payload size limitation.
   * Deletion and Rename of existing parameters in the `Dataset` field of the `Xray Test` entity is not supported.
-  * Reading and writing parameters directly at the Call Test step level is not supported due to Xray API limitations. As a workaround, Call Test parameters received from the source system will be imported directly into the `Dataset` field of the `Xray Test` entity that contains the Call Test step.
+  * Reading and writing parameters directly at the Call Test step level is not supported due to Xray API limitations.Call Test parameters received from the source system will be imported directly into the `Dataset` field of the `Xray Test` entity that contains the Call Test step.
 
 * **When Jira  [Xray] is source system:**
   * For Xray Test, Test Execution, Test Set, Test Plan and Precondition entities, criteria will not work on Xray fields. Criteria can be given only on Jira fields as JQL query for these entities.
