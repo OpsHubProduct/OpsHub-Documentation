@@ -1901,10 +1901,14 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 **Known Limitations**
 
 * **Due to API limitation:**
-  * Synchronization of the 'Parameter' (which can be used in the 'steps' field in Xray Test entity) is not possible.
   * Synchronization of the Sub Test Execution entity is not supported.
   * Iteration level status update synchronization is not supported as of now for Test Run entity when the test type is Generic or Cucumber.
   * Synchronization of Test Step attachments larger than 20 MB is not supported due to the GraphQL payload size limitation.
+  * Deletion and Rename of existing parameters in the `Dataset` field of the `Xray Test` entity is not supported.
+  * Reading and writing parameters directly at the Call Test step level is not supported. Therefore, these parameters will be synchronized to the `Dataset` field of the Xray Test that contains the Call Test step.
+    * **Example:** 
+      * Consider two test cases, `TC1` and `TC2`. When test step present in `TC1` is added as a Call Test step in `TC2`, Xray allows users to add additional parameters to this Call Test step through the UI. However, these additional parameters are specific to the Call Test step and are not available in the Dataset of either `TC1` or `TC2`. 
+      * If the source system contains such additional parameters, they will be added to the `Dataset` field of `TC2` instead of the Call Test step within `TC2`.
   * **Test Plan Folder entity:**
     * Remote URL is not supported as the GUID of the folder is not exposed by any public Xray API. The remote id of the folder is its display id (`<Test Plan id>::<folder name>`).
 * **When Jira  [Xray] is source system:**
@@ -1929,7 +1933,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * For syncing the `Test Run` entity's step Results, the user should create below custom field of type `Text (Single Line)` with the specific given name in the Xray Test Step which is: `OH_Test_Step_Id`. Refer to [Project Settings: Test Step Fields](https://docs.getxray.app/display/XRAYCLOUD/Project+Settings%3A+Test+Step+Fields) section for details.
   * For syncing the Test Run, this custom field of type `Text (Single Line)` needs to be created in the Test Run: `OH_Last_Update`. Make sure to select all the test types in the `Test Type` selection while creating this field. Refer to [Project Settings: Test Run Custom Fields](https://docs.getxray.app/display/XRAYCLOUD/Project+Settings%3A+Test+Run+Custom+Fields) section for details.
   * For Xray Test, Test Execution, Test Set, Test Plan and Precondition entities, target lookup will not work on Xray fields. Target lookup can be given only on Jira fields as JQL query for these entities.
-
+  
 **Known Behavior**
 
 **When Jira  [Xray] is target system:**
@@ -1944,6 +1948,26 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * Only logical delete is supported. The logical delete can be set up on the `path` field of the folder and the default value selected for the `path` will be updated in the target for the deleted entities. 
   * The Test Plan is a mandatory link of the Test Plan Folder entity ("Parent Test Plan").
   * A folder does not have a unique id in Xray. The display id distinguished the folder as `<Test Plan id>::<folder name>`. For example, a folder named "AutomationTesting1" under Test Plan with id "3112200" will show the display id as "3112200::AutomationTesting1".
+  * For the `Dataset` field of the `Xray Test` entity, any parameter name ending with an asterisk (`*`) will be treated as a combinatorial parameter. The dataset rows will be expanded based on all possible combinations of the combinatorial parameter values.
+
+    **Example:**
+    Dataset values received from the source system:
+
+    | Browser* | OS*     |
+        | -------- | ------- |
+    | Chrome   | Windows |
+    | Firefox  | Linux   |
+
+    Dataset values synchronized to Jira [Xray]:
+
+    | Browser  | OS      |
+        | -------- | ------- |
+    | Chrome   | Windows |
+    | Chrome   | Linux   |
+    | Firefox  | Windows |
+    | Firefox  | Linux   |
+
+    In this example, two source dataset rows are expanded into four dataset rows in the target system based on all possible combinations of the `Browser` and `OS` parameter values.
 
 **When Jira  [Xray] is source system:**
 
