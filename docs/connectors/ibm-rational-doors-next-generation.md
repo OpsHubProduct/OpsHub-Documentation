@@ -563,6 +563,28 @@ Let's say there is one stream `Stream A` and one changeset `Changeset A`. `Strea
   - The historical data artifacts which are copied/cloned from another artifacts will not be populated. There will be only one revision synchronized due to DOORS Next system behavior.
   - Any new comment and link added in the artifact will be synchronized by <code class="expression">space.vars.OIM</code>.
 
+### Links of module artifact and base artifact
+
+**End System behaviour**
+- In DOORS Next, an artifact in a module (module artifact) is bound to a base (core) artifact. The base artifact is shared by every module in which it is used.
+- A link can be added on the module artifact or on the base artifact. DOORS Next shows the links of both on the module artifact.
+
+**Synchronization behaviour**
+- This applies to every artifact in a module, including File and Diagram artifacts.
+- The links of a module artifact are synchronized together with the links of its base artifact, as DOORS Next shows them.
+  - A link that both the module artifact and the base artifact have is synchronized once.
+  - A link between the module artifact and its own base artifact is not synchronized.
+  - A link that another artifact has to the base artifact is synchronized under the reverse link type. For example, if artifact `E` has a `Link To` link to the base artifact, the module artifact has a `Link From` link to `E`.
+- A link added on the module artifact by <code class="expression">space.vars.OIM</code> is added on the module artifact only. The base artifact is not changed.
+- When a link is removed from a module artifact:
+  - If the link is on the module artifact, it is removed from the module artifact. If the base artifact has the same link, the base artifact keeps it.
+  - If the link is only on the base artifact, it is not removed and the synchronization does not fail. A warning is logged, as removing it would change every module in which the base artifact is used.
+
+  **For example** – Requirement `R1` in module `M1` is bound to base artifact `R1-B`. `R1` has a `Link To` link to `A`, and `R1-B` has `Link To` links to `A` and `B`.
+  - `R1` is synchronized with `Link To` links to `A` and `B`. The link to `A` is synchronized once.
+  - If the target removes the link to `B` from `R1`, the link stays on `R1-B` and a warning is logged.
+  - If the target removes the link to `A` from `R1`, it is removed from `R1` only. `R1-B` keeps its link to `A`, so `R1` still shows it in DOORS Next.
+
 ---
 
 **Multi-Project polling behavior**
@@ -652,12 +674,16 @@ In addition to above limitations, following are some limitations in synchronizat
   * Reason: After updating the review details, entity's last modified time does not update.
 * If **Tags** are edited after being synced, it will be synchronized to target system with next update.
   * Reason: After Tags are edited, entity's last modified time does not update.
+* If a link is added to or removed from the base artifact of a module artifact, it will be synchronized for the module artifact with the next update of the module artifact.
+  * Reason: After a link of the base artifact is changed, the module artifact's last modified time does not update.
 
 ## When DOORS Next is configured as target system
 
 In addition to the [Common Limitations](#common-limitations), the following are a few limitations in synchronization when DOORS Next system is configured as a target end system in integration.
 
 * If the entity of artifact format "Collection" is configured in the integration, then the creation of the entity with all the fields may result in the creation of an entity with the "Text" format.
+
+* A link that only the base artifact of a module artifact has is not removed when it is removed from the module artifact. A warning is logged and the synchronization does not fail. For more information, see [Links of module artifact and base artifact](#links-of-module-artifact-and-base-artifact).
 
 * Synchronization of the inline document is not supported for HTML field.
 
