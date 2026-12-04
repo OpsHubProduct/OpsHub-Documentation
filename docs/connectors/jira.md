@@ -1781,8 +1781,9 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * Deletion and Rename of existing parameters in the `Dataset` field of the `Xray Test` entity is not supported.
   * Deletion and Rename of existing parameters in the `Dataset` field of the `Xray Test` entity is not supported.
   * Reading and writing parameters directly at the Call Test step level is not supported. Therefore, these parameters will be synchronized to the `Dataset` field of the Xray Test that contains the Call Test step.
-    * **Example:** Consider two test cases, `TC1` and `TC2`. When test step present in `TC1` is added as a Call Test step in `TC2`, Xray allows users to add additional parameters to this Call Test step through the UI. However, these additional parameters are specific to the Call Test step and are not available in the Dataset of either `TC1` or `TC2`.
-    * If the source system contains such additional parameters, they will be added to the `Dataset` field of `TC2` instead of the Call Test step within `TC2`.
+    * **Example:** 
+      * Consider two test cases, `TC1` and `TC2`. When test step present in `TC1` is added as a Call Test step in `TC2`, Xray allows users to add additional parameters to this Call Test step through the UI. However, these additional parameters are specific to the Call Test step and are not available in the Dataset of either `TC1` or `TC2`.
+      * If the source system contains such additional parameters, they will be added to the `Dataset` field of `TC2` instead of the Call Test step within `TC2`.
     
 * **When Jira  [Xray] is source system:**
   * For Xray Test, Test Execution, Test Set, Test Plan and Precondition entities, criteria will not work on Xray fields. Criteria can be given only on Jira fields as JQL query for these entities.
