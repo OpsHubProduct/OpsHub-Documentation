@@ -1821,6 +1821,26 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 * For `Xray Test` and `Test Run` entities, step-level inline attachments/images will be synced at entity level when Jira is the target system.
 * For `Xray Test` and `Test Run` entities, step-level attachments will be synced at entity level when Jira is the target system.
 * For the `Dataset` field of the `Xray Test` entity, any parameter name ending with an asterisk (`*`) will be treated as a combinatorial parameter. The dataset rows will be expanded based on all possible combinations of the combinatorial parameter values.
+  
+  **Example:**
+  Dataset values received from the source system:
+
+  | Browser* | OS*     |
+    | -------- | ------- |
+  | Chrome   | Windows |
+  | Firefox  | Linux   |
+
+  Dataset values synchronized to Jira [Xray]:
+
+  | Browser  | OS      |
+    | -------- | ------- |
+  | Chrome   | Windows |
+  | Chrome   | Linux   |
+  | Firefox  | Windows |
+  | Firefox  | Linux   |
+
+  In this example, two source dataset rows are expanded into four dataset rows in the target system based on all possible combinations of the `Browser` and `OS` parameter values.
+
 ## QMetry plugin entities
 
 * `<code class="expression">space.vars.OIM</code>` supports four QMetry entities: Test Case, Test Scenario, Test Run, QMetry Test Execution (Only for QMetry Self-Managed).
