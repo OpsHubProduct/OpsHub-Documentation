@@ -1779,12 +1779,11 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * Iteration level status update synchronization is not supported as of now for Test Run entity when the test type is Generic or Cucumber.
   * Synchronization of Test Step attachments larger than 20 MB is not supported due to the GraphQL payload size limitation.
   * Deletion and Rename of existing parameters in the `Dataset` field of the `Xray Test` entity is not supported.
-  * Adding parameters directly to a Call Test is not supported for the `Xray Test` entity. Therefore, parameters of shared test steps in the source system will be added directly to the `Dataset` field of the `Xray Test` entity.
-  
+  * Reading and writing parameters directly at the Call Test step level is not supported due to Xray API limitations. As a workaround, Call Test parameters received from the source system will be imported directly into the `Dataset` field of the `Xray Test` entity that contains the Call Test step.
+
 * **When Jira  [Xray] is source system:**
   * For Xray Test, Test Execution, Test Set, Test Plan and Precondition entities, criteria will not work on Xray fields. Criteria can be given only on Jira fields as JQL query for these entities.
   * For Test Run entity, criteria configuration with [Storage type 'In End System'](../../integrate/criteria-information-storage.md) is not supported as the end system does not support query on text or boolean type of fields.
-  * For the `Dataset` field of the `Xray Test` entity, only current values of parameters and their corresponding dataset rows will be synchronized. Historic values will not be synchronized, as Xray does not provide change history for dataset parameters and their values through the API or UI.  
   * For all the Xray fields, only current values (present at the time of synchronization) will be synchronized. Historic (Audit/Revisions) values will not be synchronized to target system.
 
       * An additional update to any Jira field is required in the following cases:
@@ -1803,13 +1802,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * For syncing the `Test Run` entity's step Results, the user should create below custom field of type `Text (Single Line)` with the specific given name in the Xray Test Step which is: `OH_Test_Step_Id`. Refer to [Project Settings: Test Step Fields](https://docs.getxray.app/display/XRAYCLOUD/Project+Settings%3A+Test+Step+Fields) section for details.
   * For syncing the Test Run, this custom field of type `Text (Single Line)` needs to be created in the Test Run: `OH_Last_Update`. Make sure to select all the test types in the `Test Type` selection while creating this field. Refer to [Project Settings: Test Run Custom Fields](https://docs.getxray.app/display/XRAYCLOUD/Project+Settings%3A+Test+Run+Custom+Fields) section for details.
   * For Xray Test, Test Execution, Test Set, Test Plan and Precondition entities, target lookup will not work on Xray fields. Target lookup can be given only on Jira fields as JQL query for these entities.
-* For the `Dataset` field of the `Xray Test` entity, the following restrictions apply due to Xray Cloud API limitations:
-  * A maximum of 1,000 dataset rows (iterations) is supported.
-  * A maximum of 20 parameters (columns) per dataset is supported.
-  * Duplicate dataset rows are not supported.
-  * The parameter name must not exceed 64 characters.
-  * The parameter name must start with a letter or an underscore (`_`) and can only contain letters, numbers, single spaces between words, underscores (`_`), or hyphens (`-`).
-  
+
 **Known Behavior**
 
 **When Jira  [Xray] is target system:**
