@@ -476,11 +476,11 @@ Configure the following:
 
 #### Known behavior
 
-* Adding an external link takes extra requests to the end system on every create and update, so the synchronization is slower than storing the link in a field. It is recommended to use a field when one is available and an external link is not required.
+* To add or update the external link, <code class="expression">space.vars.OIM</code> makes a few additional requests to the end system when an entity is created or updated. If the end system has a field available for the Remote Entity Link and you do not need an external link, it is recommended to store it in that field.
 * When the URL of an entity changes, the external link shows the new URL only after the next update of that entity.
-* If you change the **Remote URL Identifier** later, <code class="expression">space.vars.OIM</code> adds a new external link with the new identifier. The link with the old identifier stays on the entity.
+* You can change the **Remote URL Identifier** at any time. After you change it, <code class="expression">space.vars.OIM</code> adds the external link again with the new identifier on the next update of the entity. The link with the old identifier stays on the entity.
 * If more than one integration adds an external link on the same entity, use a different **Remote URL Identifier** in each integration. Otherwise, the integrations overwrite each other's link.
-  * For example, in A ↔ B ↔ C, use one identifier on System B for the link to System A and another for the link to System C.
+  * For example, consider System B integrated with both System A and System C (A ↔ B ↔ C). The entity in System B gets two external links: one that opens the entity in System A and another that opens the entity in System C. Use a different identifier for each, such as **System A Link** and **System C Link**, so that <code class="expression">space.vars.OIM</code> updates each link separately.
 * If you also map the same link type in the relationship mapping, <code class="expression">space.vars.OIM</code> synchronizes this external link to the other system as well, like any other link.
 * [Search in Target Before Sync](#search-in-target-before-sync) feature cannot search for the target entity by a Remote Entity Link stored as an external link, as the end system APIs do not support searching entities by their external links. If you want <code class="expression">space.vars.OIM</code> to find the target entity by its Remote Entity Link, it is recommended to store the Remote Entity Link in a field and use that field in **Search in Target Before Sync**.
 
