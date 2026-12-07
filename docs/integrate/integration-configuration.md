@@ -441,9 +441,7 @@ Click the **Configure Advance** icon > Go to Advance Configuration pop-up > Sele
 
 ### Sync Remote Entity Link as an External Link
 
-Want to open the synchronized entity of the other system directly from the entity, without adding a field for its URL? <code class="expression">space.vars.OIM</code> can add its link as an external link on the entity. This feature is available for end systems in which an external link can have a name or comment.
-
-#### Use case
+*8Want to open the synchronized entity of the other system directly from the entity, without adding a field for its URL?** <code class="expression">space.vars.OIM</code> can add its link as an external link on the entity. This feature is available for end systems in which an external link can have a name or comment.
 
 For example:
 
@@ -484,7 +482,7 @@ Configure the following:
 * If more than one integration adds an external link on the same entity, use a different **Remote URL Identifier** in each integration. Otherwise, the integrations overwrite each other's link.
   * For example, in A ↔ B ↔ C, use one identifier on System B for the link to System A and another for the link to System C.
 * If you also map the same link type in the relationship mapping, <code class="expression">space.vars.OIM</code> synchronizes this external link to the other system as well, like any other link.
-* [Search in Target Before Sync](#search-in-target-before-sync) cannot find an entity by a Remote Entity Link stored as an external link. If you need this, store the Remote Entity Link in a field instead.
+* [Search in Target Before Sync](#search-in-target-before-sync) feature cannot search for the target entity by a Remote Entity Link stored as an external link, as the end system APIs do not support searching entities by their external links. If you want <code class="expression">space.vars.OIM</code> to find the target entity by its Remote Entity Link, it is recommended to store the Remote Entity Link in a field and use that field in **Search in Target Before Sync**.
 
 
 ## Search in Target Before Sync
