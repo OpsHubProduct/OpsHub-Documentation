@@ -467,13 +467,6 @@ Configure the following:
   <img src="../assets/Remote_link_as_external_link_configuration.png" width="400" />
 </p>
 
-#### How it works
-
-* <code class="expression">space.vars.OIM</code> adds one external link, named with the **Remote URL Identifier**, which opens the entity in the other system.
-* If the URL of the entity in the other system changes, <code class="expression">space.vars.OIM</code> updates the same link. It does not add a new one.
-* <code class="expression">space.vars.OIM</code> does not change the other external links on the entity.
-* If the link is deleted, <code class="expression">space.vars.OIM</code> adds it again on the next update of the entity.
-
 #### Known behavior
 
 * To add or update the external link, <code class="expression">space.vars.OIM</code> makes a few additional requests to the end system when an entity is created or updated. If the end system has a field available for the Remote Entity Link and you do not need an external link, it is recommended to store it in that field.
