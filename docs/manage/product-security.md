@@ -26,6 +26,22 @@ Our security practices are aligned with widely accepted standards and frameworks
         </tr>
     </thead>
     <tbody>
+<tr>
+            <td>Third party</td>
+            <td>Critical</td>
+            <td>Spring Framework Improper Path Limitation in XsltView (<a href="https://github.com/advisories/GHSA-pc63-qcmh-9cmg">GHSA-pc63-qcmh-9cmg</a>)</td>
+            <td>Not directly impacted as we do not use XsltView in our product.</td>
+            <td>7.238</td>
+            <td>7.242</td>
+        </tr>
+        <tr>
+            <td>Third party</td>
+            <td>Critical</td>
+            <td>Spring Framework Server Sent Event stream corruption while rendering fragments (<a href="https://github.com/advisories/GHSA-j9f9-w8pj-32f8">GHSA-j9f9-w8pj-32f8</a>)</td>
+            <td>Not directly impacted as we do not use the affected classes in our product.</td>
+            <td>7.238</td>
+            <td>7.242</td>
+        </tr>
         <tr>
             <td>Third party</td>
             <td>High</td>
@@ -62,19 +78,50 @@ Our security practices are aligned with widely accepted standards and frameworks
     <tbody>
         <tr>
             <td>Third party</td>
-            <td>Critical</td>
-            <td>Spring Framework Improper Path Limitation in XsltView (<a href="https://github.com/advisories/GHSA-pc63-qcmh-9cmg">GHSA-pc63-qcmh-9cmg</a>)</td>
-            <td>Not directly impacted as we do not use XsltView in our product.</td>
-            <td>7.238</td>
-            <td>Nov 2026</td>
+            <td>High</td>
+            <td>Google guava uncontrolled memory allocation during deserialization (<a href="https://github.com/advisories/GHSA-xxph-c9ww-hj94">GHSA-xxph-c9ww-hj94</a>)</td>
+            <td>Not directly impacted as we do not perform deserialization in our product.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
         </tr>
         <tr>
             <td>Third party</td>
-            <td>Critical</td>
-            <td>Spring Framework Server Sent Event stream corruption while rendering fragments (<a href="https://github.com/advisories/GHSA-j9f9-w8pj-32f8">GHSA-j9f9-w8pj-32f8</a>)</td>
-            <td>Not directly impacted as we do not use the affected classes in our product.</td>
-            <td>7.238</td>
-            <td>Nov 2026</td>
+            <td>High</td>
+            <td>Apache tomcat denial of service via HTTP (<a href="https://github.com/advisories/GHSA-v63r-6wjc-6qxc">GHSA-v63r-6wjc-6qxc</a>)</td>
+            <td>Not directly impacted as we do not expose unauthenticated HTTP endpoints in our product.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
+        </tr> 
+        <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache tomcat denial of service via HTTP upgrade memory leak (<a href="https://github.com/advisories/GHSA-7pw5-29rm-g4w8">GHSA-7pw5-29rm-g4w8</a>)</td>
+            <td>Not directly impacted as we do not expose unauthenticated HTTP endpoints in our product.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
+        </tr>
+        <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache tomcat denial of service via HTTP/2 initial connection handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-118233">CVE-2026-118233</a>)</td>
+            <td>Not directly impacted as we do not use HTTP/2 for connection in our product.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
+        </tr> 
+         <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache tomcat not releasing memory resource in HTTP/2 initial connection handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-116830">CVE-2026-116830</a>)</td>
+            <td>Not directly impacted as we do not use HTTP/2 for connection in our product.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
+        </tr> <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache tomcat not releasing memory resource via WebSocket (<a href="https://www.cve.org/CVERecord?id=CVE-2026-116600">CVE-2026-116600</a>)</td>
+            <td>Not directly impacted as we do not use Websockets in our product.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
         </tr>
     </tbody>
 </table>
