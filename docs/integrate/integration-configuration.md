@@ -441,7 +441,7 @@ Click the **Configure Advance** icon > Go to Advance Configuration pop-up > Sele
 
 ### Sync Remote Entity Link as an External Link
 
-*8Want to open the synchronized entity of the other system directly from the entity, without adding a field for its URL?** <code class="expression">space.vars.OIM</code> can add its link as an external link on the entity. This feature is available for end systems in which an external link can have a name or comment.
+**Want to open the synchronized entity of the other system directly from the entity, without adding a field for its URL?** <code class="expression">space.vars.OIM</code> can add its link as an external link on the entity. This feature is available for end systems in which an external link can have a name or comment.
 
 For example:
 
