@@ -26,7 +26,7 @@ Given below are the systems supported currently by <code class="expression">spac
         <tr>
             <th width="50" data-type="number">No.</th>
             <th width="180">System</th>
-            <th width="250">Versions Supported</th>
+            <th width="150">Versions Supported</th>
             <th>Entities Supported</th>
             <th width="200">Sync Mode</th>
             <th width="160">Formerly Known as</th>
@@ -658,7 +658,7 @@ Given below are the systems supported currently by <code class="expression">spac
             <td><strong>Current state:</strong> Folder, Phase Folder, Test Case, Test Execution<br><strong>Non-timestamp:</strong> Cycle, Phase</td>
             <td></td>
         </tr>
-<tr>
+        <tr>
             <td>79</td>
             <td>Zephyr Scale</td>
             <td>15.6.0 and above</td>
@@ -666,11 +666,8 @@ Given below are the systems supported currently by <code class="expression">spac
             <td><strong>Current state:</strong> Test Case, Test Plan, Test Cycle, Test Execution<br><strong>Non-timestamp:</strong> Folder, Environment</td>
             <td></td>
         </tr>
-
     </tbody>
 </table>
 
 
 (*) Professional services required for version specific certification. <br> (**) Professional services recommended due to modelling complexity.
-
-`
