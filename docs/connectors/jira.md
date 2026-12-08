@@ -1838,6 +1838,27 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 
   In this example, two source dataset rows are expanded into four dataset rows in the target system based on all possible combinations of the `Browser` and `OS` parameter values.
 
+* Dataset parameters for `Test Plan` and `Test Execution `entities linked to an `Xray Test entity` through **tests** linkage will be synced as a link property. This is because in Xray Cloud, these dataset parameters only apply when a `Test Plan` or `Test Execution` is linked to a `Xray Test` entity.
+  * To sync them, configure advanced XSLT mapping on the link properties as given below
+  ```xml
+  <xsl:for-each select="linkProps/Property">
+    <xsl:for-each select="*">
+      <xsl:choose>
+        <xsl:when test="name(.) = 'dataset'">
+          <dataset op_type="Parameters">
+            <xsl:copy-of select="com.opshub.eai.Parameter"/>
+          </dataset>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:element name="{name(.)}">
+            <xsl:value-of select="."/>
+          </xsl:element>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+  </xsl:for-each>
+  ```
+  
 ## QMetry plugin entities
 
 * `<code class="expression">space.vars.OIM</code>` supports four QMetry entities: Test Case, Test Scenario, Test Run, QMetry Test Execution (Only for QMetry Self-Managed).
