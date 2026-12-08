@@ -1969,6 +1969,35 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 
     In this example, two source dataset rows are expanded into four dataset rows in the target system based on all possible combinations of the `Browser` and `OS` parameter values.
 
+* Dataset parameters can be defined at the `Xray Test` level or overridden for a specific `Test Plan` or `Test Execution` linked to that `Xray Test`.
+  * If the integration requires syncing dataset parameters specifically added or overridden at the `Test Plan` or `Test Execution` level for a linked `Xray Test`, they will be synced as a link property. This is because these dataset parameters are specific to the relationship between the entities.
+  * Based on the entity and link type configured in the integration, configure advanced XSLT mapping for the applicable link property:
+
+    | Entity | Applicable Link Types |
+    | ------ | ----------------- |
+    | Xray Test | testPlans, testExecutions |
+    | Test Plan | tests |
+    | Test Execution | tests |
+
+  * Refer to the advanced XSLT mapping examples given below to configure the applicable link property.
+  ```xml
+  <xsl:for-each select="linkProps/Property">
+    <xsl:for-each select="*">
+      <xsl:choose>
+        <xsl:when test="name(.) = 'dataset'">
+          <dataset op_type="Parameters">
+            <xsl:copy-of select="com.opshub.eai.Parameter"/>
+          </dataset>
+        </xsl:when>
+        <xsl:otherwise>
+          <xsl:element name="{name(.)}">
+            <xsl:value-of select="."/>
+          </xsl:element>
+        </xsl:otherwise>
+      </xsl:choose>
+    </xsl:for-each>
+  </xsl:for-each>
+  ```
 **When Jira  [Xray] is source system:**
 
 * For Test Plan Folder entity, folders are read by fetching the entire folder tree of the Test Plan, as Xray does not allow filtering folders. 
