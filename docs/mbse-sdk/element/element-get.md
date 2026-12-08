@@ -128,6 +128,7 @@ If `expand` is omitted, only base element metadata must be returned.
   "createdDate": "2026-02-14T08:15:30.000Z",
   "updatedDate": "2026-02-14T10:10:15.000Z",
   "parentElementId": "package_1",
+  "parentPackageQualifiedName": "Model::System",
   "properties": {
     "status": "Approved",
     "version": "1.2"

@@ -141,6 +141,7 @@ The response must return the fully updated element in `MbseElement` format.
   "createdDate": "2026-02-14T12:00:00.000Z",
   "updatedDate": "2026-02-14T13:00:00.000Z",
   "parentElementId": "package_2",
+  "parentPackageQualifiedName": "Model::System",
   "properties": {
     "status": "Approved"
   },

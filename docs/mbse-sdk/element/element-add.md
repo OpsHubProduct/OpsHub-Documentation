@@ -124,6 +124,7 @@ POST: /mbse/api/1.0/elements
   "createdDate": "2026-02-14T12:00:00.000Z",
   "updatedDate": "2026-02-14T12:00:00.000Z",
   "parentElementId": "package_1",
+  "parentPackageQualifiedName": "Model::System", 
   "properties": {
     "status": "Draft"
   },

@@ -267,7 +267,7 @@
     * [Register Connectors](docs/mbse-sdk/register-connectors.md)
     * [Developer Notes](docs/mbse-sdk/developer-notes.md)
     * OIM Configuration for MBSE
-        * [Package Selection Criteria](docs/mbse-sdk/oim-config/package-selection-criteria.md)
+        * [Parent Package Selection Criteria](docs/mbse-sdk/oim-config/parent-package-selection-criteria.md)
         * [Criteria Configuration](docs/mbse-sdk/oim-config/criteria-configuration.md)
         * [Owning Package Configuration](docs/mbse-sdk/oim-config/owning-package-lookup.md)
         * [Automatic Element Type Detection](docs/mbse-sdk/oim-config/automatic-element-type-detection.md)

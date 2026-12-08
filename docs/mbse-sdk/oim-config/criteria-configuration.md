@@ -5,199 +5,74 @@ if: >-
 
 # Integration-Level Criteria Configuration (MBSE)
 
-Integration-Level Criteria Configuration allows administrators to define element-level filters that determine which records are eligible for synchronization in an MBSE integration.
+[Integration-Level Criteria Configuration](../../integrate/integration-configuration.md#criteria-configuration) lets user define element-level filters that decide which elements are synchronized from an MBSE system.
 
-These criteria are evaluated after [package-level filtering](package-selection-criteria.md) (if configured) and ensure that only elements matching the specified conditions are processed.
+These criteria are applied to the elements filtered by the [Parent Package Selection Criteria](parent-package-selection-criteria.md), if configured. 
 
 ---
 
-## Overview
+## Query Format
+The query must be provided in JSON format, following the [OpsHub Query Format](../../integrate/configure-integrations/integration-configuration/opshub-query-format.md).
 
-Integration-level criteria are defined using a structured JSON configuration.
-The criteria support simple equality checks and list-based value matching.
-
-Only elements that satisfy all configured criteria conditions are synchronized.
+| Key         | Description |
+|-------------|-------------|
+| `field`     | Element field to evaluate. |
+| `condition` | Operator to apply, or `AND` / `OR` to combine conditions. |
+| `value`     | Single value, for single-value conditions. |
+| `values`    | List of values, for list conditions. |
+| `criterias` | List of nested conditions, for `AND` / `OR`. Can be nested. |
 
 ---
 
 ## Supported Conditions
 
-| Condition  | Description                                                                     |
-|------------|---------------------------------------------------------------------------------|
-| `EQUALS`   | Matches elements where the specified field exactly equals the given value.      |
-| `IN`       | Matches elements where the field value exists within a provided list of values. |
-| `AND`      | Combines multiple criteria conditions (logical AND only).                       |
-
----
-> **Note:** `OR` conditions are not supported.
-
-------------------------------------------------------------------------
-
-## Criteria Format
-
-The configuration must be provided as a JSON array.
-
-### Example: Single Field (EQUALS)
-
-``` json
-[
-  {
-    "field": "Name",
-    "condition": "EQUALS",
-    "value": "Meeting Criteria"
-  }
-]
-```
+| Condition      | Uses        | Matches elements where… |
+|----------------|-------------|-------------------------|
+| `EQUALS`       | `value`     | the field value exactly equals the given value. |
+| `NOT_EQUALS`   | `value`     | the field value does not equal the given value. |
+| `GREATER_THAN` | `value`     | the field value is greater than the given value. |
+| `LESS_THAN`    | `value`     | the field value is less than the given value. |
+| `IN`           | `values`    | the field value is in the given list. |
+| `NOT_IN`       | `values`    | the field value is not in the given list. |
+| `MATCHES`      | `values`    | the field value matches any of the given regex patterns. |
+| `AND`          | `criterias` | all nested conditions are true. |
+| `OR`           | `criterias` | at least one nested condition is true. |
 
 ---
 
-### Example: Multiple Values (IN)
+## Examples
 
-``` json
-[
-  {
-    "field": "Status",
-    "condition": "IN",
-    "values": ["Open", "In Progress"]
-  }
-]
-```
+| Query | Selects elements… |
+|-------|-------------------|
+| `[{"field":"Name","condition":"EQUALS","value":"Meeting Criteria"}]` | named **Meeting Criteria** |
+| `[{"field":"Status","condition":"NOT_EQUALS","value":"Closed"}]` | whose status is not **Closed** |
+| `[{"field":"Status","condition":"IN","values":["Open","In Progress"]}]` | with status **Open** or **In Progress** |
+| `[{"field":"Name","condition":"MATCHES","values":["REQ-.*"]}]` | whose name starts with **REQ-** |
+| `[{"field":"Status","condition":"EQUALS","value":"Approved"},{"field":"Priority","condition":"EQUALS","value":"High"}]` | with status **Approved** and priority **High** (root-level `AND`) |
 
----
+**Combined conditions**: elements with status **Approved** and priority **High** or **Critical**:
 
-### Example: Multiple Root Criteria (Implicit AND)
-
-When multiple criteria objects are provided at the root level, they are treated as a logical AND.
-
-``` json
-[
-  {
-    "field": "Name",
-    "condition": "EQUALS",
-    "value": "TestName"
-  },
-  {
-    "field": "Status",
-    "condition": "EQUALS",
-    "value": "Open"
-  }
-]
-```
-
-Both conditions must be satisfied for the element to be synchronized.
-
----
-
-### Example: Nested AND Condition
-
-``` json
+```json
 [
   {
     "condition": "AND",
     "criterias": [
+      {"field": "Status", "condition": "EQUALS", "value": "Approved"},
       {
-        "field": "Name",
-        "condition": "EQUALS",
-        "value": "Valid Name"
-      },
-      {
-        "field": "Priority",
-        "condition": "EQUALS",
-        "value": "P1"
+        "condition": "OR",
+        "criterias": [
+          {"field": "Priority", "condition": "EQUALS", "value": "High"},
+          {"field": "Priority", "condition": "EQUALS", "value": "Critical"}
+        ]
       }
     ]
   }
 ]
 ```
 
-Nested criteria are flattened and applied using AND logic.
-
----
-
-## Evaluation Logic
-
-During synchronization:
-
-1.  The criteria configuration is parsed.
-2.  Field-value pairs are extracted.
-3.  Each element is evaluated.
-4.  An element is synchronized only if **all criteria conditions match**.
-
-### Matching Rules
-
--   For `EQUALS`, the element field value must match exactly.
--   For `IN`, the element field value must exist in the defined list.
--   Multiple criteria are evaluated using AND logic.
--   If any condition fails, the element is excluded.
-
----
-
-## Validation Rules
-
-The following validations are enforced:
-
--   Criteria JSON must be valid.
--   `EQUALS` must include a non-null `value`.
--   `IN` must include a non-null `values` list.
--   `AND` must include a non-null `criterias` array.
--   `OR` is not supported.
--   Unsupported operators result in configuration errors.
-
-Invalid configurations result in runtime validation errors during
-criteria extraction.
-
----
-
-## Interaction with Package Selection Criteria
-
-When both Package Selection Criteria and Integration-Level Criteria are
-configured:
-
-1.  Package Selection Criteria filters elements by package.
-2.  Integration-Level Criteria further filters those elements by field
-    values.
-
-Only elements satisfying both filters are synchronized.
-
 ---
 
 ## Behavior Notes
 
--   Criteria are evaluated per element type.
--   All configured conditions must match (logical AND).
--   If no criteria are defined, all elements (subject to other configuration filters) are eligible for synchronization.
--   Criteria apply only to elements included in the integration configuration.
-
----
-
-## Best Practices
-
--   Keep criteria simple and deterministic.
--   Use `IN` for controlled status-based filtering.
--   Avoid deeply nested criteria structures unless required.
--   Validate JSON structure before saving configuration.
--   Test synchronization after updating criteria to confirm expected behavior.
-
----
-
-## Example Use Case
-
-Synchronize only:
-
--   Requirements with Status = "Approved"
--   Priority = "High"
-
-``` json
-[
-  {
-    "field": "Status",
-    "condition": "EQUALS",
-    "value": "Approved"
-  },
-  {
-    "field": "Priority",
-    "condition": "EQUALS",
-    "value": "High"
-  }
-]
-```
+- Criteria are evaluated per element type, only for elements included in the integration configuration.
+- If no criteria are defined, all elements (subject to other configured filters) are eligible for synchronization.
