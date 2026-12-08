@@ -1838,8 +1838,11 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 
   In this example, two source dataset rows are expanded into four dataset rows in the target system based on all possible combinations of the `Browser` and `OS` parameter values.
 
-* Dataset parameters for `Test Plan` and `Test Execution `entities linked to an `Xray Test entity` through **tests** linkage will be synced as a link property. This is because in Xray Cloud, these dataset parameters only apply when a `Test Plan` or `Test Execution` is linked to a `Xray Test` entity.
-  * To sync them, configure advanced XSLT mapping on the link properties as given below
+* Dataset parameters for `Test Plan` and `Test Execution` entities linked to an `Xray Test` entity will be synced as a link property. This is because in Xray Cloud, these dataset parameters only apply when a `Test Plan` or `Test Execution` is linked to an `Xray Test` entity.
+  * This applies to the following linkages:
+    * **`Xray Test` entity:** `testPlans`, `testExecutions`
+    * **`Test Plan` and `Test Execution` entities:** `tests`
+  * To sync them, configure advanced XSLT mapping on the link properties as given below.
   ```xml
   <xsl:for-each select="linkProps/Property">
     <xsl:for-each select="*">
