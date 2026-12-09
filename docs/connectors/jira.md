@@ -1843,7 +1843,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * Based on the entity and link type configured in the integration, configure advanced XSLT mapping for the applicable link property:
 
     | Entity | Applicable Link Types |
-            | ------ | --------------------- |
+    | ------ | --------------------- |
     | `Xray Test` | `testPlans`, `testExecutions` |
     | `Test Plan` | `tests` |
     | `Test Execution` | `tests` |
