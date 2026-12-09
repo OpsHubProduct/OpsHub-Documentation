@@ -1839,7 +1839,8 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   In this example, two source dataset rows are expanded into four dataset rows in the target system based on all possible combinations of the `Browser` and `OS` parameter values.
 
 * Dataset parameters can be defined at the `Xray Test` level or overridden for a specific `Test Plan` or `Test Execution` linked to that `Xray Test`.
-  * If the integration requires syncing dataset parameters specifically added or overridden at the `Test Plan` or `Test Execution` level for a linked `Xray Test`, they will be synced as a link property. This is because these dataset parameters are specific to the relationship between the entities.
+  * If the integration requires syncing dataset parameters specifically added or overridden at the `Test Plan` or `Test Execution` level for a linked `Xray Test`, they will be synced as a link property.
+    * **Reason:** These dataset parameters are specific to the relationship between the entities.
   * Based on the entity and link type configured in the integration, configure advanced XSLT mapping for the applicable link property:
 
     | Entity | Applicable Link Types |
