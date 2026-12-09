@@ -469,7 +469,6 @@ Configure the following:
 
 #### Known behavior
 
-* To add or update the external link, <code class="expression">space.vars.OIM</code> makes a few additional requests to the end system when an entity is created or updated. If the end system has a field available for the Remote Entity Link and you do not need an external link, it is recommended to store it in that field.
 * When the URL of an entity changes, the external link shows the new URL only after the next update of that entity.
 * You can change the **Remote URL Identifier** at any time. After you change it, <code class="expression">space.vars.OIM</code> adds the external link again with the new identifier on the next update of the entity. The link with the old identifier stays on the entity.
 * If more than one integration adds an external link on the same entity, use a different **Remote URL Identifier** in each integration. Otherwise, the integrations overwrite each other's link.
