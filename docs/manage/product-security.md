@@ -42,6 +42,16 @@ Our security practices are aligned with widely accepted standards and frameworks
             <td>7.241</td>
             <td>7.243</td>
         </tr>
+    <tr>
+        <td>Third party</td>
+        <td>Medium</td>
+        <td>Security vulnerability in Apache Log4j Core
+            (<a href="https://cvemon.intruder.io/cves/CVE-2026-49844">CVE-2026-49844</a>)
+        </td>
+        <td>Not directly impacted as we do not use Log4j's MapMessage for logging.</td>
+        <td>7.227</td>
+        <td>7.243</td>
+    </tr>
     </tbody>
 </table>
 
