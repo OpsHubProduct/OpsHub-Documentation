@@ -299,6 +299,40 @@ Navigate to [Criteria Configuration](../integrate/integration-configuration.md/#
 |-----------------|---------------------|----------------------------------------------------------------------------------------------|-----------------------------------|
 | Target Item ID  | targetItem          | Target Lookup on the item having the source entity's id in custom field called 'targetItem'  | targetLookup:@oh_internal_id@     |
 
+## Sync Remote Entity Link as an External Link
+
+**Want to open the synchronized entity of the other system directly from Polarion, without adding a custom attribute for its URL?** <code class="expression">space.vars.OIM</code> can add its link as an External Link on the Polarion entity. To know more, refer to [Sync Remote Entity Link as an External Link](../integrate/integration-configuration.md#sync-remote-entity-link-as-an-external-link).
+
+For example:
+
+* You have an integration in which requirements are synchronized from Jira (source) to Polarion (target).
+* If you do not want to create a custom attribute in Polarion to store the Remote Entity Link (the Jira URL), you can use this feature.
+* In this case, select an External Link type in **Remote Entity Link Field Name** in **Override parameters for write operations (Destination)**.
+* <code class="expression">space.vars.OIM</code> adds an External Link on each Polarion entity, and you can open the Jira issue directly from this link.
+
+### External Remote Link Configuration for Polarion
+
+Click the **Entity level advance settings** icon > Select **Override parameters for write operations (Source)** if Polarion is the source system, or **Override parameters for write operations (Destination)** if Polarion is the target system. To know how to open the advance settings of an integration, refer to [Advance Settings](../integrate/integration-configuration.md#advance-settings).
+
+Configure the following:
+
+* **Remote Entity Link Field Name**: Along with the attributes, this list contains the following External Link type. Select this option:
+  * **Hyperlink (Link)**: <code class="expression">space.vars.OIM</code> adds an External Link on the Polarion entity.
+* **Remote URL Identifier (For external links)**: Enter a suitable and unique identifier, such as the name of the other system. If you leave it blank, <code class="expression">space.vars.OIM</code> uses the default identifier **OpsHub Entity Remote Link**.
+  * <code class="expression">space.vars.OIM</code> stores this value as the title of the External Link, and uses it to identify the External Link that it added.
+  * The URL of the entity in the other system can change, for example, when the entity is moved to another project, its type is changed, or the server URL is changed. As <code class="expression">space.vars.OIM</code> identifies its External Link by this identifier and not by the URL, it updates the existing External Link instead of adding a duplicate one.
+
+In the following example, **Hyperlink (Link)** is selected in **Remote Entity Link Field Name**.
+
+<p align="center">
+  <img src="../assets/polarion_remotelink.png" width="400"/>
+</p>
+
+After synchronization, the Polarion entity has an External Link with the **Remote URL Identifier** as its title, and the URL of the entity in the other system as its URL.
+
+<p align="center">
+  <img src="../assets/polarion_hyperlink.png" width="1000"/>
+</p>
 
 # Known Behaviors and Limitations
 
