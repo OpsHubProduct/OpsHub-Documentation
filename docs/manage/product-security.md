@@ -34,13 +34,13 @@ Our security practices are aligned with widely accepted standards and frameworks
             <td>7.238</td>
             <td>7.241</td>
         </tr>
-   <tr>
+    <tr>
             <td>Third party</td>
             <td>High</td>
-            <td>Google Guava: CompactHashMap/CompactHashSet/MapMakerInternalMap deserialization triggers uncontrolled memory allocation. (<a href="https://github.com/advisories/GHSA-xxph-c9ww-hj94">GHSA-xxph-c9ww-hj94</a>)</td>
-            <td>Not directly impacted as we do not use the affected classes and methods.</td>
-            <td>7.238</td>
+            <td>Uncontrolled Memory Allocation During Google Guava Collection Deserialization (<a href="https://github.com/advisories/GHSA-xxph-c9ww-hj94">GHSA-xxph-c9ww-hj94</a>)</td>
+            <td>Not directly impacted as we do not use the affected classes in our product.</td>
             <td>7.241</td>
+            <td>7.243</td>
         </tr>
     </tbody>
 </table>
