@@ -255,11 +255,12 @@ After synchronization, the Jira Zephyr entity has an External Link with the **Re
 
 * Polling for all entity types requires a full scan of all records; therefore, choose the polling frequency judiciously. Refer [Best Practices for Polling Frequency](../integrate/best-practises.md#polling-frequency-scheduling)
 * Shared Step is not supported.
+* Attachment deletion is not performed for Test Execution Steps.
 * The following limitations exist in <code class="expression">space.vars.OIM</code> due to API restrictions:
-  * Attachment write support is not available due to API limitation.
-  * Web links are not supported for Test Case, Test Cycle and Test Plan entities.
   * Issue links are not supported on Test Execution Step.
   * Delete and Archive functionality is not supported.
+  * Inline Images: Only read operations are supported from rich text fields, and Private APIs must be enabled.
+  * Attachments: Attachments with non-ASCII characters in their file names are not supported.
   * For Test Execution,  
     * Criteria and target lookup are not supported.  
     * The **Release Version** and **Environment** fields cannot be modified.
