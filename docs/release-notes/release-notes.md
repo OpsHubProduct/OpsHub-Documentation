@@ -1,37 +1,63 @@
 {% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}
-# New Entities
-* Azure DevOps Server/Services: Delivery Plan
-* Zephyr Enterprise: Phase
- 
+
+# New Connectors
+
+## Atlassian Bamboo
+
+* Supported Version: 12.1.8 (Data Center)
+* Supported Entities: Deployment Result
+* Please refer to [Bamboo documentation](../connectors/bamboo.md) for more details.
+
 # Enhancements
-## Azure DevOps Server/Services
-* Added support for Defect-to-Test Result relationship synchronization.
- 
-## ReadyOne
-* Enhanced ReadyOne Poly Item reference synchronization to prevent failures when the referenced entity has not yet been synchronized.
- 
-## Tricentis Tosca
-* Added support for Tosca workspaces using the Tricentis Server repository type, in addition to SQL Server repositories.
-* Enhanced Personal Access Token (PAT) authentication by adding an authentication user input to the Tosca system configuration.
- 
-# Major Bug Fixes
-## Common
-* Resolved an issue where the Metrics & Trends dashboard displayed the following error for a newly created integration that had not yet been executed: `OH-API-0002: java.lang.NullPointerException: Cannot invoke "java.util.Date.getTime()" because "lastRefreshedDate" is null`
-* Resolved an issue where Metrics & Trends dashboard refresh operations failed in PostgreSQL-based OIM deployments with the following error: `ERROR: column "last_refreshed_at" does not exist`
-* Resolved an issue where renewed SSL certificates for cloud-based systems were not automatically installed after editing and saving the system configuration.
- 
+
 ## Jira
-* Resolved an issue where inline images embedded in Jira rich text fields were not rendered correctly in HTML rich text fields in the target system.
-* Resolved an issue where Jira Service Management Request Type values were not synchronized when multiple Jira fields shared the same schema identifier. This caused OIM to retrieve values from an incorrect field during synchronization.
-* Resolved an issue where issue statuses were not updated correctly during failure retry processing after a previously unavailable Jira workflow transition became available.
- 
-# Documentation
-## Jira Service Management
-* Updated the Jira connector documentation to include the additional permissions required when configuring Jira Service Management as a source or target system.
-{% endif %}
- 
-{% if "OM4ADO" === visitor.claims.unsigned.product %}
+
+* Updated Jira naming and logo to comply with [Atlassian Trademark Guidelines](https://www.atlassian.com/legal/trademark).
+* Added support for converting Atlassian Document Format (ADF) tables in the description to HTML when Jira is the source, so table formatting is preserved in the target.
+
+## Jira Zephyr Scale
+
+* Improved sync performance by moving from non-timestamp-based polling to current-state sync. Only new and updated work items are now fetched instead of all work items, which reduces sync time for large projects, and updates are now processed in under 5 minutes.
+
+## IBM Engineering DOORS Next
+
+* Added support for syncing links of both module-level requirements and their base artifacts, giving complete traceability.
+
+## IBM Engineering Test Management
+
+* Improved change detection when ETM is the source. Only the entity ID and the required fields are now fetched, which reduces load on the ETM server.
+
+## Aras Innovator
+
+* Added support for OAuth authentication.
+
 # Major Bug Fixes
-* Resolved an issue where Area Path migration failed with the following error when the target Azure DevOps project name contained parentheses: `VS402485: The Area/Iteration name is not recognized: Demo Project (ID)`
-* Resolved an issue where HTML fields in Azure DevOps Server 2020 and later versions were incorrectly processed as text fields during migration.
+
+## Common
+
+* Updates to Test Case Results containing step-level attachments are now processed successfully without the error `OH-Connector-0004: Inconsistent datatype for old and new value for field OHAttachments`.
+* Addressed intermittent synchronization failures (EOF, Broken Pipe, and CommunicationsException errors) caused by stale database connections in OIM deployments on MySQL.
+* Descriptions and comments containing inline images are now synchronized successfully when their content exceeds the text length limit of the target system.
+
+## Jira Zephyr Scale
+
+* Updated the URL format of Remote Links for Test Cases following the Jira plugin upgrade, ensuring valid Remote Links.
+
+## IBM Engineering DOORS Next
+
+* Corrected an issue where inline images synchronized to DOORS Next appeared as alt text instead of rendering correctly.
+
+## IBM Engineering Test Management
+
+* Fixed a global failure during synchronization of Test Case Results when the Tested By field contained multiple users.
+* Fixed the synchronization of hyperlinks in ETM rich-text fields. Hyperlinks are synchronized as links to the original pages instead of as file attachments, so users can open the linked content directly from the target system.
+* Corrected an issue where Test Cases were linked to all Test Suites in the project instead of only their parent Test Suites.
+* Fixed the incorrect Run On date displayed in the target system for Test Suite Execution Records.
+
+{% endif %}
+
+{% if "OM4ADO" === visitor.claims.unsigned.product %}
+
+No product-specific updates in this release.
+
 {% endif %}
