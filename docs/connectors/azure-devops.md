@@ -356,7 +356,7 @@ to this:
 
 ## Rank
 
-Rank synchronization keeps work items under the same parent in Azure DevOps in the **same order as in the source system**. It is optional and is off by default.
+Rank synchronization keeps work items under the same parent in Azure DevOps in the **same order as in the source system**. It is optional and is not enabled by default.
 
 | Do you need it?                                                                   | What to do                                                              |
 | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -379,7 +379,7 @@ Rank synchronization keeps work items under the same parent in Azure DevOps in t
 
 | Work item type                                           | Rank synchronization                            |
 | -------------------------------------------------------- | ----------------------------------------------- |
-| Types on a backlog: Epic, Feature, User Story, Issue, Task | Supported                                       |
+| Types on a backlog: Epic, Feature, User Story, Issue, Task, and types on a custom backlog | Supported                                       |
 | Bug                                                      | Depends on the team setting, see the table below |
 | Types that are not on any backlog                        | Not supported                                   |
 
@@ -397,18 +397,43 @@ Each team in Azure DevOps chooses where its bugs are shown, in **Team configurat
 
 1. Map the **Parent** and **Child** relationships. Refer to [Relationship Configuration](../integrate/mapping-configuration.md#relationships).
 2. Map the **OH Enable Rank** field. Refer to [Rank configuration](../integrate/mapping-configuration.md#configuration).
-3. Map items that are siblings in the source system to work item types of the **same backlog level**, and keep them in the **same team**. This gives the same order as the source system.
+3. Map items that are siblings in the source system to work item types of the **same backlog level**, and keep them in the **same team**. This gives the same order as the source system. For the hierarchy recommended by Microsoft, refer to [Natural hierarchy for work item types](https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/resolve-backlog-reorder-issues?view=azure-devops#natural-hierarchy-for-work-item-types).
 
 ### What you will see in Azure DevOps
 
 Azure DevOps orders work items separately for each **backlog level** (for example, Epics, Issues, Tasks) and each **team**. So, the result depends on your mapping:
 
-| Case | Sibling work items are                              | Same order as the source system?         |
-| ---- | --------------------------------------------------- | ---------------------------------------- |
-| 1    | On the same backlog level **(Recommended)**         | Yes                                      |
-| 2    | Partly on a higher backlog level than their parent  | No, they are shown on a different backlog |
-| 3    | Partly on a lower backlog level than their siblings | No, they are listed after their siblings |
-| 4    | In different teams                                  | Only within each team's own backlog      |
+<table>
+    <thead>
+        <tr>
+            <th width="70">Case</th>
+            <th width="330">Sibling work items</th>
+            <th width="330">Same order as the source system?</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>1</td>
+            <td>On the same backlog level <strong>(Recommended)</strong></td>
+            <td>Yes</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>Higher backlog level than their parent</td>
+            <td>No, they are shown on a different backlog</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>Lower backlog level than their siblings</td>
+            <td>No, they are listed after their siblings</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>In different teams</td>
+            <td>Only within each team's own backlog</td>
+        </tr>
+    </tbody>
+</table>
 
 Cases 1 to 3 use this source structure from IBM Engineering Requirements Management DOORS Next. "child 2.2.5" and "child 2.2.6" are of type Term (Text). All the others are of type Requirement (Text).
 
@@ -427,6 +452,8 @@ Cases 1 to 3 use this source structure from IBM Engineering Requirements Managem
 **Mapping**: Requirement (Text) to Issue, Term (Text) to Epic.
 
 **Result**: "child 2.2.5" and "child 2.2.6" are not shown under their parent on the Issues backlog. They are shown only on the Epics backlog.
+
+**Reason**: Azure DevOps expects a parent to be on a higher backlog level than its children. Epic is a higher level than Issue, so an Epic is not shown under an Issue. Refer to [Natural hierarchy for work item types](https://learn.microsoft.com/en-us/azure/devops/boards/backlogs/resolve-backlog-reorder-issues?view=azure-devops#natural-hierarchy-for-work-item-types).
 
 Issues backlog:
 
@@ -470,19 +497,48 @@ Backlog showing all the teams. Azure DevOps does not allow reordering the items 
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
 | The area path of a work item is not covered by any team                                          | The work item is not on any backlog, so its rank cannot be synchronized. Add the area path to a team                       |
 | Work items were synchronized before **OH Enable Rank** was mapped, or were created in Azure DevOps | They may not have a rank yet. Azure DevOps lists them after the ranked work items under the same parent                   |
-| The order of such a work item is changed in the source system                                    | The moved work item gets a rank, and so does the one it is placed next to, if needed. The others stay as they are until their own order change is synchronized |
+| The order of such a work item is changed in the source system                                    | The moved work item gets a rank, and so does the one it is placed next to, if needed. The others stay as they are until they are updated or reordered in the source system |
 
 **Example**: Item 1 to Item 5 were synchronized before **OH Enable Rank** was mapped. Then, Item 5 is moved before Item 3 in the source system.
 
-| Position | Source system | Azure DevOps can show |
-| -------- | ------------- | --------------------- |
-| 1        | Item 1        | **Item 5**            |
-| 2        | Item 2        | **Item 3**            |
-| 3        | **Item 5**    | Item 1                |
-| 4        | **Item 3**    | Item 2                |
-| 5        | Item 4        | Item 4                |
+<table>
+    <thead>
+        <tr>
+            <th width="90">Position</th>
+            <th width="200">Source system</th>
+            <th width="220">Azure DevOps can show</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>1</td>
+            <td>Item 1</td>
+            <td><strong>Item 5</strong></td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>Item 2</td>
+            <td><strong>Item 3</strong></td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td><strong>Item 5</strong></td>
+            <td>Item 1</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td><strong>Item 3</strong></td>
+            <td>Item 2</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>Item 4</td>
+            <td>Item 4</td>
+        </tr>
+    </tbody>
+</table>
 
-Item 5 is correctly placed before Item 3. The remaining items are placed correctly when their own order changes are synchronized.
+Item 5 is correctly placed before Item 3. The remaining items are placed correctly when their own order changes are synchronized, or when the items are updated in the source system and the update is synchronized.
 
 ## Mapping for Entity mention field
 
