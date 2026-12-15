@@ -354,6 +354,85 @@ to this:
  </xsl:for-each>
 ```
 
+## Rank
+
+* Azure DevOps keeps the order of work items on its backlogs in the **Stack Rank** field. With rank synchronization, work items under the same parent are kept in the same order as in the source system.
+* To synchronize the rank, perform the configurations below in <code class="expression">space.vars.OIM</code>:
+  * Configure the **Parent** and **Child** relationships as per the standard [Relationship Configuration](../integrate/mapping-configuration.md#relationships).
+  * Enable the rank synchronization by mapping the **OH Enable Rank** field, as described in the [Rank configuration](../integrate/mapping-configuration.md#configuration) section.
+* Rank synchronization is supported for:
+  * Azure DevOps Services, and Azure DevOps Server 2022 and above.
+  * Work item types that appear on a team's backlog, such as Epic, Feature, User Story, Issue, and Task.
+  * Bugs, only if the team has chosen to show bugs on its backlog or with tasks.
+
+> **Note**: For ordering Test Cases within a Test Suite, refer to [Test Point Advance Mapping Configuration](azure-devops.md#test-point-advance-mapping-configuration).
+
+### How the order appears in Azure DevOps
+
+Azure DevOps orders work items per **backlog level** and per **team**. So, the order seen in Azure DevOps depends on the work item types selected in the mapping and on the team that owns each work item.
+
+The examples in the first three cases below use this structure from IBM Engineering Requirements Management DOORS Next. Here, "child 2.2.5" and "child 2.2.6" are of type Term (Text), and the other artifacts are of type Requirement (Text).
+
+<div align="center"><img src="../assets/ADO_Rank_Source_DNG.jpg" alt="Source structure in DOORS Next" width="400"></div>
+
+#### Case 1: All siblings are on the same backlog level (Recommended)
+
+* Requirement (Text) is mapped to Task and Term (Text) is mapped to Bug, and the team manages bugs with tasks.
+* Both types are on the same backlog level, so the order is the same as in the source system.
+
+<div align="center"><img src="../assets/ADO_Rank_Same_Level.png" alt="Tasks and Bugs in the same order as the source" width="800"></div>
+
+#### Case 2: Some children are mapped to a higher backlog level than their parent
+
+* Requirement (Text) is mapped to Issue and Term (Text) is mapped to Epic.
+* Epic is a higher backlog level than Issue. So, "child 2.2.5" and "child 2.2.6" do not appear under their parent on the Issues backlog. They appear only on the Epics backlog, where they are ordered among themselves.
+
+**Issues backlog**
+
+<div align="center"><img src="../assets/ADO_Rank_Child_Higher_Level_Issues.jpg" alt="Issues backlog without the children mapped to Epic" width="600"></div>
+
+**Epics backlog**
+
+<div align="center"><img src="../assets/ADO_Rank_Child_Higher_Level_Epics.jpg" alt="Epics backlog with the children mapped to Epic" width="480"></div>
+
+#### Case 3: Some children are mapped to a lower backlog level than their siblings
+
+* Requirement (Text) is mapped to Epic and Term (Text) is mapped to Issue.
+* All the work items appear together on the Epics backlog, but Azure DevOps does not allow Epics and Issues to be ordered among each other. So, "child 2.2.5" and "child 2.2.6" appear after the Epics under "child 2.2", and not in between them as in the source system.
+
+<div align="center"><img src="../assets/ADO_Rank_Child_Lower_Level.jpg" alt="Issues listed after the Epics under the same parent" width="700"></div>
+
+#### Case 4: Work items belong to different teams
+
+* The order is maintained on the backlog of each individual team.
+* On a backlog that also shows the work items of other teams, the order across teams can differ from the source system. Azure DevOps shows "This item cannot be reordered because it is owned by another team" for such work items.
+
+**Source structure in DOORS Next**
+
+<div align="center"><img src="../assets/ADO_Rank_Teams_Source_DNG.jpg" alt="Source structure with the items of two teams" width="340"></div>
+
+**Backlog showing the work items of all the teams**
+
+<div align="center"><img src="../assets/ADO_Rank_Teams_Parent_Backlog.jpg" alt="Backlog where items of other teams cannot be reordered" width="280"></div>
+
+**Team 1 backlog**
+
+<div align="center"><img src="../assets/ADO_Rank_Team1_Backlog.jpg" alt="Team 1 backlog" width="500"></div>
+
+**Team 2 backlog**
+
+<div align="center"><img src="../assets/ADO_Rank_Team2_Backlog.jpg" alt="Team 2 backlog" width="450"></div>
+
+### Known behavior of rank synchronization
+
+* To get the same order as the source system, map the entity types that are siblings in the source system to work item types of the same backlog level, and keep them in the same team.
+* The area path of the work item must be covered by at least one team. Otherwise, the work item is not on any backlog and its rank cannot be synchronized.
+* Some work items may not have a Stack Rank, for example, when they were synchronized before **OH Enable Rank** was mapped, or were created directly in Azure DevOps. For such work items:
+  * Azure DevOps lists them after the ranked work items under the same parent.
+  * <code class="expression">space.vars.OIM</code> does not rank all of them at once. A work item gets its Stack Rank when its own rank change is synchronized, or when another work item is moved before or after it.
+  * So, the order can differ from the source system until the rank changes of these work items are synchronized.
+  * Example: "Item 1" to "Item 5" were synchronized under the same parent before **OH Enable Rank** was mapped. After mapping it, "Item 5" is moved before "Item 3" in the source system. <code class="expression">space.vars.OIM</code> first gives a Stack Rank to "Item 3", and then places "Item 5" before it. Azure DevOps can then show the order as Item 5, Item 3, Item 1, Item 2, Item 4, whereas the source system has Item 1, Item 2, Item 5, Item 3, Item 4.
+
 ## Mapping for Entity mention field
 
 * When Team Foundation Server ALM/Azure Devops service is configured as source system in the integration and its field/comment type is rich text (HTML), then the entity mention synchronization is supported.
