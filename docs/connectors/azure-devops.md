@@ -356,82 +356,133 @@ to this:
 
 ## Rank
 
-* Azure DevOps keeps the order of work items on its backlogs in the **Stack Rank** field. With rank synchronization, work items under the same parent are kept in the same order as in the source system.
-* To synchronize the rank, perform the configurations below in <code class="expression">space.vars.OIM</code>:
-  * Configure the **Parent** and **Child** relationships as per the standard [Relationship Configuration](../integrate/mapping-configuration.md#relationships).
-  * Enable the rank synchronization by mapping the **OH Enable Rank** field, as described in the [Rank configuration](../integrate/mapping-configuration.md#configuration) section.
-* Rank synchronization is supported for:
-  * Azure DevOps Services, and Azure DevOps Server 2022 and above.
-  * Work item types that appear on a team's backlog, such as Epic, Feature, User Story, Issue, and Task.
-  * Bugs, only if the team has chosen to show bugs on its backlog or with tasks.
+Rank synchronization keeps work items under the same parent in Azure DevOps in the **same order as in the source system**. It is optional and is off by default.
 
-> **Note**: For ordering Test Cases within a Test Suite, refer to [Test Point Advance Mapping Configuration](azure-devops.md#test-point-advance-mapping-configuration).
+| Do you need it?                                                                   | What to do                                                              |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Yes**, the order of items in the source system must also be seen in Azure DevOps | Follow the steps in [Enable rank synchronization](#enable-rank-synchronization) |
+| **No**, only the data and the parent-child structure are needed                   | Do not map **OH Enable Rank**. Work items are still synchronized, but their order can differ from the source system |
 
-### How the order appears in Azure DevOps
+> **Note**: This section is for work items on backlogs. For ordering Test Cases within a Test Suite, refer to [Test Point Advance Mapping Configuration](azure-devops.md#test-point-advance-mapping-configuration).
 
-Azure DevOps orders work items per **backlog level** and per **team**. So, the order seen in Azure DevOps depends on the work item types selected in the mapping and on the team that owns each work item.
+### Check that your setup is supported
 
-The examples in the first three cases below use this structure from IBM Engineering Requirements Management DOORS Next. Here, "child 2.2.5" and "child 2.2.6" are of type Term (Text), and the other artifacts are of type Requirement (Text).
+**Version**
+
+| Azure DevOps version                                       | Rank synchronization                                                  |
+| ---------------------------------------------------------- | --------------------------------------------------------------------- |
+| Azure DevOps Services (cloud)                              | Supported                                                             |
+| Azure DevOps Server 2022 and above                         | Supported                                                             |
+| Azure DevOps Server 2020 and below, Team Foundation Server | Not supported. The **OH Enable Rank** field is not shown in the mapping |
+
+**Work item type**
+
+| Work item type                                           | Rank synchronization                            |
+| -------------------------------------------------------- | ----------------------------------------------- |
+| Types on a backlog: Epic, Feature, User Story, Issue, Task | Supported                                       |
+| Bug                                                      | Depends on the team setting, see the table below |
+| Types that are not on any backlog                        | Not supported                                   |
+
+**Bug**
+
+Each team in Azure DevOps chooses where its bugs are shown, in **Team configuration > General > Working with bugs**:
+
+| Option selected by the team                     | Can bugs be ranked?                  |
+| ----------------------------------------------- | ------------------------------------ |
+| Bugs are managed with requirements              | Yes, together with User Stories      |
+| Bugs are managed with tasks                     | Yes, together with Tasks             |
+| Bugs are not managed on backlogs and boards     | No, as bugs are not on any backlog   |
+
+### Enable rank synchronization
+
+1. Map the **Parent** and **Child** relationships. Refer to [Relationship Configuration](../integrate/mapping-configuration.md#relationships).
+2. Map the **OH Enable Rank** field. Refer to [Rank configuration](../integrate/mapping-configuration.md#configuration).
+3. Map items that are siblings in the source system to work item types of the **same backlog level**, and keep them in the **same team**. This gives the same order as the source system.
+
+### What you will see in Azure DevOps
+
+Azure DevOps orders work items separately for each **backlog level** (for example, Epics, Issues, Tasks) and each **team**. So, the result depends on your mapping:
+
+| Case | Sibling work items are                              | Same order as the source system?         |
+| ---- | --------------------------------------------------- | ---------------------------------------- |
+| 1    | On the same backlog level **(Recommended)**         | Yes                                      |
+| 2    | Partly on a higher backlog level than their parent  | No, they are shown on a different backlog |
+| 3    | Partly on a lower backlog level than their siblings | No, they are listed after their siblings |
+| 4    | In different teams                                  | Only within each team's own backlog      |
+
+Cases 1 to 3 use this source structure from IBM Engineering Requirements Management DOORS Next. "child 2.2.5" and "child 2.2.6" are of type Term (Text). All the others are of type Requirement (Text).
 
 <div align="center"><img src="../assets/ADO_Rank_Source_DNG.jpg" alt="Source structure in DOORS Next" width="400"></div>
 
-#### Case 1: All siblings are on the same backlog level (Recommended)
+#### Case 1: Same backlog level (Recommended)
 
-* Requirement (Text) is mapped to Task and Term (Text) is mapped to Bug, and the team manages bugs with tasks.
-* Both types are on the same backlog level, so the order is the same as in the source system.
+**Mapping**: Requirement (Text) to Task, Term (Text) to Bug, with bugs managed with tasks.
+
+**Result**: The order is the same as in the source system.
 
 <div align="center"><img src="../assets/ADO_Rank_Same_Level.png" alt="Tasks and Bugs in the same order as the source" width="800"></div>
 
-#### Case 2: Some children are mapped to a higher backlog level than their parent
+#### Case 2: Some children on a higher level than their parent
 
-* Requirement (Text) is mapped to Issue and Term (Text) is mapped to Epic.
-* Epic is a higher backlog level than Issue. So, "child 2.2.5" and "child 2.2.6" do not appear under their parent on the Issues backlog. They appear only on the Epics backlog, where they are ordered among themselves.
+**Mapping**: Requirement (Text) to Issue, Term (Text) to Epic.
 
-**Issues backlog**
+**Result**: "child 2.2.5" and "child 2.2.6" are not shown under their parent on the Issues backlog. They are shown only on the Epics backlog.
+
+Issues backlog:
 
 <div align="center"><img src="../assets/ADO_Rank_Child_Higher_Level_Issues.jpg" alt="Issues backlog without the children mapped to Epic" width="600"></div>
 
-**Epics backlog**
+Epics backlog:
 
 <div align="center"><img src="../assets/ADO_Rank_Child_Higher_Level_Epics.jpg" alt="Epics backlog with the children mapped to Epic" width="480"></div>
 
-#### Case 3: Some children are mapped to a lower backlog level than their siblings
+#### Case 3: Some children on a lower level than their siblings
 
-* Requirement (Text) is mapped to Epic and Term (Text) is mapped to Issue.
-* All the work items appear together on the Epics backlog, but Azure DevOps does not allow Epics and Issues to be ordered among each other. So, "child 2.2.5" and "child 2.2.6" appear after the Epics under "child 2.2", and not in between them as in the source system.
+**Mapping**: Requirement (Text) to Epic, Term (Text) to Issue.
+
+**Result**: "child 2.2.5" and "child 2.2.6" are listed after the Epics under "child 2.2", as Azure DevOps does not allow Epics and Issues to be ordered among each other.
 
 <div align="center"><img src="../assets/ADO_Rank_Child_Lower_Level.jpg" alt="Issues listed after the Epics under the same parent" width="700"></div>
 
-#### Case 4: Work items belong to different teams
+#### Case 4: Different teams
 
-* The order is maintained on the backlog of each individual team.
-* On a backlog that also shows the work items of other teams, the order across teams can differ from the source system. Azure DevOps shows "This item cannot be reordered because it is owned by another team" for such work items.
+**Result**: The order is correct on each team's own backlog. On a backlog that shows the work items of several teams, the order across teams can differ.
 
-**Source structure in DOORS Next**
+Source structure in DOORS Next:
 
 <div align="center"><img src="../assets/ADO_Rank_Teams_Source_DNG.jpg" alt="Source structure with the items of two teams" width="340"></div>
 
-**Backlog showing the work items of all the teams**
-
-<div align="center"><img src="../assets/ADO_Rank_Teams_Parent_Backlog.jpg" alt="Backlog where items of other teams cannot be reordered" width="280"></div>
-
-**Team 1 backlog**
+Team 1 backlog:
 
 <div align="center"><img src="../assets/ADO_Rank_Team1_Backlog.jpg" alt="Team 1 backlog" width="500"></div>
 
-**Team 2 backlog**
+Team 2 backlog:
 
 <div align="center"><img src="../assets/ADO_Rank_Team2_Backlog.jpg" alt="Team 2 backlog" width="450"></div>
 
+Backlog showing all the teams. Azure DevOps does not allow reordering the items of another team here:
+
+<div align="center"><img src="../assets/ADO_Rank_Teams_Parent_Backlog.jpg" alt="Backlog where items of other teams cannot be reordered" width="280"></div>
+
 ### Known behavior of rank synchronization
 
-* To get the same order as the source system, map the entity types that are siblings in the source system to work item types of the same backlog level, and keep them in the same team.
-* The area path of the work item must be covered by at least one team. Otherwise, the work item is not on any backlog and its rank cannot be synchronized.
-* Some work items may not have a Stack Rank, for example, when they were synchronized before **OH Enable Rank** was mapped, or were created directly in Azure DevOps. For such work items:
-  * Azure DevOps lists them after the ranked work items under the same parent.
-  * <code class="expression">space.vars.OIM</code> does not rank all of them at once. A work item gets its Stack Rank when its own rank change is synchronized, or when another work item is moved before or after it.
-  * So, the order can differ from the source system until the rank changes of these work items are synchronized.
-  * Example: "Item 1" to "Item 5" were synchronized under the same parent before **OH Enable Rank** was mapped. After mapping it, "Item 5" is moved before "Item 3" in the source system. <code class="expression">space.vars.OIM</code> first gives a Stack Rank to "Item 3", and then places "Item 5" before it. Azure DevOps can then show the order as Item 5, Item 3, Item 1, Item 2, Item 4, whereas the source system has Item 1, Item 2, Item 5, Item 3, Item 4.
+| Situation                                                                                        | What happens                                                                                                             |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| The area path of a work item is not covered by any team                                          | The work item is not on any backlog, so its rank cannot be synchronized. Add the area path to a team                       |
+| Work items were synchronized before **OH Enable Rank** was mapped, or were created in Azure DevOps | They may not have a rank yet. Azure DevOps lists them after the ranked work items under the same parent                   |
+| The order of such a work item is changed in the source system                                    | The moved work item gets a rank, and so does the one it is placed next to, if needed. The others stay as they are until their own order change is synchronized |
+
+**Example**: Item 1 to Item 5 were synchronized before **OH Enable Rank** was mapped. Then, Item 5 is moved before Item 3 in the source system.
+
+| Position | Source system | Azure DevOps can show |
+| -------- | ------------- | --------------------- |
+| 1        | Item 1        | **Item 5**            |
+| 2        | Item 2        | **Item 3**            |
+| 3        | **Item 5**    | Item 1                |
+| 4        | **Item 3**    | Item 2                |
+| 5        | Item 4        | Item 4                |
+
+Item 5 is correctly placed before Item 3. The remaining items are placed correctly when their own order changes are synchronized.
 
 ## Mapping for Entity mention field
 
