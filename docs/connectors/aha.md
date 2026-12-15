@@ -240,6 +240,8 @@ Set the **Query** as per Aha! encoded query format. Criteria is only applicable 
 * Renaming a custom link type will not update the previously synchronized link with old name.
   * For example, if name of the custom link is **goals** and few links are synchronized under link type **goals**.
   * If the link type is changed from **goals** to **custom_goals** then all the links will be synchronized as new link type, and the old links will not be updated.
+* Records of a **Table** field, which the integration user does not have permission to access, will be skipped during synchronization and will not be synchronized to the target entity.
+  * For example, if a table field links records from an Aha! workspace in which the integration user has no access, then those inaccessible records will not be synchronized.
 
 ### User type field sync
 * **History synchronization is not supported** for **System user** and **Custom user** fields due to Aha! API limitations. These fields support **Current state** synchronization only.
