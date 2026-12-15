@@ -47,7 +47,7 @@ Our security practices are aligned with widely accepted standards and frameworks
 
  
 ### Open Vulnerabilities
- 
+
 <table>
     <thead>
         <tr>
@@ -61,49 +61,34 @@ Our security practices are aligned with widely accepted standards and frameworks
     </thead>
     <tbody>
         <tr>
-            <td>Third party</td>
+            <td>Third Party</td>
             <td>High</td>
-            <td>Google guava uncontrolled memory allocation during deserialization (<a href="https://github.com/advisories/GHSA-xxph-c9ww-hj94">GHSA-xxph-c9ww-hj94</a>)</td>
-            <td>Not directly impacted as we do not perform deserialization in our product.</td>
+            <td>Uncontrolled Memory Allocation During Google Guava Collection Deserialization (<a href="https://github.com/advisories/GHSA-xxph-c9ww-hj94">GHSA-xxph-c9ww-hj94</a>)</td>
+            <td>Not directly impacted as we do not use the affected classes in our product.</td>
+            <td>7.241</td>
+            <td>Dec 2026</td>
+        </tr>
+        <tr>
+            <td>Third Party</td>
+            <td>High</td>
+            <td>Apache Tomcat Denial of Service via HTTP Upgrade Memory Leak (<a href="https://github.com/advisories/GHSA-v63r-6wjc-6qxc">GHSA-v63r-6wjc-6qxc</a>)</td>
+            <td>Not directly impacted as OIM does not expose unauthenticated HTTP endpoints.</td>
             <td>7.242</td>
             <td>Dec 2026</td>
         </tr>
         <tr>
-            <td>Third party</td>
+            <td>Third Party</td>
             <td>High</td>
-            <td>Apache tomcat denial of service via HTTP (<a href="https://github.com/advisories/GHSA-v63r-6wjc-6qxc">GHSA-v63r-6wjc-6qxc</a>)</td>
-            <td>Not directly impacted as we do not expose unauthenticated HTTP endpoints in our product.</td>
-            <td>7.242</td>
-            <td>Dec 2026</td>
-        </tr> 
-        <tr>
-            <td>Third party</td>
-            <td>High</td>
-            <td>Apache tomcat denial of service via HTTP upgrade memory leak (<a href="https://github.com/advisories/GHSA-7pw5-29rm-g4w8">GHSA-7pw5-29rm-g4w8</a>)</td>
-            <td>Not directly impacted as we do not expose unauthenticated HTTP endpoints in our product.</td>
+            <td>Apache Tomcat Denial of Service via WebSocket Memory Leak (<a href="https://github.com/advisories/GHSA-7pw5-29rm-g4w8">GHSA-7pw5-29rm-g4w8</a>)</td>
+            <td>Not directly impacted as OIM does not rely on WebSocket interactions for its operations.</td>
             <td>7.242</td>
             <td>Dec 2026</td>
         </tr>
         <tr>
-            <td>Third party</td>
+            <td>Third Party</td>
             <td>High</td>
-            <td>Apache tomcat denial of service via HTTP/2 initial connection handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-118233">CVE-2026-118233</a>)</td>
-            <td>Not directly impacted as we do not use HTTP/2 for connection in our product.</td>
-            <td>7.242</td>
-            <td>Dec 2026</td>
-        </tr> 
-         <tr>
-            <td>Third party</td>
-            <td>High</td>
-            <td>Apache tomcat not releasing memory resource in HTTP/2 initial connection handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-116830">CVE-2026-116830</a>)</td>
-            <td>Not directly impacted as we do not use HTTP/2 for connection in our product.</td>
-            <td>7.242</td>
-            <td>Dec 2026</td>
-        </tr> <tr>
-            <td>Third party</td>
-            <td>High</td>
-            <td>Apache tomcat not releasing memory resource via WebSocket (<a href="https://www.cve.org/CVERecord?id=CVE-2026-116600">CVE-2026-116600</a>)</td>
-            <td>Not directly impacted as we do not use Websockets in our product.</td>
+            <td>Apache Tomcat Denial of Service in HTTP/2 Initial Connection Handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-118233">CVE-2026-118233</a>)</td>
+            <td>Not directly impacted as OIM does not use HTTP/2 in the connectors.</td>
             <td>7.242</td>
             <td>Dec 2026</td>
         </tr>
