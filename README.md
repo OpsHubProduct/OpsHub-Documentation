@@ -23,6 +23,7 @@ layout:
     visible: false
 ---
 
+{% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}    
 <table>
 <tr>
 <td align="right">
@@ -34,9 +35,6 @@ layout:
 </td>
 </tr>
 </table>
-
-{% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}    
-
 <table data-view="cards">
    <thead>
       <tr align="center">
