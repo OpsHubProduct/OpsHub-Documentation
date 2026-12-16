@@ -27,7 +27,9 @@ layout:
 <tr>
 <td align="right">
  
-[![Start your free trial →](https://img.shields.io/badge/Start_your_free_trial_%E2%86%92-2F6FED?style=flat&logoColor=white)](https://www.opshub.com/request-a-free-trial/?utm_source=docs)
+<a href="https://www.opshub.com/request-a-free-trial/?utm_source=docs">
+<img src="./docs/assets/Site_Images/button.png" alt="Start your free trial" width="250" />
+</a>
  
 </td>
 </tr>
