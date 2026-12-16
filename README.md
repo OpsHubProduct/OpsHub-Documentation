@@ -23,11 +23,15 @@ layout:
     visible: false
 ---
 
-<div align="right">
-
-[![Start your free trial](https://img.shields.io/badge/Start_your_free_trial-2E5AAC?style=flat-square&logoColor=white)](https://www.opshub.com/request-a-free-trial/?utm_source=docs)
-
-</div>
+<table>
+<tr>
+<td align="right">
+ 
+[![Start your free trial →](https://img.shields.io/badge/Start_your_free_trial_%E2%86%92-2F6FED?style=flat&logoColor=white)](https://www.opshub.com/request-a-free-trial/?utm_source=docs)
+ 
+</td>
+</tr>
+</table>
 
 {% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}    
 
