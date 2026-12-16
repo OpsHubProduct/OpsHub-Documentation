@@ -28,7 +28,7 @@ layout:
 <td align="right">
  
 <a href="https://www.opshub.com/request-a-free-trial/?utm_source=docs">
-<img src="./docs/assets/Site_Images/button.png" alt="Start your free trial" width="250" />
+<img src="docs/assets/Site_Images/button.png" alt="Start your free trial" width="250" />
 </a>
  
 </td>
