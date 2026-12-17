@@ -25,15 +25,15 @@ layout:
 
 {% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}    
 <table>
-<tr>
-<td align="right">
- 
-<a href="https://www.opshub.com/request-a-free-trial/?utm_source=docs">
-<img src="docs/assets/Site_Images/button.png" alt="Start your free trial" width="250" />
-</a>
- 
-</td>
-</tr>
+  <tbody>
+    <tr>
+      <td align="right">
+        <a href="https://www.opshub.com/request-a-free-trial/?utm_source=docs">
+          <img src="docs/assets/Site_Images/button.png" alt="Start your free trial" width="250" />
+        </a>
+      </td>
+    </tr>
+  </tbody>
 </table>
 <table data-view="cards">
    <thead>
