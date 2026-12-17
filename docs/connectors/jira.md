@@ -2415,10 +2415,10 @@ The known limitations for Jira Service Desk are:
 
 For example:
 
-* You have an integration in which requirements are synchronized from Polarion (source) to Jira (target).
-* If you do not want to create a custom attribute in Jira to store the Remote Entity Link (the Polarion URL), you can use this feature.
+* You have an integration in which requirements are synchronized from Azure DevOps (source) to Jira (target).
+* If you do not want to create a custom attribute in Jira to store the Remote Entity Link (the Azure DevOps URL), you can use this feature.
 * In this case, select an External Link type in **Remote Entity Link Field Name** in **Override parameters for write operations (Destination)**.
-* <code class="expression">space.vars.OIM</code> adds an External Link on each Jira entity, and you can open the Polarion issue directly from this link.
+* <code class="expression">space.vars.OIM</code> adds an External Link on each Jira entity, and you can open the Azure DevOps issue directly from this link.
 
 ### External Remote Link Configuration for Jira
 
