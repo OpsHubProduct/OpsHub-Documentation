@@ -1,7 +1,9 @@
 ---
 if: >-
   visitor.claims.unsigned.product !== "OM4ADO"
-cover: ./docs/assets/Site_Images/OIM.png
+cover:
+  light: ./docs/assets/Site_Images/OIM-light.png
+  dark: ./docs/assets/Site_Images/OIM-dark.png
 icon: hand-wave
 coverY: 0
 layout:
