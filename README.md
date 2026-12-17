@@ -25,9 +25,7 @@ layout:
 
 {% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}    
 <p align="right">
-
-<a href="https://www.opshub.com/request-a-free-trial/?utm_source=docs">
-  <img src="./docs/assets/Site_Images/button.png" alt="Start your free trial" width="250" />
+<a href="https://www.opshub.com/request-a-free-trial/?utm_source=docs" class="button primary" data-icon="arrow-right">Start your free trial</a>
 </a>
 
 </p>
