@@ -1,7 +1,9 @@
 ---
 if: >-
   "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product 
-cover: ./docs/assets/Site_Images/OIM.png
+cover:
+  light: ./docs/assets/Site_Images/OIM-light.png
+  dark: ./docs/assets/Site_Images/OIM-dark.png
 icon: hand-wave
 coverY: 0
 layout:
@@ -23,6 +25,10 @@ layout:
     visible: false
 ---
 
+<p align="right">
+    <a href="https://www.opshub.com/request-a-free-trial/?utm_source=docs" class="button primary" data-icon="arrow-up-right">Start your free trial</a>
+    </a>
+</p>
 <table data-view="cards">
    <thead>
       <tr align="center">
