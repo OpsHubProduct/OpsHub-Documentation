@@ -24,10 +24,7 @@ layout:
   metadata:
     visible: false
 ---
-<p align="right">
-    <a href="https://www.opshub.com/request-a-free-trial/?utm_source=docs" class="button primary" data-icon="arrow-up-right">Start your free trial</a>
-    </a>
-</p>
+
 <table data-view="cards">
    <thead>
       <tr>
