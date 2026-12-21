@@ -42,6 +42,46 @@ Our security practices are aligned with widely accepted standards and frameworks
             <td>7.241</td>
             <td>7.243</td>
         </tr>
+ <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache Tomcat Denial of Service via HTTP upgrade memory leak (<a href="https://github.com/advisories/GHSA-v63r-6wjc-6qxc">GHSA-v63r-6wjc-6qxc</a>)</td>
+            <td>Not directly impacted as OIM does not expose unauthenticated HTTP endpoints.</td>
+            <td>7.242</td>
+            <td>7.243</td>
+        </tr>
+ <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache Tomcat Denial of Service via WebSocket memory leak (<a href="https://github.com/advisories/GHSA-65r4-943x-97jj">GHSA-7pw5-29rm-g4w8</a>)</td>
+            <td>Not directly impacted as OIM does not rely on WebSocket interactions for its operations.</td>
+            <td>7.242</td>
+            <td>7.243</td>
+        </tr>
+ <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache Tomcat Denial of Service in HTTP/2 initial connection handling (<a href="https://nvd.nist.gov/vuln/detail/cve-2026-118233">CVE-2026-118233</a>)</td>
+            <td>Not directly impacted s OIM does not use HTTP/2 in the connectors.</td>
+            <td>7.242</td>
+            <td>7.243</td>
+        </tr>
+ <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache Tomcat Missing Release of Resource in HTTP/2 initial connection handling (<a href="https://github.com/advisories/GHSA-r5qp-9m8q-mjrm">GHSA-r5qp-9m8q-mjrm</a>)</td>
+            <td>Not directly impacted as OIM does not use HTTP/2 in the connectors.</td>
+            <td>7.242</td>
+            <td>7.243</td>
+        </tr>
+ <tr>
+            <td>Third party</td>
+            <td>High</td>
+            <td>Apache Tomcat Missing Release of Memory via WebSocket (<a href="https://github.com/advisories/GHSA-7pw5-29rm-g4w8">GHSA-7pw5-29rm-g4w8</a>)</td>
+            <td>Not directly impacted as OIM does not rely on WebSocket interactions for its operations.</td>
+            <td>7.242</td>
+            <td>7.243</td>
+        </tr>
     <tr>
         <td>Third party</td>
         <td>Medium</td>
