@@ -148,6 +148,13 @@ Set polling time as the time after which the user wants to synchronize data betw
 **Reference Field Lookup Behavior**
 * For reference fields, if the referenced entity uses a field other than the standard name field, configure the correct field in Metadata details (JSON) using PrimaryNameField.
 
+**Requirement Entity Type Synchronization**
+* Requirements can be synchronized using either the base **Requirement** entity type or the classification-specific entity types, such as **Requirement (Process)** and **Requirement (Hardware)**.
+* An integration configured with the base **Requirement** entity type synchronizes the Requirements of all the classifications available in the project.  
+  → Map the required class-specific attributes in the mapping to ensure that they are synchronized. These attributes are listed as `<attribute> (<Class>)`, for example, `process_date (Process)`.
+* Avoid running an integration for the base **Requirement** entity type alongside integrations for classification-specific entity types.  
+  → Both integrations can synchronize the same Requirements, which may result in duplicate entities in the target system.
+
 # Known Limitations
 
 * Only English alphabets (A–Z, a–z), numeric digits (0–9), and special characters (e.g., `:`, `<`, `?`, `>`, `]`, `[`, `!`, `@`) are supported in Criteria Configuration.
