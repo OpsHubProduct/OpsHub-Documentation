@@ -32,8 +32,8 @@ if: >-
 | **Authentication type in <code class="expression">space.vars.OIM</code>** | **What is required in Salesforce** | **When to use** |
 |---|---|---|
 | OAuth Authentication with an External Client App | [Create an External Client App](#create-an-external-client-app) | Recommended for all new configurations |
-| OAuth Authentication with a Connected App | [Use an existing Connected App](#use-an-existing-connected-app) | When a Connected App already exists in your Salesforce organization |
-| Basic Authentication | [Additional requirements for Basic Authentication](#additional-requirements-for-basic-authentication) | Only when OAuth Authentication cannot be used. Salesforce is retiring this login method in Summer '27 |
+| OAuth Authentication with a Connected App | [Use an existing Connected App](#use-an-existing-connected-app) | Only when a Connected App already exists in your Salesforce organization |
+| Basic Authentication | [Additional requirements for Basic Authentication](#additional-requirements-for-basic-authentication) | Only when OAuth Authentication cannot be used. [Salesforce is retiring this login method in Summer '27](https://help.salesforce.com/s/articleView?id=005132110&type=1) |
 
 ## Additional requirements for Basic Authentication
 
@@ -46,7 +46,7 @@ If the permission is missing, the connection fails even when the username, passw
 
 `Failed: SOAP Login requires the Use Any API Auth user permission`
 
-> **Note**: Salesforce has scheduled the SOAP API `login()` call for retirement in Summer '27. Basic Authentication will stop working after that, even if the above permission is granted. Use OAuth Authentication for new configurations, and plan to move existing Basic Authentication configurations to OAuth Authentication before Summer '27. For more details, refer to the [Salesforce documentation](https://developer.salesforce.com/docs/platform/api/guide/sforce-api-calls-login.html).
+> **Note**: Salesforce has scheduled the SOAP API `login()` call for retirement in Summer '27. Basic Authentication will stop working after that, even if the above permission is granted. Use OAuth Authentication for new configurations, and plan to move existing Basic Authentication configurations to OAuth Authentication before Summer '27. For more details, refer to [Platform SOAP API login() Retirement & new Security Requirements](https://help.salesforce.com/s/articleView?id=005132110&type=1).
 
 ## Custom field configuration
 
@@ -376,7 +376,7 @@ Once the profile is created, click **Edit** to set the permissions
 
 ## Steps to enable OAuth settings in Salesforce
 
-<code class="expression">space.vars.OIM</code> uses the OAuth client credentials flow. In this flow, <code class="expression">space.vars.OIM</code> connects with the Consumer Key and Consumer Secret of an app defined in Salesforce, and Salesforce runs every request as the user selected in that app. Select <code class="expression">space.vars.OIM</code>'s dedicated user, having the permissions listed in [User privileges](#user-privileges), as this user.
+<code class="expression">space.vars.OIM</code> uses the OAuth client credentials flow. In this flow, <code class="expression">space.vars.OIM</code> connects with the Consumer Key and Consumer Secret of an app defined in Salesforce, and Salesforce performs every request with the permissions of the **Run As** user set in that app. Set <code class="expression">space.vars.OIM</code>'s dedicated user, having the permissions listed in [User privileges](#user-privileges), as the **Run As** user.
 
 As of Spring '26, Salesforce restricts the creation of new Connected Apps and recommends External Client Apps instead. Existing Connected Apps continue to work.
 
@@ -403,7 +403,7 @@ As of Spring '26, Salesforce restricts the creation of new Connected Apps and re
 * Select **Enable Client Credentials Flow**.
 * Save the app.
 
-**Step 3: Select the user that <code class="expression">space.vars.OIM</code> connects as**
+**Step 3: Set the Run As user**
 
 * Go to **Setup**, type **External Client App Manager** in the **Quick Find** textbox, and select it.
 * From the actions list of your app, select **Edit Policies**.
@@ -419,63 +419,40 @@ Once the app is created, [get its Consumer Key and Consumer Secret](#steps-to-ge
 
 ### Use an existing Connected App
 
-> **Note**: The option to create a new Connected App is available only if Salesforce Support has enabled it for your organization. If your Connected App already exists, use the steps below to verify its configuration.
+Use this section only if your Salesforce organization already has a Connected App. As of Spring '26, [Salesforce restricts the creation of new Connected Apps](https://help.salesforce.com/s/articleView?id=xcloud.connected_app_overview.htm&type=5). If you do not have one, [create an External Client App](#create-an-external-client-app) instead.
+
+> **Note**: Salesforce recommends External Client Apps over Connected Apps. To move your existing Connected App, refer to [Migrate a Local Connected App to an External Client App](https://help.salesforce.com/s/articleView?id=xcloud.migrate_connected_app_to_external_client_app.htm&type=5).
+
+**Step 1: Verify the OAuth settings**
 
 * Log into Salesforce.
-* **To create a New Connected App, the Salesforce user should have the following permissions:**  
-  **https://help.salesforce.com/s/articleView?id=sf.connected_app_client_credentials_setup.htm&type=5**
+* Go to **Setup**, type **Apps** in the **Quick Find** textbox, and select **App Manager**.
+* Find your Connected App and select **Edit** from its drop-down menu.
+* In the **API (Enable OAuth Settings)** section, make sure that:
+  * **Selected OAuth Scopes** contains **Manage user data via APIs (api)**.
+  * **Enable Client Credentials Flow** is selected.
+* Save the changes, if any.
 
-* For Lightning version:
-  * Go to **Setup** -> **Platform Tools** -> **Apps** -> **App Manager** -> **New Connected App** as shown in screenshot below:
+**Step 2: Verify the Run As user**
 
-<p align="center">
-  <img src="../assets/SalesforceNewConnectedApp.png" width="1150px">
-</p>
-
-* For Classic version:
-  * Go to **Setup** -> **Build** -> **Create** -> **Apps** -> **Connected Apps** -> **New**, Apps page in Setup as shown in the screenshot below:
-
-<p align="center">
-  <img src="../assets/NewConnectedAppClassic.png" width="1150px">
-</p>
-
-* The configuration page of Connected App is shown in the screenshot below:
-
-<p align="center">
-  <img src="../assets/SalesforceConnectedAppConfig.png" width="1150px">
-</p>
-
-* Configure the basic information for newly created Connected App:
-  * For the connected app, define the basic information, including the app’s name, logo, and contact information.
-* Enable OAuth Settings for API integration:
-  * Enter the callback URL (endpoint) that Salesforce calls back to your application during OAuth. It’s the same as the OAuth redirect URI.  
-    **Note** It is recommended to add instance URL as the call back url.
-* In Selected OAuth Scopes section, select and add **Manage user data via APIs(api)** from the list.
-  * Enable Client Credentials Flow.
-* Click on **Save** button to create the Connected App.
-* On the Connected App page, Click on **Manage** option to select an execution user for the client credential
-  * Click on **Edit Policies** option as shown in the screenshot below:
+* In **App Manager**, find your Connected App and select **View** from its drop-down menu.
+* Click **Manage**, and then click **Edit Policies** as shown in the screenshot below:
 
 <p align="center">
   <img src="../assets/SalesforceManageConnectedApps.png" width="1150px">
 </p>
 
-* In the Client Credential Flow section in the Run As text box, find the user that you want to assign the client credentials flow. Refer to the screenshot below:
+* In the **Client Credentials Flow** section, make sure that **Run As** is set to <code class="expression">space.vars.OIM</code>'s dedicated user. Refer to the screenshot below:
 
 <p align="center">
   <img src="../assets/ClientcredenetialflowSalesforce.png" width="1150px">
 </p>
 
-* For Enterprise Edition orgs, Salesforce recommends that to select an execution user having the API Only User permission.
-  * Salesforce can return access tokens on behalf of this execution user.
-* For Lightning version:
-  * Go to **Setup** -> **Identity** -> **OAuth and OpenID Connect Settings** and enable Allow Authorization Code and Credentials Flows
-* For Classic version:
-  * Go to **Setup** -> **Security Controls** -> **OAuth and OpenID Connect Settings** and enable the Allow Authorization Code and Credentials Flows. Refer to the screenshot below:
+* Save the changes, if any.
 
-<p align="center">
-  <img src="../assets/AllowClientCredentialSaleforce.png" width="1000px">
-</p>
+For more details, refer to the Salesforce documentation: [Configure a Connected App for the OAuth 2.0 Client Credentials Flow](https://help.salesforce.com/s/articleView?id=xcloud.connected_app_client_credentials_setup.htm&type=5).
+
+Once the app is verified, [get its Consumer Key and Consumer Secret](#steps-to-get-consumer-key-and-consumer-secret-for-user-in-connected-app).
 
 ## Steps to get Consumer Key and Consumer Secret in External Client App
 
