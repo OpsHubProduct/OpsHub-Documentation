@@ -15,6 +15,7 @@ if: >-
 | Administrative Permissions | API Enabled          | To access Salesforce through their standard API    |
 |                     | View All Data          | To read private notes                              |
 |                     | Modify All Data        | To edit private notes                              |
+|                     | Use Any API Auth       | To log in with Basic Authentication. Not required for OAuth Authentication. Refer to [Additional requirements for Basic Authentication](#additional-requirements-for-basic-authentication) |
 | Standard/Custom Object Permissions | Read             | To view records                                    |
 |                     | Create                 | To read and create records                         |
 |                     | Edit                   | To read and update records                         |
@@ -23,6 +24,29 @@ if: >-
 
 * No Sharing Rules should be configured for the objects (need to be synchronized) through which the user permissions can be revoked.
 * User must have the 'write permission' of the entities that are mapped in the **Relationship Configuration** setting of <code class="expression">space.vars.OIM</code>.
+
+## Choose the authentication type
+
+<code class="expression">space.vars.OIM</code> can connect to Salesforce in the following ways:
+
+| **Authentication type in <code class="expression">space.vars.OIM</code>** | **What is required in Salesforce** | **When to use** |
+|---|---|---|
+| OAuth Authentication with an External Client App | [Create an External Client App](#create-an-external-client-app) | Recommended for all new configurations |
+| OAuth Authentication with a Connected App | [Use an existing Connected App](#use-an-existing-connected-app) | When a Connected App already exists in your Salesforce organization |
+| Basic Authentication | [Additional requirements for Basic Authentication](#additional-requirements-for-basic-authentication) | Only when OAuth Authentication cannot be used. Salesforce is retiring this login method in Summer '27 |
+
+## Additional requirements for Basic Authentication
+
+With Basic Authentication, <code class="expression">space.vars.OIM</code> logs in through the Salesforce SOAP API `login()` call. Salesforce restricts this call, so the following is required in addition to the permissions listed in [User privileges](#user-privileges):
+
+* **Enable SOAP API login**: Salesforce disables SOAP API login by default in organizations created in Winter '26 and later. To enable it, go to **Setup** -> **User Interface** and select **Enable SOAP API login()**.
+* **Grant the Use Any API Auth permission**: Enable **Use Any API Auth** for <code class="expression">space.vars.OIM</code>'s dedicated user, through the user's profile or a permission set. For the steps, refer to the [New Profile](#new-profile) section.
+
+If the permission is missing, the connection fails even when the username, password, and security token are correct. To confirm the cause, go to **Setup** -> **Login History** in Salesforce and look for the following status for the user:
+
+`Failed: SOAP Login requires the Use Any API Auth user permission`
+
+> **Note**: Salesforce has scheduled the SOAP API `login()` call for retirement in Summer '27. Basic Authentication will stop working after that, even if the above permission is granted. Use OAuth Authentication for new configurations, and plan to move existing Basic Authentication configurations to OAuth Authentication before Summer '27. For more details, refer to the [Salesforce documentation](https://developer.salesforce.com/docs/platform/api/guide/sforce-api-calls-login.html).
 
 ## Custom field configuration
 
@@ -53,10 +77,10 @@ Refer to the screenshot below:
 | **Version**                    | Always                                      | Provide the version for the Salesforce system. The version can be either Lightning or Classic                                                           |
 | **Salesforce Instance URL**    | Always                                      | Set the URL of your Salesforce instance<br>Format: `https://MyDomainName.my.salesforce.com`<br>To learn how to get the domain name URL, go to [Get MyDomain Name URL](#steps-to-get-mydomain-name-url) |
 | **Salesforce Authentication Type** | Always                                  | Select Salesforce Authentication Type as per your requirement. There are two options to choose from:  <br>1. Basic Authentication<br>2. OAuth Authentication (To learn how to enable OAuth Settings in Salesforce System, go to [Steps to enable OAuth settings in Salesforce](#steps-to-enable-oauth-settings-in-salesforce)) |
-| **Salesforce Username**        | Basic Authentication                        | Enter Username. User must have administrator privileges to use Salesforce API                                                                         |
+| **Salesforce Username**        | Basic Authentication                        | Enter Username. User must have administrator privileges to use Salesforce API. The user must also meet the [Additional requirements for Basic Authentication](#additional-requirements-for-basic-authentication)                                                                         |
 | **Salesforce User Password**   | Basic Authentication                        | 	Enter password of the user added above. The value for password must be in the format of password+security token(To learn how to get the security token, click [here](#get-security-token)) |
-| **Salesforce Consumer Key**    | OAuth Authentication                        | Enter Consumer Key of the user. To learn how to get the Consumer Key in Salesforce system, click [Get Client Id/ Consumer key and Client Secret for user in Connected APP](#steps-to-get-consumer-key-and-consumer-secret-for-user-in-connected-app) |
-| **Salesforce Consumer Secret** | OAuth Authentication                        | Enter Consumer Secret of the user added above.To learn how to get the Consumer Secret in Salesforce system, click[Get Client Id/ Consumer key and Client Secret for user in Connected APP](#steps-to-get-consumer-key-and-consumer-secret-for-user-in-connected-app)|
+| **Salesforce Consumer Key**    | OAuth Authentication                        | Enter the Consumer Key of the External Client App or Connected App. To learn how to get it, refer to [External Client App](#steps-to-get-consumer-key-and-consumer-secret-in-external-client-app) or [Connected App](#steps-to-get-consumer-key-and-consumer-secret-for-user-in-connected-app) |
+| **Salesforce Consumer Secret** | OAuth Authentication                        | Enter the Consumer Secret of the External Client App or Connected App. To learn how to get it, refer to [External Client App](#steps-to-get-consumer-key-and-consumer-secret-in-external-client-app) or [Connected App](#steps-to-get-consumer-key-and-consumer-secret-for-user-in-connected-app)|
 
 If the system is deployed on HTTPS and a self-signed certificate is used, import the SSL Certificate. Click [Import SSL Certificates](../getting-started/ssl-certificate-configuration.md) to learn more.
 
@@ -253,6 +277,7 @@ It represents the query, which will select only those entities whose "Status" fi
 
 
 Once the profile is created, click **Edit** to set the permissions  
+* Under **Administrative Permissions** section, select the permissions listed in [User privileges](#user-privileges) and click **Save**. Select **Use Any API Auth** only if you use Basic Authentication.
 * Under **Standard Object Permissions** and **Custom Object Permissions** sections, select the necessary permissions for objects and click **Save**.  
 <p align="center">
   <img src="../assets/Salesforce_object.png" />
@@ -351,6 +376,51 @@ Once the profile is created, click **Edit** to set the permissions
 
 ## Steps to enable OAuth settings in Salesforce
 
+<code class="expression">space.vars.OIM</code> uses the OAuth client credentials flow. In this flow, <code class="expression">space.vars.OIM</code> connects with the Consumer Key and Consumer Secret of an app defined in Salesforce, and Salesforce runs every request as the user selected in that app. Select <code class="expression">space.vars.OIM</code>'s dedicated user, having the permissions listed in [User privileges](#user-privileges), as this user.
+
+As of Spring '26, Salesforce restricts the creation of new Connected Apps and recommends External Client Apps instead. Existing Connected Apps continue to work.
+
+* If you do not have a Connected App, [create an External Client App](#create-an-external-client-app).
+* If you already have a Connected App, you can [continue using it](#use-an-existing-connected-app).
+
+### Create an External Client App
+
+> **Note**: To create an External Client App, the Salesforce user needs the **Create, edit, and delete External Client Apps** permission. External Client Apps are available only in Lightning Experience.
+
+**Step 1: Create the app**
+
+* Log into Salesforce.
+* Go to **Setup**, type **App Manager** in the **Quick Find** textbox, and select **App Manager**.
+* Click **New External Client App**.
+* Enter the app name, API name, and contact email.
+* Set **Distribution State** to **Local**.
+
+**Step 2: Configure the OAuth settings**
+
+* In the **OAuth Settings** section, select **Enable OAuth**.
+* Enter the callback URL. It is recommended to use your Salesforce instance URL, for example, `https://MyDomainName.my.salesforce.com`.
+* In the OAuth scopes, select and add **Manage user data via APIs (api)**.
+* Select **Enable Client Credentials Flow**.
+* Save the app.
+
+**Step 3: Select the user that <code class="expression">space.vars.OIM</code> connects as**
+
+* Go to **Setup**, type **External Client App Manager** in the **Quick Find** textbox, and select it.
+* From the actions list of your app, select **Edit Policies**.
+* Under the OAuth policies, select **Enable Client Credentials Flow**.
+* In the **Run As** field, enter the username of <code class="expression">space.vars.OIM</code>'s dedicated user.
+* Save the policies.
+
+> **Note**: **Enable Client Credentials Flow** must be selected in both the settings (Step 2) and the policies (Step 3).
+
+For more details, refer to the Salesforce documentation: [Create an External Client App](https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5) and [Configure a Client Credentials Flow](https://help.salesforce.com/s/articleView?id=xcloud.configure_client_credentials_flow_for_external_client_apps.htm&type=5).
+
+Once the app is created, [get its Consumer Key and Consumer Secret](#steps-to-get-consumer-key-and-consumer-secret-in-external-client-app).
+
+### Use an existing Connected App
+
+> **Note**: The option to create a new Connected App is available only if Salesforce Support has enabled it for your organization. If your Connected App already exists, use the steps below to verify its configuration.
+
 * Log into Salesforce.
 * **To create a New Connected App, the Salesforce user should have the following permissions:**  
   **https://help.salesforce.com/s/articleView?id=sf.connected_app_client_credentials_setup.htm&type=5**
@@ -404,8 +474,17 @@ Once the profile is created, click **Edit** to set the permissions
   * Go to **Setup** -> **Security Controls** -> **OAuth and OpenID Connect Settings** and enable the Allow Authorization Code and Credentials Flows. Refer to the screenshot below:
 
 <p align="center">
-  <img src="../assets/allowClientCredentialSaleforce.png" width="1000px">
+  <img src="../assets/AllowClientCredentialSaleforce.png" width="1000px">
 </p>
+
+## Steps to get Consumer Key and Consumer Secret in External Client App
+
+* Log into Salesforce.
+* Go to **Setup**, type **External Client App Manager** in the **Quick Find** textbox, and select it.
+* Open your External Client App and go to the **Settings** tab.
+* Expand the **OAuth Settings** section and click **Consumer Key and Secret**.
+* Verify your identity when Salesforce asks for it.
+* Use the **Consumer Key** and **Consumer Secret** to configure the Salesforce system in <code class="expression">space.vars.OIM</code> with OAuth Authentication type.
 
 ## Steps to get Consumer key and Consumer Secret for user in Connected APP
 
