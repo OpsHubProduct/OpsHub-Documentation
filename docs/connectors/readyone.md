@@ -150,10 +150,11 @@ Set polling time as the time after which the user wants to synchronize data betw
 
 **Requirement Entity Type Synchronization**
 * Requirements can be synchronized using either the base **Requirement** entity type or the classification-specific entity types, such as **Requirement (Process)** and **Requirement (Hardware)**.
-* An integration configured with the base **Requirement** entity type synchronizes the Requirements of all the classifications available in the project.  
-  → Map the required class-specific attributes in the mapping to ensure that they are synchronized. These attributes are listed as `<attribute> (<Class>)`, for example, `process_date (Process)`.
-* Avoid running an integration for the base **Requirement** entity type alongside integrations for classification-specific entity types.  
-  → Both integrations can synchronize the same Requirements, which may result in duplicate entities in the target system.
+* An integration configured with the base **Requirement** entity type synchronizes the Requirements of all the classifications available in the project.
+    * When the base **Requirement** entity type is selected, the attributes of all classes are listed together in the format `<attribute> (<Class>)`, for example, `process_date (Process)`. Map the attributes of each class that needs to be synchronized.
+    * This does not apply to classification-specific entity types, such as **Requirement (Process)**, where only the attributes belonging to the selected class are listed.
+* Integrations configured with the base **Requirement** entity type and classification-specific entity types can run simultaneously, if required.
+    * However, if the same Requirement is polled by both integrations, duplicate entities will be created in the target system. For example, a Requirement with the **Process** classification will be polled by both the base **Requirement** integration and the **Requirement (Process)** integration.
 
 # Known Limitations
 
