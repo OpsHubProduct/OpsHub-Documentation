@@ -6,14 +6,17 @@ These are required to in target due to Azure DevOps API Restrictions/limitations
 > **Note**: Once the required data exists in the target environment, the synchronization automatically links/refers to the above components during Release Pipeline synchronization, ensuring no references are lost.
 
 - **Azure Artifacts:** The feed and package must pre-exist in the target project.
-  * The feed and package name can be the same as the source or a transformed name that OpsHub can use to look up and reference in target project during pipeline synchronization — for example, abc-package or Synced_abc-package.
+  * If the feed or package has a different name in the target — for example, abc-package in the source and Synced_abc-package in the target — map the name in the **Artifacts** field.
   * For TFS versions earlier than 2019, along with pre-existing data, their linkage must be done manually after Release Pipeline sync, as Azure Artifacts APIs are only supported from TFS 2019 onward.
-- **Deployment Group:** If a release stage includes a Deployment Group Job, the same deployment group must pre-exist in the target project.
-  * The group name can be the same as the source or a transformed name that OpsHub can use to look up and reference in target project during pipeline synchronization — for example, Prod-Deploy or Prod-Deploy-New.
-- **Secure Files:** Secure files must pre-exist in the target system.
-  * The file name can be the same as the source or a transformed name that OpsHub can use to look up and reference in target project during pipeline synchronization — for example, BuildKey or Synced_BuildKey
-- **Azure Git Repositories** with matching names pre-existing in the target project
->
+- **Deployment Group:** If a release stage includes a Deployment Group Job, the corresponding deployment group must pre-exist in the target project.
+  * If the group has a different name in the target — for example, Prod-Deploy in the source and Prod-Deploy-New in the target — map the name in the **Stages** field.
+- **Secure Files:** Secure files must pre-exist in the target project.
+  * If the file has a different name in the target — for example, BuildKey in the source and Synced_BuildKey in the target — map the name in the **Stages** field.
+- **Azure Git Repositories:** The repositories must pre-exist in the target project.
+  * If the repository has a different name in the target, map the name in the **Artifacts** field. If the repository is also used in a pull request trigger, map it in the **Triggers** field as well.
+
+If the names are the same in the source and target, no additional configuration is required. If the names are different, configure the advanced mapping of the field mentioned above. Refer to [Map Names in Azure DevOps Pipeline Fields](../../integrate/advance-mapping-utility.md#example-map-names-in-azure-devops-pipeline-fields).
+
 > **Note:** If any of the above resources do not exist in the target project, the sync operation will fail because the Release Pipeline depends on these resources for successful execution.
 
 * Release Pipeline may contain reference of Query, Agent Pools, Service Connection, Task Group, Build Pipeline so these dependent entities must be synced before Release Pipeline to avoid the sync failure. **<code class="expression">visitor.claims.unsigned.product</code>** support all these dependent artifacts sync along with Release Pipeline.
