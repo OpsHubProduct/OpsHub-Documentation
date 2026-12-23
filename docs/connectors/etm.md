@@ -157,6 +157,52 @@ This allows:
 - To only enable the logical delete operation in the target, "OH Soft Delete" field shall be mapped with the default value "No" in the [Delete Mode](../integrate/mapping-configuration.md#delete-mode) mapping.
 
 
+## Additional fields
+
+The following fields are available in field mapping for the given entity types.
+
+| Field Name | Entity Types | Read-only | Value |
+|------------|--------------|-----------|-------|
+| **Entry Criteria** | Test Plan | Yes | A list with one value for each entry criteria row. Each value has the **objective**, **status**, **comment** and **actualValue** of the row. |
+| **Exit Criteria** | Test Plan | Yes | A list with one value for each exit criteria row, in the same format as **Entry Criteria**. |
+| **Formal Review Comments** | Test Case, Test Case Result | Yes | A list with one value for each comment in the Formal Review section. Each value has the **review**, **author**, **date** and **comment**. |
+| **Review Comments** | Test Script | Yes | A list with one value for each review comment, in the same format as **Formal Review Comments**. |
+
+**Example of Entry Criteria value:**
+```
+objective   : Number of open severity 1 defects
+status      : (empty when the row has no status)
+comment     : No open defects
+actualValue : 0
+```
+
+**Example of Formal Review Comments value:**
+```
+review  : TC Review 4 - Peer review
+author  : john
+date    : 2026-10-30T13:00:00.000Z
+comment : Steps look fine
+```
+
+> **Note**: To synchronize a list type field such as **Entry Criteria** or **Formal Review Comments** to a text field of the target system, use advanced mapping to format the values as needed.
+
+## Additional links
+
+The following link types are available in relationship mapping for the given entity types.
+
+| Link Type | Entity Type | Linked entity | Read-only | Description |
+|-----------|-------------|---------------|-----------|-------------|
+| **Blocking Defects** | Test Case Execution Record | IBM Engineering Workflow Management (EWM) work item | No | The defects that block the execution record. They can be read, added and removed. |
+| **Defects** | Test Case Result | EWM work item | No | The defects of the result. They can be read, added and removed. |
+| **Requirement** | Test Script | IBM DOORS Next requirement | No | The requirements validated by the Test Script. They can be read, added and removed. |
+| **Previous Result Details** | Test Case Execution Record | Test Case Result | Yes | The Test Case Results of every run of the execution record, the latest one included. |
+| **Previous Result Details** | Test Suite Execution Record | Test Suite Result | Yes | The Test Suite Results of every run of the execution record, the latest one included. |
+
+> **Note**: The **Blocking Defects**, **Defects** and **Requirement** links are external links to other IBM systems. Refer to [Cross-System Linkage with Other IBM Systems](#cross-system-linkage-with-other-ibm-systems) to configure them.
+
+> **Note**: The **Previous Result Details** link has no reverse link. When it is mapped with ETM as the target system, the link is skipped with a warning, as ETM creates these results itself when a record is run.
+
+
 ## Cross-System Linkage with Other IBM Systems
 
 - For more information on configuring cross-system linkages, refer to the following document: [**Cross System Linkages for IBM System**](../help-center/faqs/general/how-to-configure-cross-system-linkage-in-ibm-systems.md)
@@ -226,6 +272,10 @@ Provide query in Target Search Query field to be able to search the entity in ET
 - If **Parent Test Cases** link is added to **Test Script** artifact, it will be synchronized to target system with next update.  
   **Reason:** After adding this link, instead of **Test Script**, **Test Case** is being updated on ETM interface.
 
+## Test Case Execution Record and Test Case Result
+- The **Blocking Status** of a Test Case Execution Record is set by ETM from its **Blocking Defects** links. It is not written by <code class="expression">space.vars.OIM</code>.
+- The **Previous Result Details** link of a Test Case Execution Record is read-only. It lists the Test Case Results of every run of the record.
+
 ## OAuth Access Token Timeout
 - On ETM admin panel, you can specify the timeout seconds for the OAuth Access Token.
 - The number of seconds provided here specifies that token will stay valid (till the number of seconds specified) while not being used. It is recommended to set this value based on usage. In case of token regeneration, refer to [OAuth Configuration](#oauth-configuration) section.
@@ -257,11 +307,11 @@ Provide query in Target Search Query field to be able to search the entity in ET
 
 | Artifact                | Not supported fields                                                                                                                      |
 |------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| Test Plan              | Development Plan Links, Test Environment, Test Suite Execution Records, Test Suite Results, Test Suite, Test Team, Risk Assessment, Test Schedule, Resources, Normative and Informative Documents, Formal Review, Quality Objectives, Exit Criteria, Entry Criteria, Application Security, Associated Electronic Signatures, Subscribers |
-| Test Case              | Development Items, Architecture Element Links, Risk Assessment, Execution Variables, Normative and Informative Documents, Formal Review, Associated Electronic Signatures, Subscribers |
-| Test Script            | Test Data, Formal Review, Quality Task, Associated Electronic Signatures, Subscribers                                                      |
-| Test Case Execution Record | Blocking Defects, Deployment plan, Test Environment, Iteration, rolled-up result, Subscribers                                             |
-| Test Case Result       | Defect, Test Environment, Build, Test Data, Iteration, Custom properties, Weight Distribution, Formal Review, Execution Variables, Associated Electronic Signatures |
+| Test Plan              | Development Plan Links, Test Environment, Test Suite Execution Records, Test Suite Results, Test Suite, Test Team, Risk Assessment, Test Schedule, Resources, Normative and Informative Documents, Formal Review, Quality Objectives, Application Security, Associated Electronic Signatures, Subscribers |
+| Test Case              | Development Items, Architecture Element Links, Risk Assessment, Execution Variables, Normative and Informative Documents, Formal Review (only the review comments are supported, as the read-only **Formal Review Comments** field), Associated Electronic Signatures, Subscribers |
+| Test Script            | Test Data, Formal Review (only the review comments are supported, as the read-only **Review Comments** field), Quality Task, Associated Electronic Signatures, Subscribers                                                      |
+| Test Case Execution Record | Deployment plan, Test Environment, Iteration, rolled-up result, Subscribers                                             |
+| Test Case Result       | Test Environment, Build, Test Data, Iteration, Custom properties, Weight Distribution, Formal Review (only the review comments are supported, as the read-only **Formal Review Comments** field), Execution Variables, Associated Electronic Signatures |
 
 # Appendix
 ## Permission Configuration
