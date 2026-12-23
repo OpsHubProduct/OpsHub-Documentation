@@ -261,7 +261,7 @@ Given below are the systems supported currently by <code class="expression">spac
             <td>29</td>
             <td>IBM Engineering Requirements Management DOORS Next</td>
             <td>6.0.x*, 7.0.1, 7.0.2 to 7.0.2 IFix25, 7.0.3</td>
-            <td>All Artifacts (Text + Collection)</td>
+            <td>All Artifacts (Text, Collection, Module, File, and Diagram)</td>
             <td>History sync</td>
             <td>IBM DOORS NG</td>
         </tr>
@@ -269,7 +269,7 @@ Given below are the systems supported currently by <code class="expression">spac
             <td>30</td>
             <td>IBM Engineering Test Management</td>
             <td>6.0.x*, 7.0.1 - 7.1.x</td>
-            <td>Test Plan, Test Suite, Test Case, Test Script, Test Case Execution Record, Test Case Result, Keyword, Test Suite Execution record</td>
+            <td>Test Plan, Test Suite, Test Case, Test Script, Test Case Execution Record, Test Case Result, Keyword, Test Suite Execution record, Test Suite Result</td>
             <td>Current state</td>
             <td></td>
         </tr>
