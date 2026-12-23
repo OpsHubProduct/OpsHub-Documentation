@@ -184,7 +184,7 @@ date    : 2026-10-30T13:00:00.000Z
 comment : Steps look fine
 ```
 
-> **Note**: To synchronize a list type field such as **Entry Criteria** or **Formal Review Comments** to a text field of the target system, use advanced mapping to format the values as needed.
+> **Note**: These fields have more than one value. To show them in a single text field of the target system, use advanced mapping to format the values as needed.
 
 ## Additional links
 
@@ -200,7 +200,7 @@ The following link types are available in relationship mapping for the given ent
 
 > **Note**: The **Blocking Defects**, **Defects** and **Requirement** links are external links to other IBM systems. Refer to [Cross-System Linkage with Other IBM Systems](#cross-system-linkage-with-other-ibm-systems) to configure them.
 
-> **Note**: The **Previous Result Details** link has no reverse link. When it is mapped with ETM as the target system, the link is skipped with a warning, as ETM creates these results itself when a record is run.
+> **Note**: The **Previous Result Details** link can only be read from ETM. ETM creates these results itself every time a test is run, so if this link is mapped with ETM as the target system, it is skipped with a warning.
 
 
 ## Cross-System Linkage with Other IBM Systems
@@ -308,7 +308,7 @@ When ETM is the target system, synchronize the entities in this order. ETM needs
   5. Test Suite Result
 
 ## Test Case Execution Record and Test Case Result
-- The **Blocking Status** of a Test Case Execution Record is set by ETM from its **Blocking Defects** links. It is not written by <code class="expression">space.vars.OIM</code>.
+- The **Blocking Status** of a Test Case Execution Record is set by ETM from its **Blocking Defects** links. It cannot be set by <code class="expression">space.vars.OIM</code>.
 - The **Previous Result Details** link of a Test Case Execution Record is read-only. It lists the Test Case Results of every run of the record.
 
 ## OAuth Access Token Timeout
