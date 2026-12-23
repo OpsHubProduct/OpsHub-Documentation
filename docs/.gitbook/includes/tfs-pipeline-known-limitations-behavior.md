@@ -2,7 +2,11 @@
   * Reason: Build Pipeline does not have Attachments, Comments, and Inline images.
 * End System Criteria Storage is not supported.
   * Reason: Build Pipeline does not have any custom fields.
-* Secure Files and Azure Git Repositories with the same names in the source system must be present in the target system to avoid any sync failures.
+* Secure Files and Azure Git Repositories used in the source Build Pipeline must be present in the target system to avoid any sync failures.
+  * If the names are the same in the source and target, no additional configuration is required.
+  * If the name of a Secure File is different in the target, map the name in the advanced mapping of the **process** field.
+  * If the name of an Azure Git Repository is different in the target, map the name in the advanced mapping of the **Repository name** field.
+  * For the steps, refer to [Map Names in Azure DevOps Pipeline Fields](../../integrate/advance-mapping-utility.md#example-map-names-in-azure-devops-pipeline-fields).
 * Impersonation is not supported.
 * For on-premise deployment, there is a Retention tab in the Build Pipeline entity [not available in cloud deployment]. This Retention tab synchronization is not supported.
 * Process parameters are not supported.
