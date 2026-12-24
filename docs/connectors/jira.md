@@ -1812,7 +1812,6 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 
 * A Test Repository Folder is a folder in the [Test Repository](https://docs.getxray.app/display/XRAY/Test+Repository) of a Jira project. Use this entity to synchronize the folders themselves, including folders that have no tests in them. For example, to migrate the complete Test Repository from one Jira instance to another.
 * Test Repository Folder can be synchronized when Jira is the source system, the target system or both.
-* Test Repository Folder supports the **Basic Authentication**, **Cookie-based Authentication** and **API Token** authentication modes. With any other authentication mode, the synchronization fails with an error.
 
 **Fields of Test Repository Folder**
 
@@ -1835,14 +1834,16 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 | **Test** | Test | The tests directly inside this folder. |
 
 * On the **Test** entity, the **Test Repository Folder** link gives the folder that the test is in.
+* Xray does not keep the history or the last updated time of a folder. So <code class="expression">space.vars.OIM</code> reads all the folders of the project at every poll and finds what has changed since the last poll.
 * Creating, renaming and moving folders:
   * When a folder is created in the source system, it is created in the target system under the parent given by its **Hierarchy Parent** link.
   * When a folder is renamed in the source system, the same folder is renamed in the target system. A new folder is not created, and the tests in it stay in it.
   * When a folder is moved under another folder, or moved above or below another folder, the change is synchronized. The order of the folders is synchronized through the rank of the **Hierarchy Parent** link.
 * Adding and removing tests:
   * When a test is added to a folder through the **Test** link, the test is moved into that folder. In Xray, a test can be in only one folder at a time.
-  * When a test is removed from a folder, it is taken out of that folder only if it is still in it. A test that was already moved to another folder stays there.
-* Xray does not keep the history or the last updated time of a folder. So <code class="expression">space.vars.OIM</code> reads all the folders of the project at every poll and finds what has changed since the last poll.
+  * When a test is removed from a folder through the **Test** link, and the test is not added to any other folder, the test goes to the **Orphans** folder of the Test Repository in Xray. The test stays in the same project.
+
+<div align="center"><img src="../assets/Xray_DC_Test_Repository_Orphans.png" alt="Tests in the Orphans folder of the Xray Test Repository" width="1000"></div>
 
 **Manual Test Steps field**
 
