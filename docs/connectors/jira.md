@@ -1645,7 +1645,7 @@ For Target Lookup Configuration of Zephyr entities, refer to [Target lookup for 
 ## Xray plugin entities
 
 *  <code class="expression">space.vars.OIM</code> supports following Xray entities:
-  * For self-managed system: Test, Test Set, Test Plan, Test Execution, Sub Test Execution, Pre-Condition. 
+  * For self-managed system: Test, Test Set, Test Plan, Test Execution, Sub Test Execution, Pre-Condition, Test Repository Folder. 
   * For cloud system: Xray Test, Test Set, Test Plan, Test Execution, Test Run, Precondition. 
 * The supported versions of Xray plugin are specified in [Systems Supported List](../systemsupported/systems-supported-list.md). 
 
@@ -1701,6 +1701,42 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 * Scenario 2: The user wants to synchronize tests of specific repository and the Tests of remaining repositories should be synchronized to a default repository. For example, the user has configured one-to-one [value mapping](../integrate/mapping-configuration.md#value-mapping) of a few repositories, and the tests that are a part of repositories which are not mapped should move to the default repository.
 * To do so, the user can simply set a default repository in the [Default value configuration](../integrate/mapping-configuration.md#default-mapping).
 
+**Test Repository Folder Entity**
+
+* A Test Repository Folder is a folder in the [Test Repository](https://docs.getxray.app/display/XRAY/Test+Repository) of a Jira project. Use this entity to synchronize the folders themselves, including folders that have no tests in them. For example, to migrate the complete Test Repository from one Jira instance to another.
+* Test Repository Folder can be synchronized when Jira is the source system, the target system or both.
+* Test Repository Folder supports the **Basic Authentication**, **Cookie-based Authentication** and **API Token** authentication modes. With any other authentication mode, the synchronization fails with an error.
+
+**Fields of Test Repository Folder**
+
+| Field Name | Read-only | Description |
+|------------|-----------|-------------|
+| **Name** | No | Name of the folder. It is needed to create a folder. |
+| **Rank** | Yes | Position of the folder among the folders under the same parent. To change the position, refer to the hierarchy links below. |
+| **Test Repository Path** | Yes | Path of the parent folder, for example `/Suite A/Area B`. It is empty for a folder at the top level. |
+| **Test Count** | Yes | Number of tests directly in the folder. |
+| **Total Test Count** | Yes | Number of tests in the folder and in all its sub-folders. |
+| **Creator**, **Creator Display Name**, **Creator Key** | Yes | The user who created the folder. **Creator** can be mapped to a user of the other system. |
+| **Id**, **Type**, **Project Id**, **Project Key** | Yes | Details of the folder and of its project, as given by Xray. |
+
+**Links of Test Repository Folder**
+
+| Link Type | Linked entity | Description |
+|-----------|---------------|-------------|
+| **Hierarchy Parent** | Test Repository Folder | The folder this folder is in. A folder at the top level has no parent. |
+| **Hierarchy Child** | Test Repository Folder | The folders directly inside this folder. |
+| **Test** | Test | The tests directly inside this folder. |
+
+* On the **Test** entity, the **Test Repository Folder** link gives the folder that the test is in.
+* Creating, renaming and moving folders:
+  * When a folder is created in the source system, it is created in the target system under the parent given by its **Hierarchy Parent** link.
+  * When a folder is renamed in the source system, the same folder is renamed in the target system. A new folder is not created, and the tests in it stay in it.
+  * When a folder is moved under another folder, or moved above or below another folder, the change is synchronized. The order of the folders is synchronized through the rank of the **Hierarchy Parent** link.
+* Adding and removing tests:
+  * When a test is added to a folder through the **Test** link, the test is moved into that folder. In Xray, a test can be in only one folder at a time.
+  * When a test is removed from a folder, it is taken out of that folder only if it is still in it. A test that was already moved to another folder stays there.
+* Xray does not keep the history or the last updated time of a folder. So <code class="expression">space.vars.OIM</code> reads all the folders of the project at every poll and finds what has changed since the last poll.
+
 **Manual Test Steps field**
 
 * In the Test entity of Xray, the user can add [test steps](https://docs.getxray.app/pages/viewpage.action?pageId=62267955) which specify the steps to be performed while executing the test case. To synchronize test steps using  <code class="expression">space.vars.OIM</code>, the user can map the 'Manual Test Steps' field.
@@ -1725,6 +1761,21 @@ Also, the user can rename the "Default Folder" as per his/her liking.
     The additional update is required because the history is not generated by Jira when test repository is changed by dragging the test into a different repository (this is not applicable if you manually change the test repository directly from the test by typing the test repository path) or when an attachment is added to Manual Test Step.
 
 * Due to API limitation, synchronization of the 'Parameter' (which can be used in the 'Manual Test Step' field) is not possible.
+
+**Test Repository Folder:**
+
+* If a folder is changed many times between two polls, only its latest state is synchronized.
+  * **Reason:** Xray does not keep the history of a folder.
+* The **Criteria** and **Target Lookup** queries support only the folder **Id**. Hence, reconciliation is not supported for Test Repository Folder.
+  * **Reason:** Xray does not provide a search for folders.
+* Comments, attachments and custom fields are not supported for Test Repository Folder, as Xray does not have them for folders. For the same reason, the remote entity id and remote entity link cannot be stored on a folder.
+* The **Orphans** folder of Xray is not synchronized. It is not a real folder, it only lists the tests that are not in any folder. These tests are synchronized without a **Test Repository Folder** link.
+* Only tests can be added to a folder. Pre-Conditions cannot be added to a Test Repository Folder.
+* A folder cannot be moved to another project.
+* Xray changes some folder names by itself, so the folder name in the target system can be different from the source system:
+  * If a folder with the same name already exists under the same parent, Xray adds a number to the name, for example `Login (1)`.
+  * The characters `/` and `\` are removed from the name.
+  * A name longer than 255 characters is cut to 255 characters.
 
 ### Jira Cloud Instance
 
