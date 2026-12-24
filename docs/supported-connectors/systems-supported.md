@@ -413,8 +413,8 @@ Given below are the systems supported currently by <code class="expression">spac
             <td>48</td>
             <td>Jira Xray**</td>
             <td>On Premise: 3.6.x–6.1.3<br/>Cloud: 16.32.0</td>
-            <td>On Premise: Test, Test Plan, Test Execution, Test Set, Sub Test Execution, Pre-Condition<br/>Cloud: Xray Test, Test Plan, Test Execution, Test Set, Test Run, Precondition</td>
-            <td>Current state</td>
+            <td>On Premise: Test, Test Plan, Test Execution, Test Set, Sub Test Execution, Pre-Condition, Test Repository Folder<br/>Cloud: Xray Test, Test Plan, Test Execution, Test Set, Test Run, Precondition</td>
+            <td><strong>On Premise:</strong><br><strong>Current state:</strong> Test, Test Plan, Test Execution, Test Set, Sub Test Execution, Pre-Condition<br><strong>Non-timestamp:</strong> Test Repository Folder<br><br><strong>Cloud:</strong><br><strong>Current state:</strong> Xray Test, Test Plan, Test Execution, Test Set, Test Run, Precondition</td>
             <td></td>
         </tr>
         <tr>
