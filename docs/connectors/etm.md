@@ -329,10 +329,10 @@ Provide query in Target Search Query field to be able to search the entity in ET
   **Reason:** After adding this link, instead of **Test Case**, **Test Plan** is being updated on ETM interface.
 - If **Parent Test Cases** link is added to **Test Script** artifact, it will be synchronized to target system with next update.  
   **Reason:** After adding this link, instead of **Test Script**, **Test Case** is being updated on ETM interface.
-
-## Test Case Execution Record and Test Case Result
-- The **Blocking Status** of a Test Case Execution Record is set by ETM from its **Blocking Defects** links. It cannot be set by <code class="expression">space.vars.OIM</code>.
-- The **Previous Result Details** link of a Test Case Execution Record is read-only. It lists the Test Case Results of every run of the record.
+- **Blocking Status** of a **Test Case Execution Record** cannot be set by <code class="expression">space.vars.OIM</code>.  
+  **Reason:** ETM sets the Blocking Status itself, based on the **Blocking Defects** links of the record.
+- **Previous Result Details** link of a **Test Case Execution Record** is read-only. It lists the Test Case Results of every run of the record.  
+  **Reason:** ETM creates these results itself every time a test is run.
 
 ## OAuth Access Token Timeout
 - On ETM admin panel, you can specify the timeout seconds for the OAuth Access Token.
