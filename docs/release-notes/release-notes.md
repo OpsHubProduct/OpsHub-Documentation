@@ -1,37 +1,74 @@
 {% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}
+
 # New Entities
-* Azure DevOps Server/Services: Delivery Plan
-* Zephyr Enterprise: Phase
- 
+
+* IBM Engineering DOORS Next: Diagram Artifact Format
+
 # Enhancements
+
 ## Azure DevOps Server/Services
-* Added support for Defect-to-Test Result relationship synchronization.
- 
-## ReadyOne
-* Enhanced ReadyOne Poly Item reference synchronization to prevent failures when the referenced entity has not yet been synchronized.
- 
-## Tricentis Tosca
-* Added support for Tosca workspaces using the Tricentis Server repository type, in addition to SQL Server repositories.
-* Enhanced Personal Access Token (PAT) authentication by adding an authentication user input to the Tosca system configuration.
- 
+
+* Added support for synchronizing work item rank/hierarchy between Azure DevOps and other [supported systems](../integrate/configure-integrations/mapping-configuration.md#supported-connectors).
+    * Please refer to [Azure DevOps Rank](../connectors/azure-devops.md#rank) for more details.
+
+## Jira Zephyr Scale
+
+* Added support for synchronizing attachments for Test Cases, Test Cycles, Test Plans, Test Executions, and their steps.
+* Added support for synchronizing issue links in Execution Steps and web links in Test Cases, Test Cycles, and Test Plans.
+
+## Jira Xray
+
+* Added support for synchronizing dataset parameters in Jira Xray Cloud Tests.
+
+## MBSE
+
+* Added support for synchronizing comments.
+* Added support for synchronizing elements based on a package's stereotypes. For example, syncing all elements from a package that contains the approved stereotype.
+    * Please refer to the [Stereotype Grouping documentation](../mbse-sdk/metadata/stereotype-grouping.md) for more details.
+
 # Major Bug Fixes
+
 ## Common
-* Resolved an issue where the Metrics & Trends dashboard displayed the following error for a newly created integration that had not yet been executed: `OH-API-0002: java.lang.NullPointerException: Cannot invoke "java.util.Date.getTime()" because "lastRefreshedDate" is null`
-* Resolved an issue where Metrics & Trends dashboard refresh operations failed in PostgreSQL-based OIM deployments with the following error: `ERROR: column "last_refreshed_at" does not exist`
-* Resolved an issue where renewed SSL certificates for cloud-based systems were not automatically installed after editing and saving the system configuration.
- 
+
+* Fixed an issue where processing was delayed in integrations with a large number of failed events when users deleted failures from the OIM UI while the integration was active.
+* Fixed an issue where purging integration data failed when an integration contained more than 50 synchronized entities and rank synchronization was enabled.
+* Fixed an issue where retrying a failed event after an entity was moved to another project through a separate integration could result in duplicate records in the target system during bidirectional synchronization.
+
+## Enterprise Architect
+
+* Improved EA Services stability to prevent integrations from becoming unresponsive and failing to load, and to reduce the need for manual service restarts.
+
+## Aha
+
+* Fixed a global failure where entity synchronization failed when a mapped custom table field contained records from workspaces the integration user could not access.
+* Fixed an issue where history synchronization failed with a **ClassCastException** for Initiatives converted from Epics or Features when their history contained changes to fields unsupported by Initiatives (such as tags).
+
+## ReadyOne
+
+* Fixed an issue where integrations configured for a specific Requirement classification also synchronized items belonging to other classifications.
+    * For example, when an integration was configured for Requirement (Process), updates to Requirement (Hardware) items in the same project were also picked up during polling and synchronized to the target system.
+
 ## Jira
-* Resolved an issue where inline images embedded in Jira rich text fields were not rendered correctly in HTML rich text fields in the target system.
-* Resolved an issue where Jira Service Management Request Type values were not synchronized when multiple Jira fields shared the same schema identifier. This caused OIM to retrieve values from an incorrect field during synchronization.
-* Resolved an issue where issue statuses were not updated correctly during failure retry processing after a previously unavailable Jira workflow transition became available.
- 
+
+* Fixed an issue where newly created Jira Cloud issues with an empty text field configured as the End System storage field were skipped during synchronization.
+    * For example, when Description was configured as the storage field for End System criteria in OIM and the criteria were set to Priority = Highest, a newly created issue with Priority set to Highest and an empty Description was not synchronized.
+
+## Jira Xray
+
+* Fixed an issue where valid link types, such as Preconditions, Test Executions, Test Sets, and Test Plans, were missing from the relationship mapping configuration for Xray entities in Jira Data Center.
+
 # Documentation
-## Jira Service Management
-* Updated the Jira connector documentation to include the additional permissions required when configuring Jira Service Management as a source or target system.
+
+## Salesforce
+
+* Updated the documentation with steps to configure OAuth authentication using an External Client App.
+    * Please refer to [Salesforce Documentation](../connectors/salesforce.md#steps-to-enable-oauth-settings-in-salesforce) for more details.
+
 {% endif %}
- 
+
+
 {% if "OM4ADO" === visitor.claims.unsigned.product %}
-# Major Bug Fixes
-* Resolved an issue where Area Path migration failed with the following error when the target Azure DevOps project name contained parentheses: `VS402485: The Area/Iteration name is not recognized: Demo Project (ID)`
-* Resolved an issue where HTML fields in Azure DevOps Server 2020 and later versions were incorrectly processed as text fields during migration.
+
+No product-specific updates in this release.
+
 {% endif %}
