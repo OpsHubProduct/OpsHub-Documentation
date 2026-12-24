@@ -159,32 +159,85 @@ This allows:
 
 ## Additional fields
 
-The following fields are available in field mapping for the given entity types.
+The following read-only fields are available in field mapping. Their value is not a single text like other fields. It is a list of rows, and every row has a few parts.
 
-| Field Name | Entity Types | Read-only | Value |
-|------------|--------------|-----------|-------|
-| **Entry Criteria** | Test Plan | Yes | A list with one value for each entry criteria row. Each value has the **objective**, **status**, **comment** and **actualValue** of the row. |
-| **Exit Criteria** | Test Plan | Yes | A list with one value for each exit criteria row, in the same format as **Entry Criteria**. |
-| **Formal Review Comments** | Test Case, Test Case Result | Yes | A list with one value for each comment in the Formal Review section. Each value has the **review**, **author**, **date** and **comment**. |
-| **Review Comments** | Test Script | Yes | A list with one value for each review comment, in the same format as **Formal Review Comments**. |
+| Field Name | Entity Types | Parts of each row |
+|------------|--------------|-------------------|
+| **Entry Criteria** | Test Plan | **objective**, **description**, **status**, **comment**, **actualValue**, **expectedValue** |
+| **Exit Criteria** | Test Plan | Same parts as **Entry Criteria** |
+| **Formal Review Comments** | Test Case, Test Case Result, Test Suite Result | **review**, **author**, **date**, **comment** |
+| **Review Comments** | Test Script | Same parts as **Formal Review Comments** |
 
-**Example of Entry Criteria value:**
-```
-objective   : Number of open severity 1 defects
-status      : (empty when the row has no status)
-comment     : No open defects
-actualValue : 0
+**How the data comes from ETM**
+
+For example, a Test Plan has two rows in its Entry Criteria. <code class="expression">space.vars.OIM</code> reads them as two rows, and every part of a row comes separately:
+
+```xml
+<entryCriteria>
+  <list>
+    <Property><objective>Number of open severity 1 defects</objective></Property>
+    <Property><description>Count of open defects with severity 1</description></Property>
+    <Property><status></status></Property>
+    <Property><comment>No open defects</comment></Property>
+    <Property><actualValue>0</actualValue></Property>
+    <Property><expectedValue>0</expectedValue></Property>
+  </list>
+  <list>
+    <Property><objective>Number of blocked test case execution records</objective></Property>
+    <Property><description>Count of blocked execution records</description></Property>
+    <Property><status>success</status></Property>
+    <Property><comment>Nothing blocked</comment></Property>
+    <Property><actualValue>0</actualValue></Property>
+    <Property><expectedValue>0</expectedValue></Property>
+  </list>
+</entryCriteria>
 ```
 
-**Example of Formal Review Comments value:**
-```
-review  : TC Review 4 - Peer review
-author  : john
-date    : 2026-10-30T13:00:00.000Z
-comment : Steps look fine
+* **status** is empty when the row has no status in ETM.
+* **Formal Review Comments** and **Review Comments** come the same way, with one row for each comment. A review with two comments gives two rows with the same **review** name.
+
+**How to map these fields**
+
+As the value is a list of rows, map it to a text field of the target system with [advanced mapping](../integrate/mapping-configuration.md), and write every row as one line. A multi-line text field is the best fit in the target system.
+
+Sample advanced mapping for **Entry Criteria** (use `exitCriteria` in place of `entryCriteria` for **Exit Criteria**). Replace `Target-Field` with the name of the target field:
+
+```xml
+<xsl:element name="Target-Field">
+  <xsl:for-each select="SourceXML/updatedFields/Property/entryCriteria/list">
+    <xsl:value-of select="concat(Property/objective, ' | Status: ', Property/status, ' | Actual: ', Property/actualValue, ' | Expected: ', Property/expectedValue, ' | Comment: ', Property/comment)"/>
+    <xsl:text>&#10;</xsl:text>
+  </xsl:for-each>
+</xsl:element>
 ```
 
-> **Note**: These fields have more than one value. To show them in a single text field of the target system, use advanced mapping to format the values as needed.
+For the example above, the target field gets:
+
+```
+Number of open severity 1 defects | Status:  | Actual: 0 | Expected: 0 | Comment: No open defects
+Number of blocked test case execution records | Status: success | Actual: 0 | Expected: 0 | Comment: Nothing blocked
+```
+
+Sample advanced mapping for **Formal Review Comments** and **Review Comments**:
+
+```xml
+<xsl:element name="Target-Field">
+  <xsl:for-each select="SourceXML/updatedFields/Property/formalReviewComments/list">
+    <xsl:value-of select="concat(Property/review, ' | ', Property/author, ' | ', Property/date, ' | ', Property/comment)"/>
+    <xsl:text>&#10;</xsl:text>
+  </xsl:for-each>
+</xsl:element>
+```
+
+For a review with one comment, the target field gets:
+
+```
+TC Review 4 - Peer review | john | 2026-10-30T13:00:00.000Z | Steps look fine
+```
+
+> **Note**: Keep only the parts you need in the `concat`. For example, to keep only the review comments, use `Property/comment` alone.
+
+> **Note**: These fields cannot be written in ETM. When ETM is the target system, map them to a custom text field of ETM in the same way.
 
 ## Additional links
 
@@ -198,9 +251,14 @@ The following link types are available in relationship mapping for the given ent
 | **Previous Result Details** | Test Case Execution Record | Test Case Result | Yes | The Test Case Results of every run of the execution record, the latest one included. |
 | **Previous Result Details** | Test Suite Execution Record | Test Suite Result | Yes | The Test Suite Results of every run of the execution record, the latest one included. |
 
-> **Note**: The **Blocking Defects**, **Defects** and **Requirement** links are external links to other IBM systems. Refer to [Cross-System Linkage with Other IBM Systems](#cross-system-linkage-with-other-ibm-systems) to configure them.
+**How to map these links**
 
-> **Note**: The **Previous Result Details** link can only be read from ETM. ETM creates these results itself every time a test is run, so if this link is mapped with ETM as the target system, it is skipped with a warning.
+* **Blocking Defects**, **Defects** and **Requirement** link to an item of another IBM system, not to an ETM item.
+  * To have the same link in the target system, synchronize the linked EWM work items or DOORS Next requirements to the target system as well, in their own integration. Then map the link in relationship mapping. The link is created to the synchronized item in the target system.
+  * To keep the link to the same EWM or DOORS Next item, refer to [Cross-System Linkage with Other IBM Systems](#cross-system-linkage-with-other-ibm-systems).
+* **Previous Result Details** gives the run history of an execution record.
+  * To see this history in the target system, synchronize the Test Case Results (or Test Suite Results) as well, and map this link to a link between the record and its results in the target system.
+  * This link can only be read from ETM. ETM creates these results itself every time a test is run, so if this link is mapped with ETM as the target system, it is skipped with a warning.
 
 
 ## Cross-System Linkage with Other IBM Systems
