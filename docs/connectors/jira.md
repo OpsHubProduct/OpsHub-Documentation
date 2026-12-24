@@ -1144,6 +1144,19 @@ Target Lookup is supported for the **Test Plan Folder** entity when Jira's deplo
 ]
 ```
 
+### Target Lookup for Xray Test Repository Folder Entity
+
+Target Lookup is supported for the **Test Repository Folder** entity when Jira's deployment type is **Cloud** and Xray is the target system.
+
+* Target lookup is supported only on the `path` of the folder. An individual folder is searched based on its full path within the Test Repository of the project.
+* Sample target lookup query using `path`:
+
+```json
+[
+  { "field": "path", "condition": "EQUALS", "value": "@path@" }
+]
+```
+
 ### Target Lookup for QMetry Entities
 
 Target Lookup is supported for **Test Case**, **Test Run**, **Test Scenario**, and **QMetry Test Execution** entities.
@@ -1753,7 +1766,7 @@ For Target Lookup Configuration of Zephyr entities, refer to [Target lookup for 
 
 *  <code class="expression">space.vars.OIM</code> supports following Xray entities:
   * For self-managed system: Test, Test Set, Test Plan, Test Execution, Sub Test Execution, Pre-Condition, Test Repository Folder. 
-  * For cloud system: Xray Test, Test Set, Test Plan, Test Plan Folder, Test Execution, Test Run, Precondition. 
+  * For cloud system: Xray Test, Test Set, Test Plan, Test Plan Folder, Test Repository Folder, Test Execution, Test Run, Precondition. 
 * The supported versions of Xray plugin are specified in [Systems Supported List](../systemsupported/systems-supported-list.md). 
 
 ### Jira Self-managed Instance
@@ -1856,7 +1869,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 
 * When synchronizing Xray Cloud entities, if default name of any of Xray entity is changed, the same information must be provided in system configuration. For more details, refer to [System Configuration](jira.md#system-configuration) section.
   * Default Xray entity names are: Test, Test Set, Test Plan, Test Execution, Test Run, Precondition
-  * **Test Plan Folder** is not a Jira issue type, hence its name cannot be changed and need not be provided in system configuration.
+  * **Test Plan Folder** and **Test Repository Folder** are not Jira issue types, hence their names cannot be changed and need not be provided in system configuration.
 * In the Jira Xray, it is recommended not to create any new links with the below-mentioned names. Additionally, any existing link names should not have the below-mentioned link name (in this case, the link type name needs to be changed).
   * Link types: tests, preconditions, testExecutions, testSets, testPlans, testRuns, Xray Test, Test Execution
     * **Reason:** The links above are reserved for the relationship sync in `<code class="expression">space.vars.OIM</code>`.
@@ -1915,6 +1928,22 @@ Also, the user can rename the "Default Folder" as per his/her liking.
     ]
     ```
 
+**Test Repository Folder Entity**
+
+* In Jira Xray Cloud, each project has a [Test Repository](https://docs.getxray.app/display/XRAYCLOUD/Test+Repository), a folder tree used to organize the Tests of the project. Folders can be nested to any depth and Tests are placed inside the folders. <code class="expression">space.vars.OIM</code> supports synchronization of these folders as the `Test Repository Folder` entity.
+* The path field is the mandatory field for mapping as it is the sole field by which all entity operations are performed.
+  * Links and Relationships:
+    * The relationship links provided for mapping are: Parent Folder, Child Folder, Test and Precondition.
+    * In the Test Repository, a Test can be in exactly one folder, so adding it to another folder moves it from the earlier folder.
+  * Target Lookup: For Target Lookup Configuration of Test Repository Folder entity, refer to [Target Lookup for Xray Test Repository Folder Entity](jira.md#target-lookup-for-xray-test-repository-folder-entity) section.
+  * Criteria: Criteria is supported only on the `path` of the folder. Xray does not provide any filtering for multiple folders, so criteria can only be used to fetch a specific folder directly by its full path.
+    * Sample criteria:
+    ```json
+    [
+      { "field": "path", "condition": "EQUALS", "value": "@path@" }
+    ]
+    ```
+
 **Known Limitations**
 
 * **Due to API limitation:**
@@ -1928,10 +1957,13 @@ Also, the user can rename the "Default Folder" as per his/her liking.
       * If the source system contains such additional parameters, they will be added to the `Dataset` field of `TC2` instead of the Call Test step within `TC2`.
   * **Test Plan Folder entity:**
     * Remote URL is not supported as the GUID of the folder is not exposed by any public Xray API. The remote id of the folder is its display id (`<Test Plan id>::<folder name>`).
+  * **Test Repository Folder entity:**
+    * Remote URL is not supported as the GUID of the folder is not exposed by any public Xray API. The remote id of the folder is its display id (which is the full `path` of the folder within the Test Repository of the project).
 * **When Jira  [Xray] is source system:**
   * For Xray Test, Test Execution, Test Set, Test Plan and Precondition entities, criteria will not work on Xray fields. Criteria can be given only on Jira fields as JQL query for these entities.
   * For Test Run entity, criteria configuration with [Storage type 'In End System'](../../integrate/criteria-information-storage.md) is not supported as the end system does not support query on text or boolean type of fields.
   * For Test Plan Folder entity, if a folder is renamed in Xray, <code class="expression">space.vars.OIM</code> cannot identify whether it is an existing folder that was renamed or a new folder, and hence synchronizes it as a new entity in the target system. Thus, to avoid orphaned/duplicate folders in the target, it is recommended to configure delete synchronization.
+  * For Test Repository Folder entity, the folder is identified only by its full `path`. Hence, if a folder is renamed or moved under a different parent folder in Xray, its path changes and <code class="expression">space.vars.OIM</code> cannot identify whether it is an existing folder that was renamed/moved or a new folder. It is synchronized as a new entity in the target system. Thus, to avoid orphaned/duplicate folders in the target, it is recommended to configure delete synchronization.
   *   For all the Xray fields, only current values (present at the time of synchronization) will be synchronized. Historic (Audit/Revisions) values will not be synchronized to target system.
 
       * An additional update to any Jira field is required in the following cases:
@@ -1965,7 +1997,13 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * Only logical delete is supported. The logical delete can be set up on the `path` field of the folder and the default value selected for the `path` will be updated in the target for the deleted entities. 
   * The Test Plan is a mandatory link of the Test Plan Folder entity ("Parent Test Plan").
   * A folder does not have a unique id in Xray. The display id distinguished the folder as `<Test Plan id>::<folder name>`. For example, a folder named "AutomationTesting1" under Test Plan with id "3112200" will show the display id as "3112200::AutomationTesting1".
-  * For the `Dataset` field of the `Xray Test` entity, any parameter name ending with an asterisk (`*`) will be treated as a combinatorial parameter. The dataset rows will be expanded based on all possible combinations of the combinatorial parameter values.
+* For Test Repository Folder entity:
+  * The folder is created in the Test Repository of the project configured in the integration.
+  * A Test can be in exactly one folder of the Test Repository. Adding it to another folder moves it from the earlier folder.
+  * The `Test Repository Folder` Link of the `Xray Test` entity also sets the Test Repository folder of a Test. If both the `Test Repository Folder` field of the Xray Test entity and the "Test" link of the Test Repository Folder entity are synchronized, the one synchronized last decides the folder of the Test. Hence, it is recommended to configure only one of them for placing Tests in folders.
+  * Only logical delete is supported. The logical delete can be set up on the `path` field of the folder and the default value selected for the `path` will be updated in the target for the deleted entities.
+  * A folder does not have a unique id in Xray; it is identified by its full path within the Test Repository (for example, `/Regression/Login`). Two folders with the same name can exist only under different parent folders.
+* For the `Dataset` field of the `Xray Test` entity, any parameter name ending with an asterisk (`*`) will be treated as a combinatorial parameter. The dataset rows will be expanded based on all possible combinations of the combinatorial parameter values.
 
     **Example:**
     Dataset values received from the source system:
@@ -2020,6 +2058,8 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 
 * For Test Plan Folder entity, folders are read by fetching the entire folder tree of the Test Plan, as Xray does not allow filtering folders. 
 * Deleting a folder in Xray is a permanent operation: its subfolders are also deleted and the Tests inside the folder and its subfolders move to the root folder of the Test Plan.
+* For Test Repository Folder entity, folders are read by fetching the entire folder tree of the project's Test Repository.
+* Deleting a Test Repository folder in Xray is a permanent operation: its subfolders are also deleted and the Tests and Preconditions inside the folder and its subfolders move to the root of the Test Repository.
 
 
 ## QMetry plugin entities
