@@ -1823,7 +1823,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * The **Orphans** folder of Xray is not synchronized. It is not a real folder, it only lists the tests that are not in any folder.
   * If a folder with the same name already exists under the same parent, Xray adds a number to the name, for example `Login (1)`.
     * The characters `/` and `\` are removed from the name.
-    * The maximum supported length of a folder name is 255 characters. A longer name is cut to 255 characters.
+    * The maximum supported length of a folder name is 255 characters.
 
 **Manual Test Steps field**
 
