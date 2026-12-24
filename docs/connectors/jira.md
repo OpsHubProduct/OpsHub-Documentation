@@ -1706,7 +1706,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 * A Test Repository Folder is a folder in the [Test Repository](https://docs.getxray.app/display/XRAY/Test+Repository) of a Jira project. Use this entity to synchronize the folders, including folders that have no tests in them.
   * For example, to migrate the complete Test Repository from one Jira instance to another.
 * Bidirectional synchronization is supported for Test Repository Folder.
-* Adding and removing tests:
+* How tests in a folder are synchronized:
   * When a test is added to a folder through the **Test** link, the test is moved into that folder. In Xray, a test can be in only one folder at a time.
   * When a test is removed from a folder through the **Test** link, and the test is not added to any other folder, the test goes to the **Orphans** folder of the Test Repository in Xray. The test stays in the same project.
 
