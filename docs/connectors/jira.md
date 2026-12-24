@@ -1810,31 +1810,9 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 
 **Test Repository Folder Entity**
 
-* A Test Repository Folder is a folder in the [Test Repository](https://docs.getxray.app/display/XRAY/Test+Repository) of a Jira project. Use this entity to synchronize the folders themselves, including folders that have no tests in them. For example, to migrate the complete Test Repository from one Jira instance to another.
-* Test Repository Folder can be synchronized when Jira is the source system, the target system or both.
-
-**Fields of Test Repository Folder**
-
-| Field Name | Read-only | Description |
-|------------|-----------|-------------|
-| **Name** | No | Name of the folder. It is needed to create a folder. |
-| **Rank** | Yes | Position of the folder among the folders under the same parent. To change the position, refer to the hierarchy links below. |
-| **Test Repository Path** | Yes | Path of the parent folder, for example `/Suite A/Area B`. It is empty for a folder at the top level. |
-| **Test Count** | Yes | Number of tests directly in the folder. |
-| **Total Test Count** | Yes | Number of tests in the folder and in all its sub-folders. |
-| **Creator**, **Creator Display Name**, **Creator Key** | Yes | The user who created the folder. **Creator** can be mapped to a user of the other system. |
-| **Id**, **Type**, **Project Id**, **Project Key** | Yes | Details of the folder and of its project, as given by Xray. |
-
-**Links of Test Repository Folder**
-
-| Link Type | Linked entity | Description |
-|-----------|---------------|-------------|
-| **Hierarchy Parent** | Test Repository Folder | The folder this folder is in. A folder at the top level has no parent. |
-| **Hierarchy Child** | Test Repository Folder | The folders directly inside this folder. |
-| **Test** | Test | The tests directly inside this folder. |
-
-* On the **Test** entity, the **Test Repository Folder** link gives the folder that the test is in.
-* Xray does not keep the history or the last updated time of a folder. So <code class="expression">space.vars.OIM</code> reads all the folders of the project at every poll and finds what has changed since the last poll.
+* A Test Repository Folder is a folder in the [Test Repository](https://docs.getxray.app/display/XRAY/Test+Repository) of a Jira project. Use this entity to synchronize the folders, including folders that have no tests in them.
+  * For example, to migrate the complete Test Repository from one Jira instance to another.
+* Bidirectional synchronization is supported for Test Repository Folder.
 * Creating, renaming and moving folders:
   * When a folder is created in the source system, it is created in the target system under the parent given by its **Hierarchy Parent** link.
   * When a folder is renamed in the source system, the same folder is renamed in the target system. A new folder is not created, and the tests in it stay in it.
