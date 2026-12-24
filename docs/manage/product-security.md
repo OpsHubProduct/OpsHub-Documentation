@@ -26,14 +26,6 @@ Our security practices are aligned with widely accepted standards and frameworks
         </tr>
     </thead>
     <tbody>
-        <tr>
-            <td>Third party</td>
-            <td>High</td>
-            <td>jsoup XmlTreeBuilder vulnerable to memory exhaustion through deeply nested namespace declarations (<a href="https://github.com/advisories/GHSA-65r4-943x-97jj">GHSA-65r4-943x-97jj</a>)</td>
-            <td>Not directly impacted as usage is limited to XML generated automatically by the product. User-provided XML is not parsed by this library.</td>
-            <td>7.238</td>
-            <td>7.241</td>
-        </tr>
     <tr>
             <td>Third party</td>
             <td>High</td>
@@ -97,7 +89,7 @@ Our security practices are aligned with widely accepted standards and frameworks
 
  
 ### Open Vulnerabilities
- 
+
 <table>
     <thead>
         <tr>
@@ -111,20 +103,44 @@ Our security practices are aligned with widely accepted standards and frameworks
     </thead>
     <tbody>
         <tr>
-            <td>Third party</td>
-            <td>Critical</td>
-            <td>Spring Framework Improper Path Limitation in XsltView (<a href="https://github.com/advisories/GHSA-pc63-qcmh-9cmg">GHSA-pc63-qcmh-9cmg</a>)</td>
-            <td>Not directly impacted as we do not use XsltView in our product.</td>
-            <td>7.238</td>
-            <td>Nov 2026</td>
+            <td>Third Party</td>
+            <td>High</td>
+            <td>Apache Tomcat Denial of Service via HTTP Upgrade Memory Leak (<a href="https://github.com/advisories/GHSA-v63r-6wjc-6qxc">GHSA-v63r-6wjc-6qxc</a>)</td>
+            <td>Not directly impacted as OIM does not expose unauthenticated HTTP endpoints.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
         </tr>
         <tr>
-            <td>Third party</td>
-            <td>Critical</td>
-            <td>Spring Framework Server Sent Event stream corruption while rendering fragments (<a href="https://github.com/advisories/GHSA-j9f9-w8pj-32f8">GHSA-j9f9-w8pj-32f8</a>)</td>
-            <td>Not directly impacted as we do not use the affected classes in our product.</td>
-            <td>7.238</td>
-            <td>Nov 2026</td>
+            <td>Third Party</td>
+            <td>High</td>
+            <td>Apache Tomcat Denial of Service via WebSocket Memory Leak (<a href="https://github.com/advisories/GHSA-7pw5-29rm-g4w8">GHSA-7pw5-29rm-g4w8</a>)</td>
+            <td>Not directly impacted as OIM does not rely on WebSocket interactions for its operations.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
+        </tr>
+        <tr>
+            <td>Third Party</td>
+            <td>High</td>
+            <td>Apache Tomcat Denial of Service in HTTP/2 Initial Connection Handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-118233">CVE-2026-118233</a>)</td>
+            <td>Not directly impacted as OIM does not use HTTP/2 in the connectors.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
+        </tr>
+        <tr>
+            <td>Third Party</td>
+            <td>High</td>
+            <td>Apache Tomcat Missing Release of Resource in HTTP/2 Initial Connection Handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-116830">CVE-2026-116830</a>)</td>
+            <td>Not directly impacted as OIM does not use HTTP/2 in the connectors.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
+        </tr>
+        <tr>
+            <td>Third Party</td>
+            <td>High</td>
+            <td>Apache Tomcat Missing Release of Memory via WebSocket (<a href="https://www.cve.org/CVERecord?id=CVE-2026-116600">CVE-2026-116600</a>)</td>
+            <td>Not directly impacted as OIM does not rely on WebSocket interactions for its operations.</td>
+            <td>7.242</td>
+            <td>Dec 2026</td>
         </tr>
     </tbody>
 </table>
