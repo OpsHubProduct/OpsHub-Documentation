@@ -164,6 +164,71 @@ Along with above fields, there are few fields which are added by <code class="ex
 > **Note**: The **Entity Type** in mapping and integration configuration for DOORS Next is a combination of **Artifact Type** and **Artifact Format**. For Example - If Artifact Type is **Requirement**, and Artifact Format is **Text**, then, Entity Type will display **Requirement(Text)**.
 
 
+## Supported entity types
+
+In the **Entity Type** input, each artifact type of the stream is shown once for every supported format. For example, the artifact type **Requirement** is shown as **Requirement(Text)**, **Requirement(Module)**, **Requirement(File)** and **Requirement(Diagram)**. Select the one that matches the artifacts you want to synchronize. If there are no artifacts of that type and format, nothing is synchronized for it.
+
+| Artifact Format | Entity Type example | What it represents | Attachments | Hierarchy links |
+|-----------------|---------------------|--------------------|-------------|-----------------|
+| Text (and other non-module formats) | Requirement(Text) | A requirement artifact in a folder or a module | Supported | `Parent (Hierarchy)` and `Child (Hierarchy)`, with order (rank). Refer to [Synchronize order/rank changes of artifacts from module(s)](#synchronize-orderrank-changes-of-artifacts-from-modules) |
+| Module | Requirement(Module) | The module itself | Not supported | `Child (Hierarchy)`, read-only |
+| File | Requirement(File) | An uploaded file artifact | One attachment: the uploaded file | `Parent (Hierarchy)` and `Child (Hierarchy)`, with order (rank) |
+| Diagram | Requirement(Diagram) | A diagram artifact drawn in the DOORS Next diagram editor | One read-only PNG picture of the diagram | `Parent (Hierarchy)` only when the Diagram is created, and `Child (Hierarchy)`, with order (rank) under the same parent |
+
+> **Note**: Module, File and Diagram entity types can be synchronized when DOORS Next is a source system, a target system or both.
+
+### Module entity
+
+* A Module entity represents the module itself, not the artifacts inside it.
+* All the system and custom attributes of the module's artifact type are available in field mapping.
+* Comments are supported for read and write.
+* Attachments are not supported for a module.
+* The `Child (Hierarchy)` link shows the top-level artifacts of the module. It is read-only. To add an artifact to a module, synchronize the `Parent (Hierarchy)` link of that artifact.
+
+### File entity
+
+* A File entity represents a file uploaded to DOORS Next, for example an image or a document.
+* The uploaded file is synchronized as the only attachment of the File entity.
+  * When DOORS Next is a source system, the uploaded file is synchronized as one attachment.
+  * When DOORS Next is a target system, the synchronized attachment becomes the uploaded file. When the attachment is changed in the source system, the file in DOORS Next is replaced with the new one.
+* In DOORS Next, the **Title** of a File is its file name. So the file name in DOORS Next comes from the **Title** mapping, not from the name of the source attachment.
+* When DOORS Next is a target system, a File is created in the root folder of the stream.
+* Comments are supported for read and write.
+* Hierarchy links:
+  * When a File is created with a `Parent (Hierarchy)` link to a module or to an artifact in a module, the File is also added to that module, under the linked artifact.
+  * Adding or removing a `Parent (Hierarchy)` link in an update moves the File within its module.
+  * The order (rank) of the File under its parent is synchronized. Refer to [Synchronize order/rank changes of artifacts from module(s)](#synchronize-orderrank-changes-of-artifacts-from-modules).
+
+### Diagram entity
+
+* A Diagram entity represents a diagram drawn in the DOORS Next diagram editor.
+* The diagram drawing is synchronized through the following two fields:
+
+| Field Name | Description |
+|------------|-------------|
+| **Diagram Content** | The shapes and lines of the diagram, which DOORS Next uses to open the diagram for editing |
+| **Diagram Image** | The picture of the diagram, which DOORS Next shows when the diagram is viewed |
+
+* **Diagram Content** and **Diagram Image** are not part of the default field mapping. To synchronize the drawing, for example between two DOORS Next streams, map both fields.
+* **PNG attachment**
+  * When DOORS Next is a source system, a PNG picture of the diagram is synchronized as one attachment. The attachment is named after the Diagram's title. For example, a Diagram with title `Login Flow` has the attachment `Login Flow.png`.
+  * If the Diagram has no picture (its **Diagram Image** is empty), there is no attachment.
+  * When the drawing is changed, the PNG attachment is synchronized again. A change of only the **Title**, **Description** or other fields does not synchronize the PNG again.
+  * The PNG attachment is read-only, as DOORS Next does not allow attachments on a Diagram. So when DOORS Next is the target system for Diagrams, do not map attachments. Map **Diagram Content** and **Diagram Image** instead.
+* Comments are supported for read and write.
+* Hierarchy links:
+  * When a Diagram is created with a `Parent (Hierarchy)` link to a module or to an artifact in a module, the Diagram is also added to that module, under the linked artifact.
+  * The `Parent (Hierarchy)` link can be set only when the Diagram is created. Adding or removing it in an update fails with an error.
+  * The order (rank) of the Diagram under its parent is synchronized. A Diagram can be moved above or below another artifact under the same parent, but it cannot be moved under another parent.
+
+### In Module link
+
+* The `In Module` link is available for the File and Diagram entity types.
+* For a File or Diagram in a folder (base artifact), the `In Module` link shows each module that uses it, one link per module.
+* A File or Diagram inside a module has no `In Module` link. Its place in the module is shown by its `Parent (Hierarchy)` and `Child (Hierarchy)` links.
+* The `In Module` link is read-only. Adding or removing it fails with an error.
+
+
 ## Virtual field to get new entity Id
 
 * After upgrading to DOORS NG version 7.0.x, the entity internal Ids are changed for the entities. Hence, in any use case, if there is a need to get the new entity internal Id based on the old entity internal Id, here are the steps:  
@@ -301,6 +366,8 @@ In the above configuration, the filter given is `{"condition":"=","field":"Custo
 
 > **Note**: The **Module Filter Query** input is common for all the streams selected for this integration configuration.
 
+> **Note**: The **Module Filter Query** input is also supported for the [File and Diagram](#supported-entity-types) entity types. Only the Files or Diagrams used in the filtered module(s) are synchronized.
+
 > **Note**: The **Module Filter Query** will behave similar to criteria query. Refer to sections [#Conditions supported](#conditions-supported) and [#Guidelines for Query](#guidelines-for-query) for more information on module query formation.
 
 > **Note**: For all the custom field(s) used in **Module Filter Query** input, those custom field(s) are required as a field(s) in the end system for the artifact type for which integration is configured, as artifact type of module entities could be different than the integration's entity type.  
@@ -319,6 +386,8 @@ For example, the integration configured for the "User Requirement (Text)" and al
     - `1.1`, `1.2`, `1.3` : Child artifacts placed under a Heading artifact (1.1 = first child, 1.2 = second child, and so on)
     - `1-1`, `1-2` : Top-level artifacts that are not Headings 
     - `1-2.0-1`, `1-2.0-2` : Child artifacts placed under a non-Heading artifact (here, children of the artifact at 1-2)
+
+> **Note**: Order/rank is also synchronized for the File and Diagram entity types. A Diagram can be reordered only under its own parent, as its `Parent (Hierarchy)` can be set only when it is created. Refer to [Supported entity types](#supported-entity-types).
 
 ## Synchronize comments of base artifact
 - When IBM Engineering Requirements Management DOORS Next is configured as the source system, <code class="expression">space.vars.OIM</code> will synchronize comments from both a module artifact and its associated base artifact with module artifact synchronization.
@@ -579,6 +648,7 @@ Let's say there is one stream `Stream A` and one changeset `Changeset A`. `Strea
 - If there are two modules configured for synchronization. If one of the module is removed later on, then the already synchronized artifacts of that module will no longer be in synchronization.
 - Base artifact comments in bidirectional synchronization:
   - Synchronizing comments from both base and module artifacts may result in comment visibility differences. For more information, see [Synchronize Comments of Base Artifact](#synchronize-comments-of-base-artifact).
+- For the Diagram entity, a very small drawing change may not synchronize the PNG attachment again. Refer to [Diagram entity](#diagram-entity).
 
 ### When DOORS Next is configured as target system
 
@@ -652,12 +722,21 @@ In addition to above limitations, following are some limitations in synchronizat
   * Reason: After updating the review details, entity's last modified time does not update.
 * If **Tags** are edited after being synced, it will be synchronized to target system with next update.
   * Reason: After Tags are edited, entity's last modified time does not update.
+* For the Diagram entity, if a drawing change is so small that the PNG picture stays exactly the same size, the PNG attachment is not synchronized again for that change. The **Diagram Content** and **Diagram Image** fields are still synchronized.
+  * Reason: DOORS Next does not tell when only the drawing was changed, so the size of the PNG picture is used to find a drawing change.
 
 ## When DOORS Next is configured as target system
 
 In addition to the [Common Limitations](#common-limitations), the following are a few limitations in synchronization when DOORS Next system is configured as a target end system in integration.
 
 * If the entity of artifact format "Collection" is configured in the integration, then the creation of the entity with all the fields may result in the creation of an entity with the "Text" format.
+
+* Module, File and Diagram entity types:
+  * The `Child (Hierarchy)` link of a Module and the `In Module` link of a File or Diagram are read-only. Adding or removing them fails with an error.
+  * The `Parent (Hierarchy)` link of a Diagram can be set only when the Diagram is created. Adding or removing it later fails with an error.
+  * A Diagram cannot be moved under another parent in a module. Moving it above or below another artifact under the same parent is synchronized.
+  * Attachments cannot be added to a Diagram. To synchronize a drawing, map the **Diagram Content** and **Diagram Image** fields.
+  * Attachments are not supported for a Module.
 
 * Synchronization of the inline document is not supported for HTML field.
 
