@@ -159,18 +159,18 @@ This allows:
 
 ## Additional fields
 
-The following read-only fields are available in field mapping. Their value is not a single text like other fields. It is a list of rows, and every row has a few parts.
+The following read-only fields are available in field mapping. Each of these fields holds a table from ETM, with one row for each item in it. For example, **Entry Criteria** holds every criterion listed in the Entry Criteria section of a Test Plan, one row for each criterion.
 
-| Field Name | Entity Types | Parts of each row |
-|------------|--------------|-------------------|
-| **Entry Criteria** | Test Plan | **objective**, **description**, **status**, **comment**, **actualValue**, **expectedValue** |
-| **Exit Criteria** | Test Plan | Same parts as **Entry Criteria** |
-| **Formal Review Comments** | Test Case, Test Case Result, Test Suite Result | **review**, **author**, **date**, **comment** |
-| **Review Comments** | Test Script | Same parts as **Formal Review Comments** |
+| Field Name | Entity Types | What each row is | Values in each row |
+|------------|--------------|------------------|--------------------|
+| **Entry Criteria** | Test Plan | One criterion of the **Entry Criteria** section of the Test Plan | **objective**, **description**, **status**, **comment**, **actualValue**, **expectedValue** |
+| **Exit Criteria** | Test Plan | One criterion of the **Exit Criteria** section of the Test Plan | **objective**, **description**, **status**, **comment**, **actualValue**, **expectedValue** |
+| **Formal Review Comments** | Test Case, Test Case Result, Test Suite Result | One comment of the **Formal Review** section | **review**, **author**, **date**, **comment** |
+| **Review Comments** | Test Script | One review comment of the Test Script | **review**, **author**, **date**, **comment** |
 
 **How the data comes from ETM**
 
-For example, a Test Plan has two rows in its Entry Criteria. <code class="expression">space.vars.OIM</code> reads them as two rows, and every part of a row comes separately:
+For example, a Test Plan has two rows in its Entry Criteria. <code class="expression">space.vars.OIM</code> gives one `list` for each row, with one `Property` for each value of the row:
 
 ```xml
 <entryCriteria>
@@ -198,7 +198,7 @@ For example, a Test Plan has two rows in its Entry Criteria. <code class="expres
 
 **How to map these fields**
 
-As the value is a list of rows, map it to a text field of the target system with [advanced mapping](../integrate/mapping-configuration.md), and write every row as one line. A multi-line text field is the best fit in the target system.
+As the field holds several rows, map it to a text field of the target system with [advanced mapping](../integrate/mapping-configuration.md), and write every row as one line. A multi-line text field is the best fit in the target system.
 
 Sample advanced mapping for **Entry Criteria** (use `exitCriteria` in place of `entryCriteria` for **Exit Criteria**). Replace `Target-Field` with the name of the target field:
 
@@ -235,7 +235,7 @@ For a review with one comment, the target field gets:
 TC Review 4 - Peer review | john | 2026-10-30T13:00:00.000Z | Steps look fine
 ```
 
-> **Note**: Keep only the parts you need in the `concat`. For example, to keep only the review comments, use `Property/comment` alone.
+> **Note**: Keep only the values you need in the `concat`. For example, to keep only the review comments, use `Property/comment` alone.
 
 > **Note**: These fields cannot be written in ETM. When ETM is the target system, map them to a custom text field of ETM in the same way.
 
