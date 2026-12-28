@@ -9,7 +9,7 @@ Integration Sync Report provides the information for each entity synchronized by
 
 The Global Sync Report provides a comprehensive view of all synced entities across integrations and folders. It allows users to monitor, filter, and analyze synchronization data in one place. Users can apply filters to narrow down results or reset them to view the complete global dataset. Access to data is restricted based on user permissions
 
-# How to navigate to the Integration Sync Reports
+# How to Navigate to the Integration Sync Reports
 
 To view the report for any integration, go to an integration, click the **Show List** button. From the list, click **Last Event ID** or **Last Event Time** button.  
 <p align="center">
@@ -20,6 +20,20 @@ To view the report for any integration, go to an integration, click the **Show L
   <img src="../../assets/Report-Image-2a.png"/>
 </p>
 
+## Global Sync Report
+
+- Easily view what data has been synchronized across all integrations and folders, based on your access permissions. This gives you a complete picture of your synced records in one place.
+- To see data across all integrations, simply clear the filters (including integration selection). By default, when you open the report, it may show data from a specific integration — removing filters will show a broader view
+ - You can also select multiple integrations as needed, depending on your use case, to focus on specific data. 
+ - Note: The integration filter allows selecting up to 50 integrations at a time to help you analyze data more effectively.
+- The report will only display data that you are authorized to access, ensuring proper security and visibility control.
+- You can apply filters anytime to focus on specific integrations, folders, or entities based on your needs.
+- By default, folder-level filtering is turned off so you can view data across all folders. If you want to focus on a specific folder (like a current or child folder), you can enable the folder filter. For more details on filters refer to [this](#filtering-an-integration-sync-report) section.
+- For exporting the sync report, refer to [export functionality](#export-functionality) section.
+
+<p align="center">
+  <img src="../../assets/global_sync_report.png" />
+</p>
 
 # Reading an Integration Sync Report
 
@@ -47,8 +61,9 @@ The Integration Sync Report includes:
 
 You can filter data from an Integration Sync Report by using the following parameters:
 
-- **Filter On Folder:** Search all the synced entities which belongs to current folder's integrations.
-- **Select Integrations:** The dropdown allows users to select one or more integrations to search for synchronized entities associated with the selected integrations.By default, the integration from which the user is redirected will be preselected. Users can select multiple integrations across different folders as needed. 
+- **Filter On Folder:** Turn this on to view synced data from the current folder and its child folders. By default, this option is turned off, so you can see data across all folders.
+- **Select Integrations:** Choose one or more integrations to see their synced data.
+By default, the integration you came from will already be selected. You can add more integrations from different folders based on what you want to analyze. 
 - **Source Entity Id:** Search the entity by providing Source Entity Id  
 - **Source Project Name:** Search the records with the source project name specified in the field  
 - **Target Project Name:** Search the records with the target project as specified in the field  
@@ -69,21 +84,14 @@ Enter the details in the field that you want to use for filtering the data. Then
   <img src="../../assets/Filter_on_folder_report.png" />
 </p>
 
-# How to View Global Sync Report
-
-- To access the Global Sync Report, ensure that all filters, including the integration selection, are cleared.
-- Use the Reset option to efficiently remove all applied filters and display the complete dataset.
-- The report displays only the data for which the user has been granted appropriate access permissions.
-- Users can apply filters to view and analyze synchronized entities across various integrations and folders as required.
-
-<p align="center">
-  <img src="../../assets/global_sync_report.png" />
-</p>
 
 # Export Functionality
 
 - The report can be exported by clicking the Export button, which provides options to download the data in Excel or PDF format.
 - The exported file includes all currently displayed data across all pages, based on the selected export format.
+Note: 
+- When exporting synced data, you can export up to 65,000 records at a time to maintain system performance and avoid delays or failures during export.
+- OpsHub Integration Manager allows you to retrieve complete data without any upper limit using its REST APIs, making it ideal for large‑scale data access and advanced processing needs.
 
 <p align="center">
   <img src="../../assets/export_sync_report.png" />
@@ -92,8 +100,8 @@ Enter the details in the field that you want to use for filtering the data. Then
 # Some Key Points to Note
 
 - Project column remains empty for the system that doesn't have the concept of projects. If the system has the concept of projects and the project column is empty, it means the entity has not yet synchronized to the target system.
-- In case of selecting multiple integration, maximum 50 integrations can be selected at a time.
-- In case of exporting synced entity data, Maximum 65000 details can be exported at a time.
+- When selecting multiple integrations in filter, you can choose up to 50 integrations at a time to help you analyze data more effectively.
+- When exporting synced data, you can export up to 65,000 records at a time to maintain system performance and avoid delays or failures during export.
 - In case of migration or up-gradation the value of the column **Last Processed Time** for already synced entity is the time at which migration runs and **Project** remains empty.  
 - In case of integration, if any entity has failure(s) on **Create event**, then **Last Updated in `<Source>` System, `<Target>` Entity Id and `<Target>` Project** columns remain empty for that record.
 

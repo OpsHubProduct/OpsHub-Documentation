@@ -7,7 +7,7 @@ if: >-
 
 ## User Privileges
 
-* Create one administrator user of ServiceNow system (please refer [Add User](servicenow.md#add-user) section for creating a new user), dedicated to <code class="expression">space.vars.OIM</code>. User should not be used to do any operations from ServiceNow User-Interface.
+* Configure a dedicated ServiceNow user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space. vars.OIM</code>. Please refer [Add User](servicenow.md#add-user) section for creating a new user. User should not be used to do any operations from ServiceNow User-Interface.
   >**Note**:  In case your ServiceNow is configured with SSO, you will have to create a normal service user account in ServiceNow and use that user in integration.
 *   In case if administrator user is not available, dedicated user should have access to tables mentioned below. Please note that Read, Write, Delete, etc mentioned in brackets beside table names, are the access permissions required on respective table. Refer [Add user access for table](servicenow.md#add-user-access-for-table) for providing required permissions to the user.
 
@@ -344,6 +344,7 @@ Provide query in 'Target Search Query' such that it is possible to search the en
 * During write operation, if attachment/Inlinefile's name is greater than configured attachment filename's length in ServiceNow, it will result in processing failure or sync duplicate attachments.
 * Synchronization of any entity type created under a private application scope is not supported.
 * For history based synchronization, auto purging should be disabled for the sys_audit table.
+* Inline images added from the ServiceNow **Image Library** will not sync due to a ServiceNow API limitation.
 * In ServiceNow, system administrators can configure the specific attachment types that users are allowed to upload on the records of the instance. If an attachment with an extension from the source system is not allowed in ServiceNow, it can cause a processing failure for the entity to which the attachment belongs. (Refer to [Enable specific filename extension to upload](servicenow.md#enable-specific-filename-extension-to-upload))
 *   If the image is copied from an entity to another entity's field, there should not be more than one copied image in the field with the same name to sync such inline images.
 

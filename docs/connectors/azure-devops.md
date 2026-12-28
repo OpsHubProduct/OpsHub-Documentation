@@ -9,6 +9,11 @@
 ## Internet Information Services(IIS) Configurations
 {% include "../.gitbook/includes/tfs-prerequisites-IIS.md" %}
 
+## Delivery Plan Prerequisites
+
+* For using the Delivery Plan entity, the Team Foundation Server below version 2022 must have the Delivery Plan Market Place Extension installed.
+  * Link to the extension: [Delivery Plan Market Place Extension](https://marketplace.visualstudio.com/items?itemName=ms.vss-plans)
+
 # System Configuration
 
 Before you continue to the integration, you must first configure Azure DevOps.
@@ -301,15 +306,15 @@ Click [Mapping Configuration](../integrate/mapping-configuration.md) to learn th
 
 ## Relationship Configuration
 
-### Git Commit/Branch Link Configuration
+### Git Commit/Branch/Pull Request Link Configuration
 
-* To synchronize **Git Commit/Branch** links of an entity to other systems, the Commit/Branch links need to be mapped in <code class="expression">space.vars.OIM</code> relationship mapping.
-* When the **Git Commit/Branch** links are mapped in <code class="expression">space.vars.OIM</code>:
+* To synchronize **Git Commit/Branch/Pull Request** links of an entity to other systems, the Commit/Branch/Pull Request links need to be mapped in <code class="expression">space.vars.OIM</code> relationship mapping.
+* When the **Git Commit/Branch/Pull Request** links are mapped in <code class="expression">space.vars.OIM</code>:
   * While synchronizing a workitem, if any GIT artifact's project or repository is not found in the target system, this artifact will get skipped by `<code class="expression">space.vars.OIM</code>`.
   * If any GIT artifact is missing in target repository, workitem's artifact link will be synced with the missing object. On syncing delta changes, those links will be re-establised with an artifact object if it is found in target repository.
   * To sync delta changes from source repository to target repository, refer to this link for more details: https://docs.github.com/en/repositories/creating-and-managing-repositories/duplicating-a-repository#mirroring-a-repository.
-* For syncing the link **Git Commit/Branch** with a workitem to target [TFS/VSTS] systems, you must import source repository into target repository to bring all the Git commit and branch links into target repository.
-* If Commit/Branch link has a different project name or a different repository name:
+* For syncing the link **Git Commit/Branch/Pull Request** with a workitem to target [TFS/VSTS] systems, you must import source repository into target repository to bring all the Git commit, branch and pull request links into target repository.
+* If Commit/Branch/Pull Request link has a different project name or a different repository name:
   * Provide the respective project's name or repository's name using advance XSLT.
   * For example, if source commit is found in project, 'project-xyz' and repository, 'repository-xyz', corresponding in target this commit is found in project, 'project-abc' and repository, 'repository-abc'. Therefore, to sync commit link of an entity, update the advance XSLT from this:
 
@@ -621,6 +626,12 @@ Item 5 is correctly placed before Item 3. The remaining items are placed correct
 * For **fresh installations of version 7.214 or later, no advanced workflow configuration is required**.
   * Reason: From version **7.214 onwards, Variable Groups are supported separate entities** and are handled as **reference fields in pipeline mappings**, eliminating the need for advanced workflow logic.
 
+
+## Delivery Plan Entity
+
+* Delivery Plan entities contain many complex fields that require special customized mapping handling to ensure accurate synchronization within  <code class="expression">space.vars.OIM</code>.
+* For detailed mapping configurations and field mapping examples, please refer to [Delivery Plan Mapping Configuration](../knowledge-resources/integration-combination-examples/azure-devops-server-and-azure-devops-services-delivery-plan-mapping.md).
+
 # Integration Configuration
 
 In this step, set a time to synchronize data between Azure DevOps and the other system to be integrated. Also, define parameters and conditions, if any, for integration.
@@ -648,6 +659,57 @@ To know the reference name of Azure DevOps work-item fields refer section [Find 
 | Text            | Synchronize all entities which contain 'Bug Title' in title field                       | `[System.Title] = 'Bug Title'`                                                       |
 | User            | Synchronize all entities which are created by 'user@domain.com' user                    | `[System.CreatedBy] = 'user@domain.com'`                                             |
 | Lookup and User | Synchronize all entities which are created by 'user@domain.com' user and primary as '1' | `[System.AssignedTo] = 'user@domain.com' and [Microsoft.VSTS.Common.Priority] = '1'` |
+
+### Criteria Based on WorkItemLinks Query (Work Item Relationships)
+
+#### Use case ####
+Use this criteria when you want to filter an entity based on fields of a linked work item, rather than fields of the entity itself.
+
+For example:
+` Return User Stories that are linked to Bugs in a specific state.
+Return Features that have linked User Stories assigned to a particular team. 
+Return Tasks that are linked to active Product Backlog Items.`
+
+Azure DevOps supports this scenario through a workItemLinks WIQL query, which allows filtering based on:
+- Source work item
+- Link relationship type
+- Target work item
+
+This enables criteria evaluation using fields from related work items instead of only the selected entity.
+
+#### Steps to configure ####
+- Configure the criteria in the existing Criteria Configuration field.
+
+- To indicate that the criteria should be evaluated against linked work items, the query must be prefixed with: `WorkItemLinks:`
+
+- Configure this in entity integration for which you want to filter on basis of its linked entity state.
+
+#### Important ####
+- This configuration is must in case you need to filter entities on the basis of their link relationships.
+- If the WorkItemLinks: prefix is not specified, OIM treats the expression as a standard work item criteria and evaluates it only against the configured entity. Linked work item fields will not be considered.
+
+Snippet of Workitem Link Query in Criteria Configuxration :
+<p align="center">
+  <img src="../assets/TFS_Link_Query_Criteria_Config.png" width="500"/>
+</p> 
+
+**General syntax:**
+
+To learn how to get/build a workitemLinks query, refer to [How to Build a WorkItemLinks Query](azure-devops.md#how-to-build-a-workitemlinks-query).
+
+Example:
+`WorkItemLinks:`(`[Source].[Field_Reference_Name]` operator `'value'`) `AND` (`[System.Links.LinkType] = 'Link_Type_Reference_Name'`) `AND` (`[Target].[Field_Reference_Name]` operator `'value'`)
+
+**Sample WorkItemLinks criteria examples:**
+
+| **Criteria Description**                                                    | **Criteria Snippet**                                                                                                                                                    |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Synchronize only Features that have at least one Active child User Story      | `WorkItemLinks:([System.Links.LinkType] = 'System.LinkTypes.Hierarchy-Forward') AND ([Target].[System.WorkItemType] = 'User Story' AND [Target].[System.State] = 'Active')` |
+| Synchronize only Bugs that are linked to a Test Case via a "Tested By" link    | `WorkItemLinks:([System.Links.LinkType] = 'Microsoft.VSTS.Common.TestedBy-Reverse') AND ([Target].[System.WorkItemType] = 'Test Case')`                                 |
+| Synchronize only User Stories whose parent Feature is in the 'Doing' state    | `WorkItemLinks:([System.Links.LinkType] = 'System.LinkTypes.Hierarchy-Reverse') AND ([Target].[System.WorkItemType] = 'Feature' AND [Target].[System.State] = 'Doing')` |
+| Synchronize only Tasks that are related to a Bug with priority '1'            | `WorkItemLinks:([System.Links.LinkType] = 'System.LinkTypes.Related') AND ([Target].[System.WorkItemType] = 'Bug' AND [Target].[Microsoft.VSTS.Common.Priority] = '1')` |
+
+> **Note**: By default, criteria is processed as a workitems query. If the `WorkItemLinks:` tag is not present.
 
 ### Sample Criteria Examples for 'Test Suite' entity (Team Foundation Server version < 2013)
 
@@ -748,6 +810,18 @@ Refer to [Microsoft API documentation](https://{instance}/{collection}/_apis/dis
 | Name           | Synchronize all entities with the name 'TestVariableGroup' | `[{\"condition\":\"EQUALS\",\"field\":\"name\",\"value\":\"TestVariableGroup\"}]` |
 | Type           | Synchronize all entities with the type of 'Vsts'           | `[{\"condition\":\"EQUALS\",\"field\":\"type\",\"value\":\"Vsts\"}]`              |
 
+### Sample Criteria Examples for 'Delivery Plan' entity
+
+| **Field Name** | **Criteria Description**                                                                                         | **Criteria Snippet**                      |
+|----------------|------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
+| Id             | Synchronize the delivery plan with id `0a793357-ea1a-4182-a73d-218916cf3fac` | `id=0a793357-ea1a-4182-a73d-218916cf3fac` |
+
+The Criteria is only supported on the Id field of Delivery Plan due to ADO API limitations. To get the Id of a delivery plan, follow the below steps:
+- Open the delivery plan from the ADO UI for which you want to get the Id.
+- Browse to the url in the address bar. The address will be containing the Id of the respective delivery plan.
+  - The delivery plan address will be having the format: `https://<server_or_instance_url>/<project_name>/_deliveryplans/plan/<Id_of_delivery_plan>`.
+  - Take the Id of the delivery plan from the address bar url.
+
 
 
 You can find more Criteria Configuration details on [Integration Configuration](Integration_Configuration/) page.
@@ -768,6 +842,33 @@ Provide a query in **Target Search Query** such that it is possible to search th
 * Target Lookup query based on AreaPath field:
   `[System.AreaPath] under '@AreaPathValue@'`
 
+### Target Lookup query based on WorkItemLinks
+
+Use this when you want to map an entity based on fields of a linked work item, rather than fields of the entity itself.
+
+For example:
+Map User Story in target where linked Feature has a field containing id for source User Story.
+
+#### Steps to configure ####
+- Configure the target lookup in the existing Target Lookup field.
+
+- To indicate that the target lookup should be evaluated against linked work items, the query must be prefixed with: `WorkItemLinks:`
+
+- Configure this in entity integration for which you want to filter on basis of its linked entity state.
+
+#### Important ####
+If the WorkItemLinks: prefix is not specified, OIM treats the expression as a standard work item query and evaluates it only against the configured entity. Linked work item fields will not be considered.
+
+Snippet of Workitem Link Query in Criteria Configuration :
+<p align="center">
+  <img src="../assets/TFS_Link_Query_Target_Lookup_Snippet.png" width="500"/>
+</p> 
+
+Example: 
+* Target Lookup query to find the Feature linked as parent of a Source's matching User Story:
+  `WorkItemLinks:([System.Links.LinkType] = 'System.LinkTypes.Hierarchy-Reverse') AND ([Target].[System.WorkItemType] = 'Feature' AND [Target].[System.Title] = '@Title@')`
+
+To learn how to get/build a workitemLinks query, refer to [How to Build a WorkItemLinks Query](azure-devops.md#how-to-build-a-workitemlinks-query).
 
 ### Supported Target Lookup Query for Query Entity
 
@@ -813,6 +914,12 @@ The query must be in the format:
 - `condition: EQUALS` ensures an exact name match
 - `value` is the Task Group name to be searched
 
+### Supported Target Lookup Query for Delivery Plan Entity
+
+- The Delivery Plan entity supports lookup by ID only. This limitation is imposed by the ADO API.
+- The query must be in the format: id=@id@
+
+
 ### Supported Target Lookup Queries for Other Entities
 
 * **Users:** Supported user attributes and their equivalent queries:
@@ -823,6 +930,37 @@ The query must be in the format:
   `GroupName=@Name@`
 * **Teams:** Teams can only be queried by name:
   `Name=@Name@`
+
+## How to Build a WorkItemLinks Query
+
+To use the WorkItemLinks query format in [Criteria Based on WorkItemLinks Query (Work Item Relationships)](azure-devops.md#criteria-based-on-workitemlinks-query-work-item-relationships) or [Target Lookup query based on WorkItemLinks](azure-devops.md#target-lookup-query-based-on-workitemlinks) Configuration, you need the native Azure DevOps WorkItemLinks WIQL query.
+The easiest and recommended way to get this query is:
+
+1. Create and validate your Work Item Links query in the Azure DevOps web interface using below steps.
+    <p align="center">
+      <img src="../assets/TFS_Link_Query_Save.png" width="1100"/>
+    </p> 
+2. Use the Azure DevOps REST API[GET] to retrieve the generated WIQL query text from browser only.
+   * **Cloud:** `GET https://dev.azure.com/{organization}/{project}/_apis/wit/queries/{queryId}?$expand=wiql`
+   * **On-Premises:** `GET https://{server}/{collection}/{project}/_apis/wit/queries/{queryId}?$expand=wiql`  
+    <p align="center">
+      <img src="../assets/TFS_Link_Query_Browser.png" width="1100"/>
+    </p>
+3. Copy the returned workItemLinks WIQL, modify as per below steps and use it in your configuration.
+   1. In the API response, locate the **`wiql`** field. It contains the complete native query with the `SELECT`, `FROM` and `WHERE` clauses. 
+   2. Copy the portion of the query **after the `WHERE` clause** untill before **order by clause**
+    For Example:
+  `(Source.[System.TeamProject] = 'DemoProject1' and Source.[System.WorkItemType] = 'Bug') and ([System.Links.LinkType] = 'Microsoft.VSTS.Common.Affects-Reverse') and (Target.[System.TeamProject] = 'DemoProject1' and Target.[System.WorkItemType] = 'Task' and Target.[System.State] = 'Active')`
+   3. Trim Source.[System.TeamProject],Target.[System.TeamProject] and Source.[System.WorkItemType] predicates from the query.
+   For Example:
+   `([System.Links.LinkType] = 'Microsoft.VSTS.Common.Affects-Reverse') and (Target.[System.WorkItemType] = 'Task' and Target.[System.State] = 'Active')`
+   4. Prefix it with the `WorkItemLinks:` tag, use it as the input for Criteria Configuration or Target Search Query. 
+   5. For example:
+   `WorkItemLinks:([System.Links.LinkType] = 'Microsoft.VSTS.Common.Affects-Reverse') and (Target.[System.WorkItemType] = 'Task' and Target.[System.State] = 'Active')`
+> **Note**: This is the recommended approach as it does not require manually looking up reference names of fields or link types, requires only a single API call, and produces an error-free query.
+
+For more details refer to azure devops official doc for workitem link query
+[https://learn.microsoft.com/en-us/azure/devops/boards/queries/wiql-syntax?view=azure-devops#query-for-links-between-work-items](https://learn.microsoft.com/en-us/azure/devops/boards/queries/wiql-syntax?view=azure-devops#query-for-links-between-work-items)
 
 ## Configuring Rich Text Field Format for Write Operations
 
@@ -851,7 +989,7 @@ This configuration option in <code class="expression">space.vars.OIM</code> allo
 
 <code class="expression">space.vars.OIM</code> supports migration of meta-entities including **Users, Groups, Teams, Areas, Iterations & Security Permissions** for Team Foundation Server and Azure DevOps.
 
-Supported versions of Team Foundation Server are listed in the [Systems Supported List](../supported-connectors/systems-supported.md).
+Supported versions of Team Foundation Server are listed in the [Systems Supported List](../supported-connectors/systems-supported-oim.md).
 
 
 ### Users
@@ -1030,6 +1168,9 @@ After synchronization, the Azure DevOps entity has an External Link with the **R
 ## Meta Entities (User, Group and Team, Area, Iteration)
 {% include "../.gitbook/includes/tfs-metaentities-known-limitations-behavior.md" %}
 
+## Delivery Plan Entity
+{% include "../.gitbook/includes/tfs-deliveryplan-known-limitations-behavior.md" %}
+
 ## Dashboard/Query/Widgets Entities
 {% include "../.gitbook/includes/tfs-dashboardquerywidget-known-limitations-behavior.md" %}
 
@@ -1104,26 +1245,20 @@ for processing.
     if no user with user name **demouser2** exists in target end system.
 
 **Id values mentioned in WIQL**
-In WIQL, an id of a work item can be referred in the field value.
 
-* Team Foundation Server/Azure DevOps End point Format -
-  `[ID] [=, <, >, <=, >=, <>, in] [Source entity id]`.
-  **Example:** `[ID] = [12345]`
-* Format being used for processing/synchronization -
-  `[ID] [=, <, >, <=, >=, <>, in] [Source entity id]`.
-  **Example:** `[ID] = [12345]`
-  [No change is done here and hence the source work item id will be synchronized/visible in the target end point]
+* In WIQL, an id of a work item can be referred in the field value.
+    * Azure DevOps End point Format for querying based on ID- `[ID] [=, <, >, <=, >=, <>, In, Not In, Was Ever] [Source entity id].` **Example:** `[ID] = [12345]`
+    * Format being used for processing/synchronization - `[ID] = [12345]`
+        * By default, no change is done while processing and hence the source id will be synchronized/visible in the target end point.
+        * If an ID-related value in the WIQL, such as **ID, Parent ID, Area/Iteration ID, or Team ID in Area Path/Iteration Path**, needs to be transformed to the corresponding target entity ID, the workflow **Default Integration Workflow - TFS to TFS - Query.xml** is required to be selected at integration level.
+        * If the corresponding target entity is not found, the workflow throws an error by default. This behavior can be configured through the workflow.
 
-{% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}   
-* In case, you want the Source workitem id to be replaced with its corresponding target id \[Which is synchronized by <code class="expression">space.vars.OIM</code>], please use a customized workflow - **Default Integration Workflow - TFS to TFS - Query.xml**.
-{% endif %}  
-
- **For example -**
-  Consider a WIQL :
-  `select [System.ID], [System.WorkItemType] from WorkItems where [System.ID] = 1234 and [System.AssignedTo]`
-  This will be synchronized as :
-  `select [System.ID], [System.WorkItemType] from WorkItems where [System.ID] = 6789 and [System.AssignedTo]`
-  Here, "1234" is the source workitem id and "6789" is the corresponding target work item id.
+      **For example -**
+      Consider a WIQL:
+      `select [System.ID], [System.WorkItemType] from WorkItems where [System.ID] = 1234 and [System.Parent] = 5678 and [System.IterationPath] = @currentIteration(['Project]\\Team <id:9012>')`
+      This will be synchronized as:
+      `select [System.ID], [System.WorkItemType] from WorkItems where [System.ID] = 6789 and [System.Parent] = 7890 and [System.IterationPath] = @currentIteration('[Project]\\Team <id:3456>')`
+      Here, `1234` is the source work item ID and `6789` is the corresponding target work item ID, `5678` is the source Parent ID and `7890` is the corresponding target Parent ID, and `9012` is the source Team ID and `3456` is the corresponding target Team ID.
 
 ## Create Personal Access Token
 
@@ -1136,9 +1271,9 @@ In WIQL, an id of a work item can be referred in the field value.
 
 <div align="center"><img src="../assets/TFS_CREATE_TOKEN_1.png" alt="" width="900"></div>
 
-* Provide the name for the token and select **All accessible organizations** option for the Organization. Then choose the scope for the Personal Access Token, and click on the **create** button.
+* Provide the name for the token and select appropriate organization. Then choose the scope for the Personal Access Token, and click on the **create** button.
 
-<div align="center"><img src="../assets/TFS_CREATE_TOKEN_2.png" alt="" width="900"></div>
+<div align="center"><img src="../assets/TFS_CREATE_TOKEN.png" alt="" width="600"></div>
 
 * Copy the token value.
 

@@ -25,17 +25,19 @@ Refer the screenshot given below for reference.
 
 <p align="center">
   <img src="../assets/ZephyrScaleWithoutPrivateAPI.png" width="1500" />
+</p>
+<p align="center">
   <img src="../assets/ZephyrScaleWithPrivateApi.png" width="1500" />
 </p>
 
 | **Field Name**                         | **When field is visible on the System form**                                                                 | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 |----------------------------------------|--------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Zephyr Scale JWT Access Token**      | Only when Jira's deployment type is Cloud and Zephyr (Zephyr Scale) is selected as the test management plugin | Provide the access token generated in Zephyr for the user given in the "User Email" field. For more details on Access Token, please refer to [User Token Generation](#user-token-generation)                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Zephyr Scale Extension Id**          | Only when Jira's deployment type is Cloud and Zephyr (Zephyr Scale) is selected as the test management plugin                                                   | Provide the Zephyr Scale Extension Id for the Jira Instance. For steps on how to get the Extension Id, refer to the section: [Zephyr Scale Extension ID](#zephyr-scale-extension-id)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Zephyr Scale Metadata JSON**         | Only when Jira's deployment type is Cloud and Zephyr (Zephyr Scale) is selected as the test management plugin | This data is in JSON format according to our knowledge of system metadata (entity type, field names, lookup...), the user can edit it based on his/her Jira Zephyr instance details for system/custom metadata. For the format and guidance related to filling these details in JSON form, please refer to **Understanding JSON Input** section.                                                                                                                                                                                                                                                                                                             |
 | **Zephyr Scale API Endpoint**          | Only when Jira's deployment type is Cloud and Zephyr (Zephyr Scale) is selected as the test management plugin | Provide the Zephyr Scale API endpoint for API requests. By default, https://api.zephyrscale.smartbear.com/v2/ API endpoint will be used. The URL must have a prefix for the location where Zephyr Scale data is hosted. The locations, according to the [Zephyr Scale documentation](https://support.smartbear.com/zephyr-scale-cloud/api-docs/#section/Authentication/Generate-a-Key), can be US, Europe, Australia and Germany. Hence, the API URL can be one of these: https://api.zephyrscale.smartbear.com/v2, https://eu.api.zephyrscale.smartbear.com/v2, https://au.api.zephyrscale.smartbear.com/v2 or https://de.api.zephyrscale.smartbear.com/v2. |
 | **Enable Zephyr Scale Private APIs**   | Only when Jira's deployment type is Cloud and Zephyr (Zephyr Scale) is selected as the test management plugin | Enable this option to use sync features that require Zephyr Scale non-public APIs. Leave it disabled to use only the public APIs (default). For the list of sync features that use non-public APIs, refer to this section: [Supported Features using non-public API](#supported-features-using-non-public-api)                                                                                                                                                                                                                                                                                                                                               |
 | **Zephyr Scale Login Password**        | Only when **Enable Zephyr Scale Private APIs** is enabled                                                    | Provide the Zephyr Scale Password for the integration user whose email is added in the above user email field.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| **Zephyr Scale Extension Id**          | Only when **Enable Zephyr Scale Private APIs** is enabled                                                     | Provide the Zephyr Scale Extension Id for the Jira Instance. For steps on how to get the Extension Id, refer to the section: [Zephyr Scale Extension ID](#zephyr-scale-extension-id)                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Zephyr Scale JWT Token Service URL** | Only when **Enable Zephyr Scale Private APIs** is enabled                                                      | Provide the Zephyr Scale JWT Service Endpoint that is required for obtaining the JWT token to perform API requests. For steps on how to set-up and obtain the service url, refer to the section: [Setting Up Zephyr Scale JWT Token Service](#setting-up-zephyr-scale-jwt-token-service)                                                                                                                                                                                                                                                                                                                                                                     |
 
 ## Understanding JSON Input
@@ -202,7 +204,18 @@ Refer the screenshot given below for reference.
 * <code class="expression">space.vars.OIM</code> supports criteria and target lookups for the entity types Test Case, Test Cycle, and Test Plan via a private API.  
   * The criteria query can be obtained by inspecting the browser’s developer tools (Inspect tab).
 * <code class="expression">space.vars.OIM</code> supports criteria and target lookups for the Test Folder entity type on only one **folderType** field.
-
+* When the **Enable Zephyr Scale Private APIs** option is enabled in the System Configuration form:
+    * Criteria can be applied to any supported entity field. For example:
+      ```sql
+      testCase.priorityName IN ("Normal")
+      ```
+      ```sql
+      testPlan.ownerName = "Alex"
+      ```
+      ```sql
+      testCycle.statusName IN ("In Progress")
+      ```
+      
 ## Sync Remote Entity Link as an External Link
 
 **Want to open the synchronized entity of the other system directly from Jira Zephyr, without adding a custom attribute for its URL?** <code class="expression">space.vars.OIM</code> can add its link as an External Link on the Jira Zephyr entity. To know more, refer to [Sync Remote Entity Link as an External Link](../integrate/integration-configuration.md#sync-remote-entity-link-as-an-external-link).
@@ -242,11 +255,12 @@ After synchronization, the Jira Zephyr entity has an External Link with the **Re
 
 * Polling for all entity types requires a full scan of all records; therefore, choose the polling frequency judiciously. Refer [Best Practices for Polling Frequency](../integrate/best-practises.md#polling-frequency-scheduling)
 * Shared Step is not supported.
+* Attachment deletion is not performed for Test Execution Steps.
 * The following limitations exist in <code class="expression">space.vars.OIM</code> due to API restrictions:
-  * Attachment write support is not available due to API limitation.
-  * Web links are not supported for Test Case, Test Cycle and Test Plan entities.
   * Issue links are not supported on Test Execution Step.
   * Delete and Archive functionality is not supported.
+  * Inline Images: Only read operations are supported from rich text fields, and Private APIs must be enabled.
+  * Attachments: Attachments with non-ASCII characters in their file names are not supported.
   * For Test Execution,  
     * Criteria and target lookup are not supported.  
     * The **Release Version** and **Environment** fields cannot be modified.
@@ -257,13 +271,13 @@ After synchronization, the Jira Zephyr entity has an External Link with the **Re
     * The **Iteration** field is not synchronized.  
       * **Reason:** Zephyr API does not provide or handle any information related to this field.
 * If you plan to use sync features that rely on Zephyr Scale's non-public APIs, you must configure the Zephyr Scale JWT Token Service. Since non-public APIs may change without notice, if you experience issues with features, please contact OpsHub Support for assistance. Refer to [Supported Features using non-public API](#supported-features-using-non-public-api) section for the list of features that use non-public APIs.
-* When **Enable Zephyr Scale Private APIs** option is disabled in the System Configuration form (for more details, refer to [System Configuration](#system-configuration)), the following operations are not supported via <code class="expression">space.vars.OIM</code> due to limitations of the Zephyr Scale public APIs:
-  * **Link removal between Test Case and Test Cycle**: Removing links between Test Case and Test Cycle entities is not supported. As a workaround, you can unmap the corresponding link mappings in both directions:
-    * For the **Test Case** entity, unmap the **Test Cycle Link (Zephyr Scale)** link mapping.
-    * For the **Test Cycle** entity, unmap the **Test Case Link (Zephyr Scale)** link mapping.
-  * **Entity Updates**: Updating **Test Plan** and **Test Folder** entities is not supported. As a workaround, configure the workflow association to sync only the create event, for more details refer to [Workflow Association](../integrate/integration-configuration.md#workflow-association).
-  * **Comment Synchronization**: Synchronization of comments is not supported when Zephyr Scale is configured as either the source or target system.
-  * **Criteria and Target Lookup Query**: Applying criteria or configuring target lookup queries on entity fields other than entity ID is not supported.
+* When **Enable Zephyr Scale Private APIs** is disabled in the [System Configuration](#system-configuration), the following limitations apply to <code class="expression">space.vars.OIM</code>:
+    * **Link Removal**: Removing links between Test Case and Test Cycle is not supported. Unmap the following relationships to avoid processing failures. Refer to [Relationship Configuration](../integrate/mapping-configuration.md#relationships) for details:
+        * Test Case: **Test Cycle Link (Zephyr Scale)**
+        * Test Cycle: **Test Case Link (Zephyr Scale)**
+    * **Entity Updates**: Updates to Test Plan and Test Folder are not supported. Configure the workflow association to sync only create events. For more details refer to [Workflow Association](../integrate/integration-configuration.md#workflow-association).
+    * **Comments**: Comment synchronization is not supported when Zephyr Scale is the source or target system.
+    * **Criteria and Target Lookup**: Criteria on entity fields are not supported. Target lookup is supported only on the entity ID field (`oh_internal_id`).
 # Appendix
 
 ## User Token Generation
@@ -293,7 +307,6 @@ The following capabilities require the use of non-public Jira Zephyr Scale APIs 
 | Capabilities                                | What it enables                                                                                                              |
 |---------------------------------------------|------------------------------------------------------------------------------------------------------------------------------|
 | Comments/Discussions                        | Enables end-to-end collaboration and discussion synchronization across tools                                                 |
-| Test Plan's custom fields sync              | Maintains customer-specific Test Plan field data consistently across applications                                            |
 | Retrieval of test entities using filters    | Enables efficient incremental synchronization by identifying only changed records                                            |
 | Adding/Removing Test Cases from Test Cycles | Keeps test planning and execution scope synchronized across systems                                                          |
 | Test Plan updates                           | Ensures Test Plan changes remain aligned across connected applications                                                       |

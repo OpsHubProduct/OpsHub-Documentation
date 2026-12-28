@@ -75,13 +75,10 @@ In Bamboo, **Deployment Projects** act as parent projects and **Environments** a
 
 > **Note**: Selecting a parent Deployment Project automatically includes all of its environments in the synchronization.
 
-## Criteria Configuration
-
-Criteria-based synchronization is **not supported** for Bamboo Deployment Results as the Bamboo REST API does not provide query or search endpoints with filtering capabilities.
-
 # Known Behaviors and Limitations
 
 * The Bamboo connector supports **Read-only** synchronization for **Deployment Result**. Creating, updating, or deleting deployment results via the API is not supported.
+* Criteria-based synchronization is **not supported** for Bamboo Deployment Results as the Bamboo REST API does not provide query or search endpoints with filtering capabilities.
 * Looking up or mapping users by email address is **not supported** because Bamboo's search API does not index user email addresses. Users can only be mapped using their **Username** or **Display Name**.
 * Although Bamboo's UI displays Jira issues associated with a deployment release, this information is not exposed via the REST API for a deployment result and cannot be synchronized.
 

@@ -7,8 +7,10 @@ if: >-
 
 ## User privileges
 
-* Create a user in Jira that is dedicated for <code class="expression">space.vars.OIM</code>. This user shouldn't perform any other action from Jira's user interface. 
-  **Note** This user can be part of your Jira system's Lightweight Directory Access Protocol (LDAP) or Single sign-on (SSO) provider.
+* Configure a dedicated Jira user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space.vars.OIM</code>. This user shouldn't perform any other action from Jira's user interface. 
+  * **Note** This user can be part of your Jira system's Lightweight Directory Access Protocol (LDAP) or Single sign-on (SSO) provider.
+* Before configuring the user permissions, ensure that the user has access to the required Jira application(s). 
+* If you plan to synchronize **Jira** entities, grant the user access to the **Jira Software** application. For instructions, refer to [Grant access to Jira applications to a User](jira.md#grant-access-to-jira-applications-to-a-user).
 * The user should be a member of the following user groups:
   * **For on-premises instance**:
     * Jira-developers
@@ -65,6 +67,11 @@ For synchronizing the entities listed below, these additional permissions need t
 * Work On Issues
 * Delete All Worklogs
 
+* For synchronizing the **Jira Service Management** entities, ensure that the following prerequisites and scopes are configured based on the selected authentication mode for Jira System:
+  * **API Token**: Grant the user access to both **Jira Software** and **Jira Service Management** applications. For instructions, refer to [Grant access to Jira applications to a User](jira.md#grant-access-to-jira-applications-to-a-user).
+  * **Service User**: Ensure the service user has been granted the required scopes to synchronize JSM entities. For scope details, refer to [Scopes for Jira Service Management (JSM)](jira.md#scopes-for-jira-service-management-jsm).
+
+
 **For synchronizing the Zephyr entities**
 The following permissions are required when Jira is **Self-Managed**:
 
@@ -86,9 +93,8 @@ In your Jira system, the sync user timezone determines the date-based filtering 
 
 ## Licenses required
 
-* For Jira on-premises instance, Jira Software license is required. If you want to use Jira Service Desk entities, then make sure that you have an active Jira Service Desk license.
-* For Jira cloud instance, Jira Software license is required.
-* To add a user to Jira Software or Service Desk app, refer [Grant access to Jira applications to a User](jira.md#grant-access-to-jira-applications-to-a-user)
+* For both **Jira On-Premises** and **Jira Cloud** instances, a **Jira Software** license is required. 
+* If you want to synchronize **Jira Service Management** entities, an active **Jira Service Management** license is also required along with the **Jira Software** license.
 
 ## API Token
 
@@ -135,6 +141,86 @@ When Jira instance is 'On Demand', below are the authentication type:
     * Please refer [this](https://support.atlassian.com/user-management/docs/manage-api-tokens-for-service-accounts/) link for generating API token for service user. 
   * Service User-OAuth:
     * Please refer [this](https://support.atlassian.com/user-management/docs/create-oauth-2-0-credential-for-service-accounts/) link for generating client id and client secret for service user.
+    
+### Scopes for Jira Service Management (JSM)
+
+If the service user is used for synchronizing Jira Service Management (JSM) entities, ensure that it has the following scopes based on the entities being synchronized.
+
+* Scopes for Jira Service Management Request synchronization:
+
+<table>
+  <tr>
+    <th>Scope Name</th>
+    <th>Scope Type</th>
+    <th>Operation</th>
+  </tr>
+  <tr><td>read:field:jira</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>read:issue-type:jira</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>read:servicedesk:jira-service-management</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>read:request:jira-service-management</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>read:requesttype:jira-service-management</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>read:servicedesk.property:jira-service-management</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>read:requesttype.property:jira-service-management</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>read:servicedesk-request</td><td>Classic</td><td>Read</td></tr>
+  <tr><td>write:request:jira-service-management</td><td>Granular</td><td>Write</td></tr>
+  <tr><td>write:issue:jira</td><td>Granular</td><td>Write</td></tr>
+  <tr><td>write:servicedesk-request</td><td>Classic</td><td>Write</td></tr>
+  <tr><td>manage:jira-project</td><td>Classic</td><td>Write</td></tr>
+  <tr><td>manage:jira-configuration</td><td>Classic</td><td>Write</td></tr>
+  <tr><td>manage:jira-webhook</td><td>Classic</td><td>Write</td></tr>
+  <tr><td>manage:servicedesk-customer</td><td>Classic</td><td>Write</td></tr>
+</table>
+
+* Additional scopes for link relationship synchronization:
+
+<table>
+  <tr>
+    <th>Scope Name</th>
+    <th>Scope Type</th>
+    <th>Operation</th>
+  </tr>
+  <tr><td>read:issue-link-type:jira</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>write:issue-link:jira</td><td>Granular</td><td>Write</td></tr>
+  <tr><td>delete:issue-link:jira</td><td>Granular</td><td>Write</td></tr>
+</table>
+
+* Additional scopes for comment synchronization:
+
+<table>
+  <tr>
+    <th>Scope Name</th>
+    <th>Scope Type</th>
+    <th>Operation</th>
+  </tr>
+  <tr><td>read:comment:jira</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>write:comment:jira</td><td>Granular</td><td>Write</td></tr>
+  <tr><td>delete:comment:jira</td><td>Granular</td><td>Write</td></tr>
+</table>
+
+* Additional scopes for attachment synchronization:
+
+<table>
+  <tr>
+    <th>Scope Name</th>
+    <th>Scope Type</th>
+    <th>Operation</th>
+  </tr>
+  <tr><td>read:attachment:jira</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>write:attachment:jira</td><td>Granular</td><td>Write</td></tr>
+  <tr><td>delete:attachment:jira</td><td>Granular</td><td>Write</td></tr>
+</table>
+
+* Additional scopes for watcher synchronization:
+
+<table>
+  <tr>
+    <th>Scope Name</th>
+    <th>Scope Type</th>
+    <th>Operation</th>
+  </tr>
+  <tr><td>read:watcher:jira</td><td>Granular</td><td>Read</td></tr>
+  <tr><td>write:watcher:jira</td><td>Granular</td><td>Write</td></tr>
+</table>
 
 ## Other prerequisites
 
@@ -1037,6 +1123,40 @@ Target Lookup is supported for **Test**, **Test Cycle**, and **Test Execution** 
   * Example: `executionStatus=@State@`
   * [Zephyr ZQL Parameters](https://support.smartbear.com/zephyr-squad-cloud/docs/execute/zql.html)
 
+### Target Lookup for Xray Test Plan Folder Entity
+
+Target Lookup is supported for the **Test Plan Folder** entity when Jira's deployment type is **Cloud** and Xray is the target system.
+
+* Target lookup is supported on the `path` of the folder. An individual folder is searched based on its full path within the Test Plan.
+* When only the `path` is provided, the folder is searched in all the Test Plans of the project.
+* The parent Test Plan id can be provided in the target lookup query. The folder is then searched only in that Test Plan, and no calls are made to the other Test Plans of the project.
+* The parent Test Plan id is provided through the `OH Test Plan Id` field (`OH_TEST_PLAN_ID`) of the Test Plan Folder entity. This field holds the id of the parent Test Plan in the target Xray system and is used **only** for target lookup.
+* If the Test Plan id is not provided in the query, the folder is searched in all the Test Plans.
+* To use it:
+  1. Map the `OH Test Plan Id` field in the mapping so that it holds the id of the target Test Plan in which the folder should be searched. The value can be set using [advanced mapping](../integrate/mapping-configuration.md#view-edit-xslt-configurations-options), for example by fetching the target id of the parent Test Plan that was synchronized through <code class="expression">space.vars.OIM</code>.
+  2. Add the `OH_TEST_PLAN_ID` condition to the target lookup query in the integration settings, along with the `path` condition.
+* Sample target lookup query using `OH Test Plan Id` along with `path`:
+
+```json
+[
+  { "field": "OH_TEST_PLAN_ID", "condition": "EQUALS", "value": "@OH_TEST_PLAN_ID@" },
+  { "field": "path", "condition": "EQUALS", "value": "@path@" }
+]
+```
+
+### Target Lookup for Xray Test Repository Folder Entity
+
+Target Lookup is supported for the **Test Repository Folder** entity when Jira's deployment type is **Cloud** and Xray is the target system.
+
+* Target lookup is supported only on the `path` of the folder. An individual folder is searched based on its full path within the Test Repository of the project.
+* Sample target lookup query using `path`:
+
+```json
+[
+  { "field": "path", "condition": "EQUALS", "value": "@path@" }
+]
+```
+
 ### Target Lookup for QMetry Entities
 
 Target Lookup is supported for **Test Case**, **Test Run**, **Test Scenario**, and **QMetry Test Execution** entities.
@@ -1646,7 +1766,7 @@ For Target Lookup Configuration of Zephyr entities, refer to [Target lookup for 
 
 *  <code class="expression">space.vars.OIM</code> supports following Xray entities:
   * For self-managed system: Test, Test Set, Test Plan, Test Execution, Sub Test Execution, Pre-Condition, Test Repository Folder. 
-  * For cloud system: Xray Test, Test Set, Test Plan, Test Execution, Test Run, Precondition. 
+  * For cloud system: Xray Test, Test Set, Test Plan, Test Plan Folder, Test Repository Folder, Test Execution, Test Run, Precondition. 
 * The supported versions of Xray plugin are specified in [Systems Supported List](../systemsupported/systems-supported-list.md). 
 
 ### Jira Self-managed Instance
@@ -1749,6 +1869,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
 
 * When synchronizing Xray Cloud entities, if default name of any of Xray entity is changed, the same information must be provided in system configuration. For more details, refer to [System Configuration](jira.md#system-configuration) section.
   * Default Xray entity names are: Test, Test Set, Test Plan, Test Execution, Test Run, Precondition
+  * **Test Plan Folder** and **Test Repository Folder** are not Jira issue types, hence their names cannot be changed and need not be provided in system configuration.
 * In the Jira Xray, it is recommended not to create any new links with the below-mentioned names. Additionally, any existing link names should not have the below-mentioned link name (in this case, the link type name needs to be changed).
   * Link types: tests, preconditions, testExecutions, testSets, testPlans, testRuns, Xray Test, Test Execution
     * **Reason:** The links above are reserved for the relationship sync in `<code class="expression">space.vars.OIM</code>`.
@@ -1774,14 +1895,14 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   **Supported Filter Fields for Criteria and Target Lookup Queries:**
 
 
-  | Field Name | Description | Example                                          |
+| Field Name | Description | Example                                          |
     | :--- | :--- |:-------------------------------------------------|
-  | `testIssueIds` | Issue IDs of the Test entities associated with the Test Runs. | `testIssueIds: ["10001", "10002"]`               |
-  | `testExecIssueIds` | Issue IDs of the Test Execution entities associated with the Test Runs. | `testExecIssueIds: ["20001", "20002"]`           |
-  | `testRunAssignees` | User account IDs of the assignees of the Test Runs. | `testRunAssignees: ["5b10ac8d82e05b22cc7d4ef5"]` |
-  | `statuses` | Status names or IDs of the Test Runs (for example, `PASSED`, `FAILED`, `TODO`, `EXECUTING`, or a custom status ID). | `statuses: ["PASSED", "TO DO"]`                  |
-  | `testPlanIssueIds` | Issue IDs of the Test Plans whose Test Runs should be returned. | `testPlanIssueIds: ["30001"]`                    |
-  | `modifiedSince` | Returns all Test Runs modified after this timestamp. | `modifiedSince: "2026-11-01T00:00:00Z"`          |
+| `testIssueIds` | Issue IDs of the Test entities associated with the Test Runs. | `testIssueIds: ["10001", "10002"]`               |
+| `testExecIssueIds` | Issue IDs of the Test Execution entities associated with the Test Runs. | `testExecIssueIds: ["20001", "20002"]`           |
+| `testRunAssignees` | User account IDs of the assignees of the Test Runs. | `testRunAssignees: ["5b10ac8d82e05b22cc7d4ef5"]` |
+| `statuses` | Status names or IDs of the Test Runs (for example, `PASSED`, `FAILED`, `TODO`, `EXECUTING`, or a custom status ID). | `statuses: ["PASSED", "TO DO"]`                  |
+| `testPlanIssueIds` | Issue IDs of the Test Plans whose Test Runs should be returned. | `testPlanIssueIds: ["30001"]`                    |
+| `modifiedSince` | Returns all Test Runs modified after this timestamp. | `modifiedSince: "2026-11-01T00:00:00Z"`          |
 
 - Filters can be applied across one or more fields in a single query, combining `OR` logic within a field and `AND` logic across different fields.
   - **`OR` Condition:** Within a single list field, multiple values are matched using `OR` logic (matching any value in that list).
@@ -1789,6 +1910,40 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   - **`AND` Condition:** When filters are applied across multiple fields in a single query, different fields are combined using `AND` logic (must satisfy every specified field).
     - **Example:** `testIssueIds: ["10001"], testExecIssueIds: ["20001"]` returns only Test Runs whose test issue ID is `10001` **and** whose test execution issue ID is `20001`.
     
+**Test Plan Folder Entity**
+
+* In Jira Xray Cloud, a Test Plan owns its own folder tree (the root folder is named "Board"), where folders can be nested to any depth and Tests are placed inside the folders. <code class="expression">space.vars.OIM</code> supports synchronization of these folders as the `Test Plan Folder` entity.
+* The path field is the mandatory field for mapping as it is the sole field by which all entity operations are performed.
+  * Links and Relationships:
+    * The relationship links provided for mapping are: Parent Test Plan, Parent Folder, Child Folder, and Tests.
+    * The "Parent Test Plan" is a mandatory link as Test Plan Folders require a Test Plan to be created under. The link to the Test Plan is fixed when the folder is created and cannot be changed later.
+    * In Xray Cloud, a Test can be in exactly one folder, so adding it to another folder moves it from the earlier folder. Adding a Test in a Test Plan folder also associates it with the Test Plan that contains the folder.
+  * Target Lookup: For Target Lookup Configuration of Test Plan Folder entity, refer to [Target Lookup for Xray Test Plan Folder Entity](jira.md#target-lookup-for-xray-test-plan-folder-entity) section.
+  * Criteria: Criteria is supported on the `path` of the folder and, optionally, on the `OH Test Plan Id` field (`OH_TEST_PLAN_ID`), which holds the id of the parent Test Plan in the target Xray system. When the Test Plan id is given, the folder is searched only in that Test Plan; otherwise it is searched in all Test Plans of the project. Xray does not provide any filtering for folders, so criteria can only be used to fetch a specific folder directly by its full path.
+    * Sample criteria:
+    ```json
+    [
+      { "field": "OH_TEST_PLAN_ID", "condition": "EQUALS", "value": "@OH_TEST_PLAN_ID@" },
+      { "field": "path", "condition": "EQUALS", "value": "@path@" }
+    ]
+    ```
+
+**Test Repository Folder Entity**
+
+* In Jira Xray Cloud, each project has a [Test Repository](https://docs.getxray.app/display/XRAYCLOUD/Test+Repository), a folder tree used to organize the Tests of the project. Folders can be nested to any depth and Tests are placed inside the folders. <code class="expression">space.vars.OIM</code> supports synchronization of these folders as the `Test Repository Folder` entity.
+* The path field is the mandatory field for mapping as it is the sole field by which all entity operations are performed.
+  * Links and Relationships:
+    * The relationship links provided for mapping are: Parent Folder, Child Folder, Test and Precondition.
+    * In the Test Repository, a Test can be in exactly one folder, so adding it to another folder moves it from the earlier folder.
+  * Target Lookup: For Target Lookup Configuration of Test Repository Folder entity, refer to [Target Lookup for Xray Test Repository Folder Entity](jira.md#target-lookup-for-xray-test-repository-folder-entity) section.
+  * Criteria: Criteria is supported only on the `path` of the folder. Xray does not provide any filtering for multiple folders, so criteria can only be used to fetch a specific folder directly by its full path.
+    * Sample criteria:
+    ```json
+    [
+      { "field": "path", "condition": "EQUALS", "value": "@path@" }
+    ]
+    ```
+
 **Known Limitations**
 
 * **Due to API limitation:**
@@ -1796,16 +1951,20 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * Iteration level status update synchronization is not supported as of now for Test Run entity when the test type is Generic or Cucumber.
   * Synchronization of Test Step attachments larger than 20 MB is not supported due to the GraphQL payload size limitation.
   * Deletion and Rename of existing parameters in the `Dataset` field of the `Xray Test` entity is not supported.
-  * Deletion and Rename of existing parameters in the `Dataset` field of the `Xray Test` entity is not supported.
   * Reading and writing parameters directly at the Call Test step level is not supported. Therefore, these parameters will be synchronized to the `Dataset` field of the Xray Test that contains the Call Test step.
     * **Example:** 
-      * Consider two test cases, `TC1` and `TC2`. When test step present in `TC1` is added as a Call Test step in `TC2`, Xray allows users to add additional parameters to this Call Test step through the UI. However, these additional parameters are specific to the Call Test step and are not available in the Dataset of either `TC1` or `TC2`.
+      * Consider two test cases, `TC1` and `TC2`. When test step present in `TC1` is added as a Call Test step in `TC2`, Xray allows users to add additional parameters to this Call Test step through the UI. However, these additional parameters are specific to the Call Test step and are not available in the Dataset of either `TC1` or `TC2`. 
       * If the source system contains such additional parameters, they will be added to the `Dataset` field of `TC2` instead of the Call Test step within `TC2`.
-    
+  * **Test Plan Folder entity:**
+    * Remote URL is not supported as the GUID of the folder is not exposed by any public Xray API. The remote id of the folder is its display id (`<Test Plan id>::<folder name>`).
+  * **Test Repository Folder entity:**
+    * Remote URL is not supported as the GUID of the folder is not exposed by any public Xray API. The remote id of the folder is its display id (which is the full `path` of the folder within the Test Repository of the project).
 * **When Jira  [Xray] is source system:**
   * For Xray Test, Test Execution, Test Set, Test Plan and Precondition entities, criteria will not work on Xray fields. Criteria can be given only on Jira fields as JQL query for these entities.
   * For Test Run entity, criteria configuration with [Storage type 'In End System'](../../integrate/criteria-information-storage.md) is not supported as the end system does not support query on text or boolean type of fields.
-  * For all the Xray fields, only current values (present at the time of synchronization) will be synchronized. Historic (Audit/Revisions) values will not be synchronized to target system.
+  * For Test Plan Folder entity, if a folder is renamed in Xray, <code class="expression">space.vars.OIM</code> cannot identify whether it is an existing folder that was renamed or a new folder, and hence synchronizes it as a new entity in the target system. Thus, to avoid orphaned/duplicate folders in the target, it is recommended to configure delete synchronization.
+  * For Test Repository Folder entity, the folder is identified only by its full `path`. Hence, if a folder is renamed or moved under a different parent folder in Xray, its path changes and <code class="expression">space.vars.OIM</code> cannot identify whether it is an existing folder that was renamed/moved or a new folder. It is synchronized as a new entity in the target system. Thus, to avoid orphaned/duplicate folders in the target, it is recommended to configure delete synchronization.
+  *   For all the Xray fields, only current values (present at the time of synchronization) will be synchronized. Historic (Audit/Revisions) values will not be synchronized to target system.
 
       * An additional update to any Jira field is required in the following cases:
         * Any Xray field updated in the source system.
@@ -1823,7 +1982,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * For syncing the `Test Run` entity's step Results, the user should create below custom field of type `Text (Single Line)` with the specific given name in the Xray Test Step which is: `OH_Test_Step_Id`. Refer to [Project Settings: Test Step Fields](https://docs.getxray.app/display/XRAYCLOUD/Project+Settings%3A+Test+Step+Fields) section for details.
   * For syncing the Test Run, this custom field of type `Text (Single Line)` needs to be created in the Test Run: `OH_Last_Update`. Make sure to select all the test types in the `Test Type` selection while creating this field. Refer to [Project Settings: Test Run Custom Fields](https://docs.getxray.app/display/XRAYCLOUD/Project+Settings%3A+Test+Run+Custom+Fields) section for details.
   * For Xray Test, Test Execution, Test Set, Test Plan and Precondition entities, target lookup will not work on Xray fields. Target lookup can be given only on Jira fields as JQL query for these entities.
-
+  
 **Known Behavior**
 
 **When Jira  [Xray] is target system:**
@@ -1832,31 +1991,41 @@ Also, the user can rename the "Default Folder" as per his/her liking.
   * **Reason:** Test steps can only be added in the Xray Test from UI and API when the test type is set to Manual.
 * For Test Run synchronization, the user must configure `Xray Test` & `Test Execution` links and sync these entities (associated with Test Run) before running Test Run integration. Without it, the syncing process cannot be completed.
 * For Test Run entities, in `iteration` field, step result `Defects` type of links from source will be synced at the entity level in target system.
-* For `Xray Test` and `Test Run` entities, step-level inline attachments/images will be synced at entity level when Jira is the target system.
-* For `Xray Test` and `Test Run` entities, step-level attachments will be synced at entity level when Jira is the target system.
+* For Test Plan Folder entity:
+  * The link to the Test Plan is fixed when the folder is created and cannot be changed later.
+  * A Test can be in exactly one folder. Adding it to another folder moves it from the earlier folder, and putting it in a Test Plan folder also adds it to the Test Plan.
+  * Only logical delete is supported. The logical delete can be set up on the `path` field of the folder and the default value selected for the `path` will be updated in the target for the deleted entities. 
+  * The Test Plan is a mandatory link of the Test Plan Folder entity ("Parent Test Plan").
+  * A folder does not have a unique id in Xray. The display id distinguished the folder as `<Test Plan id>::<folder name>`. For example, a folder named "AutomationTesting1" under Test Plan with id "3112200" will show the display id as "3112200::AutomationTesting1".
+* For Test Repository Folder entity:
+  * The folder is created in the Test Repository of the project configured in the integration.
+  * A Test can be in exactly one folder of the Test Repository. Adding it to another folder moves it from the earlier folder.
+  * The `Test Repository Folder` Link of the `Xray Test` entity also sets the Test Repository folder of a Test. If both the `Test Repository Folder` field of the Xray Test entity and the "Test" link of the Test Repository Folder entity are synchronized, the one synchronized last decides the folder of the Test. Hence, it is recommended to configure only one of them for placing Tests in folders.
+  * Only logical delete is supported. The logical delete can be set up on the `path` field of the folder and the default value selected for the `path` will be updated in the target for the deleted entities.
+  * A folder does not have a unique id in Xray; it is identified by its full path within the Test Repository (for example, `/Regression/Login`). Two folders with the same name can exist only under different parent folders.
 * For the `Dataset` field of the `Xray Test` entity, any parameter name ending with an asterisk (`*`) will be treated as a combinatorial parameter. The dataset rows will be expanded based on all possible combinations of the combinatorial parameter values.
-  
-  **Example:**
-  Dataset values received from the source system:
 
-  | Browser* | OS*     |
-    | -------- | ------- |
-  | Chrome   | Windows |
-  | Firefox  | Linux   |
+    **Example:**
+    Dataset values received from the source system:
 
-  Dataset values synchronized to Jira [Xray]:
+    | Browser* | OS*     |
+        | -------- | ------- |
+    | Chrome   | Windows |
+    | Firefox  | Linux   |
 
-  | Browser  | OS      |
-    | -------- | ------- |
-  | Chrome   | Windows |
-  | Chrome   | Linux   |
-  | Firefox  | Windows |
-  | Firefox  | Linux   |
+    Dataset values synchronized to Jira [Xray]:
 
-  In this example, two source dataset rows are expanded into four dataset rows in the target system based on all possible combinations of the `Browser` and `OS` parameter values.
+    | Browser  | OS      |
+        | -------- | ------- |
+    | Chrome   | Windows |
+    | Chrome   | Linux   |
+    | Firefox  | Windows |
+    | Firefox  | Linux   |
+
+    In this example, two source dataset rows are expanded into four dataset rows in the target system based on all possible combinations of the `Browser` and `OS` parameter values.
 
 * Dataset parameters can be defined at the `Xray Test` level or overridden for a specific `Test Plan` or `Test Execution` linked to that `Xray Test`.
-  * If the integration requires syncing dataset parameters specifically added or overridden at the `Test Plan` or `Test Execution` level for a linked `Xray Test`, they will be synced as a link property.
+  * If the integration requires syncing dataset parameters specifically added or overridden at the `Test Plan` or `Test Execution` level for a linked `Xray Test`, they will be synced as a link property. 
     * **Reason:** These dataset parameters are specific to the relationship between the entities.
   * Based on the entity and link type configured in the integration, configure advanced XSLT mapping for the applicable link property:
 
@@ -1885,7 +2054,14 @@ Also, the user can rename the "Default Folder" as per his/her liking.
     </xsl:for-each>
   </xsl:for-each>
   ```
-  
+**When Jira  [Xray] is source system:**
+
+* For Test Plan Folder entity, folders are read by fetching the entire folder tree of the Test Plan, as Xray does not allow filtering folders. 
+* Deleting a folder in Xray is a permanent operation: its subfolders are also deleted and the Tests inside the folder and its subfolders move to the root folder of the Test Plan.
+* For Test Repository Folder entity, folders are read by fetching the entire folder tree of the project's Test Repository.
+* Deleting a Test Repository folder in Xray is a permanent operation: its subfolders are also deleted and the Tests and Preconditions inside the folder and its subfolders move to the root of the Test Repository.
+
+
 ## QMetry plugin entities
 
 * `<code class="expression">space.vars.OIM</code>` supports four QMetry entities: Test Case, Test Scenario, Test Run, QMetry Test Execution (Only for QMetry Self-Managed).
@@ -1934,7 +2110,7 @@ For Target Lookup configuration of QMetry entities, refer to [Target lookup for 
 ## AIO plugin entities
 
 *  <code class="expression">space.vars.OIM</code> supports three AIO entities: AIO Test Case, AIO Test Cycle, AIO Test Run.
-* The supported versions of the AIO plugin are mentioned in [Systems Supported List](../supported-connectors/systems-supported.md).
+* The supported versions of the AIO plugin are mentioned in [Systems Supported List](../supported-connectors/systems-supported-oim.md).
 
 ### Supported Relationships
 
@@ -2253,6 +2429,11 @@ For getting more information regarding field mapping configuration, refer to the
 **Known limitations** 
 The known limitations for Jira Service Desk are:
 
+**Related to Request Type/Customer Request Type field**:
+
+* For Jira On-Premise as the target system, if the project contains multiple **Request Type**/**Customer Request Type** values with the same display name and this field is mapped in <code class="expression">space.vars.OIM</code>, synchronization may select any one of the matching Request Types, which may not be the intended Request Type for synchronization.
+  * **Reason:** This is due to a Jira On-Premise API limitation, which does not provide a way to uniquely identify Request Types with duplicate display names.
+
 **Related to SLA type of fields**:
 
 * Jira Service Desk doesn't provide history for SLA type of fields. So, history state synchronization is not posisble for these fields. Also, as the historic values for SLA type of fields are not supported, conflict detection feature for SLA type of fields should be disabled during mapping configuration.
@@ -2528,10 +2709,9 @@ Before granting access or verifying that you have access, make sure you are logg
 
 **For Jira on-premise instance:**
 
-* To grant access or verify that a user has access to Jira Software or Jira Service Desk, click the **Settings** button and open the **User Management** tab.
+* To grant access click the **Settings** button and open the **User Management** tab.
 * Navigate to the user you want to grant access to or verify access for.
-* As shown in the screenshot below, verify that the user has access to **Jira Software**.
-* If the user does not have the access to Jira Software, grant access by checking the checkbox.
+* Under **Application Access**, select the required Jira application(s) (for example, **Jira Software** or **Jira Service Management**).
 
 <p align="center">
   <img src="../assets/jira-grant-access-user-app.png" width="800">
@@ -2541,7 +2721,8 @@ Before granting access or verifying that you have access, make sure you are logg
 
 * Open **User Management** tab from **Settings**.
 * Navigate to the user to grant/verify access.
-* If the user doesn't have access, click the slider button to enable access.
+* If the user does not have access, click **Invite users**. Under **Apps**, select the required Jira application(s) (for example, **Jira Software** or **Jira Service Management**) and send the invitation.
+
   
 <p align="center">
   <img src="../assets/jira-grant-access-cloud-app.png" width="800">

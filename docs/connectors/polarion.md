@@ -12,9 +12,9 @@ if: >-
   - You can find this file in Polarion installed directory at: 
       - `@POLARION_INSTALLATION_PATH@\polarion\configuration`
   - Refer [Polarion API Reference](https://docs.sw.siemens.com/en-US/doc/230235217/PL20241023686685479.polarion_help_sc.xid2134849/xid2137943) for more details.
-* **Enable Apache Axis Support for Polarion:**
+* **Library Setup for Polarion Connectivity:**
     
-   To connect <code class="expression">space.vars.OIM</code> with Polarion, you need to add a required library in Polarion instance.
+   To connect <code class="expression">space.vars.OIM</code> with Polarion, a required library needs to be added in <code class="expression">space.vars.OIM</code>'s installation folder.
     
     **Why this is needed:**
     
@@ -29,7 +29,7 @@ if: >-
           `<opshub_installation_directory>\OpsHubServer\bundle_config\POLARION_LIB`
 
 ## User Privileges
-* Create a user in Polarion that is dedicated for <code class="expression">space.vars.OIM</code>. This user shouldn't perform any other action from Polarion's user interface.
+* Configure a dedicated Polarion user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space. vars.OIM</code>. This user shouldn't perform any other action from Polarion's user interface.
 * Following are the user privileges required:
 1. The user must have access to the default SVN repository:
    - To grant user access to the default repository, refer [Grant Permission To Access Repository](#grant-permission-to-access-repository).
@@ -75,57 +75,60 @@ Refer to [Mapping Configuration](../integrate/mapping-configuration.md) for step
   <img src="../assets/PolarionMappingCreation.png" />
 </p>
 
-## Test Step Mapping (Advanced Mapping for Additional Fields)
+## Test Step Field Configuration
 
-When synchronizing Test Steps from or to Polarion, standard fields (like Step, Step Description, and Expected Result) can often be mapped directly. However, if your Polarion Test Steps contain **Additional Fields** (custom columns within the test step table), you must use Advanced Mapping (XSLT) to access and map them.
-
-1. In the Mapping Configuration screen, click the **Advanced Mapping** toggle for the Test Steps field.
-2. Use the provided XSLT template to map the standard steps, and assess the `additionalFields` node to map custom test step columns.
+* To synchronize Test Steps in Polarion, map the "Test Steps" field in <code class="expression">space.vars.OIM</code> as shown in image below.
 
 <p align="center">
   <img src="../assets/PolarionMappingConfigTestStep.png" />
 </p>
 
-**Mapping Detail (XSLT Snippet for ADO <-> Polarion):**
-```xml
-<testSteps op_type="TestSteps">
-    <xsl:for-each xmlns:xsl="http://www.w3.org/1999/XSL/Transform" select="SourceXML/updatedFields/Property/Steps/com.opshub.eai.tfs.common.TestStep">
-        <com.opshub.eai.TestStep>
-            <id>
-                <xsl:value-of select="testStep/id"/>
-            </id>
-            <step>
-                <xsl:value-of select="testStep/position"/>
-            </step>
-            <order>
-                <xsl:value-of select="testStep/position"/>
-            </order>
-            <description>
-                <xsl:value-of select="testStep/action"/>
-            </description>
-            <expected>
-                <xsl:value-of select="testStep/expectedResult"/>
-            </expected>
-            <additionalFields>
-                <stepAttachments>
-                    <xsl:for-each select="eaiAttachment/OHAttachment">
-                        <xsl:value-of select="fileName"/>
-                        <xsl:if test="position() != last()">, </xsl:if>
-                    </xsl:for-each>
-                </stepAttachments>
-            </additionalFields>
-        </com.opshub.eai.TestStep>
-    </xsl:for-each>
-</testSteps>
-```
+### Known Behaviors in Test Step Sync
 
-### Points To Be Considered
-
-#### Rename Standard Column Behavior
-
-If the internal name of the standard Test Step columns (such as Step, Step Description, or Expected Result) is renamed in Polarion, the following behavior will occur:
-* **Empty Standard Columns:** During synchronization from the source system to Polarion, these standard columns will remain empty. No data will be populated in them.
-* **Data Fallback:** The synchronization data intended for these renamed columns will instead fall into the **Additional Column Details** (Additional Fields) within the Test Step. You must use Advanced Mapping to extract or map them if needed.
+1. **When custom columns are added in Polarion Test Steps**
+   - Polarion supports both **standard** and **custom** columns in Test Step fields.
+   - To populate a custom column fields during synchronization, use **advanced mapping** in <code class="expression">space.vars.OIM</code>.
+   - For example, if your custom column has an internal ID *customColumnId*, you can access it under *additionalFields*.
+   - Values stored in *additionalFields* can also be reused in other mappings (e.g., **description, expected result, or other supported fields**), helping you avoid duplicate mapping logic.
+   - Example XSLT:
+       ```xml
+       <testSteps op_type="TestSteps">
+            <xsl:for-each xmlns:xsl="http://www.w3.org/1999/XSL/Transform" select="SourceXML/updatedFields/Property/testSteps/com.opshub.eai.TestStep">
+                <com.opshub.eai.TestStep>
+                    <order>
+                        <xsl:value-of select="order"/>
+                    </order>
+                    <associationId>
+                        <xsl:value-of select="associationId"/>
+                    </associationId>
+                    <id>
+                        <xsl:value-of select="id"/>
+                    </id>
+                    <step>
+                        <xsl:value-of select="step"/>
+                    </step>
+                    <expected>
+                        <xsl:value-of select="expected"/>
+                    </expected>
+                    <description>
+                        <xsl:value-of select="additionalFields/customColumnId"/>
+                    </description>
+                    <additionalFields>
+                        <customColumnId>
+                            <xsl:value-of select="step"/>
+                        </customColumnId>
+                    </additionalFields>
+                </com.opshub.eai.TestStep>
+            </xsl:for-each>
+       </testSteps>
+       ```
+2. **When standard columns are renamed in Polarion Test Steps**
+    - If the internal names of standard Test Step columns (e.g., Step, Step Description, Expected Result) are changed:
+        1. During synchronization, these standard fields will **remain empty**,  by default, **sync will not populate these fields to/from Polarion**.
+        2. The data intended for these fields will instead be stored under **additionalFields**.
+    - How to handle this:
+        1. Use **advanced mapping** to extract the required values from *additionalFields*.
+        2. Map them explicitly back to the desired fields (e.g., Step, Description, Expected Result) as needed.
 
 ## Plan Field Configuration
 
@@ -338,9 +341,8 @@ After synchronization, the Polarion entity has an External Link with the **Remot
   - Replies to comments or edits in Polarion will be synced as separate comments by <code class="expression">space.vars.OIM</code>.
 - **Project Groups**:
   - Project Groups are not visible in the Project mapping list due to API limitations; projects are listed individually.
-- **Test cases Work item**:
-    - Test Steps are supported. However, if your Test Steps contain custom columns or if a standard column has been renamed, you must use Advanced Mapping (XSLT) to access and map the `additionalFields`.
-    - Synchronization of relationships between Test Steps and Test Records is not currently supported.
+- **Test Steps sync**:
+    - If your test steps contain custom columns, or if standard columns have been renamed [like Expected results renamed as Results], then advanced mapping needs to be performed in <code class="expression">space.vars.OIM</code> to sync those values. For more details, refer to this section [Known Behaviors in Test Step Sync](#known-behaviors-in-test-step-sync).
 - **Links**
   - For link synchronization it is required to provide link metadata for Polarion entity types in JSON format in OpsHub Integration Manager.
     - Reason: API unavailability.

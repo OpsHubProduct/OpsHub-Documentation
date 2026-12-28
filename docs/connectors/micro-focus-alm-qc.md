@@ -269,6 +269,19 @@ The above mapping can be changed to the  below mentioned advanced mapping to syn
  </xsl:for-each>
 ```
 
+## Rank
+
+* Micro Focus ALM/QC allows to organize the requirements in tree structure. To synchronize the requirements maintaining the tree structure, below configurations need to be performed in <code class="expression">space.vars.OIM</code>.
+  * Configure the **Child** and **Parent** relationship as per the standard [relationship configuration](../integrate/mapping-configuration.md#relationships).
+  * Enable the rank synchronization, as described in [Rank configuration](../integrate/mapping-configuration.md#configuration) section.
+
+**Known Limitations**:
+
+* When Micro Focus ALM/QC is configured as the source system in <code class="expression">space.vars.OIM</code>:
+  * When rank change is performed on requirement, any field needs to be updated after changing the rank of the requirement.
+    * Reason: When rank is changed for any requirement, neither its **Modified** time is changed nor revision gets generated in Micro Focus ALM/QC.
+* Rank synchronization is supported for Micro Focus ALM/QC version 11 and above, for requirement entity.
+
 # Integration Configuration  
 Set a time to synchronize data between Micro Focus ALM/QC and the other system to be integrated. Also, define parameters and conditions, if any, for integration.
 
@@ -547,7 +560,6 @@ minWorkerThreads="1"
   <img src="../assets/HPALM_Image_6b2.png" alt="Enable Field History"/>
 </p>
 
-* If you encounter any issues while synchronizing Comments, or if the Audit API is disabled for **Micro Focus ALM/QC**, refer to [Disable Audit API Usage for Comment Sync](#disable-audit-api-usage-for-comment-sync) in the **Appendix**.
 ---
 
 ## Micro Focus ALM QC comments
@@ -566,7 +578,7 @@ Micro Focus ALM/QC comments work on the following underlying assumptions:
   <img src="../assets/Comment_Splitting_Regex_Field_With_Value.png" alt="Comment Splitting Regex"/>
 </p>
 
-* If you encounter any issues while synchronizing Comments, or if the Audit API is disabled for **Micro Focus ALM/QC**, refer to [Disabling Audit API Usage in Integration](#disabling-audit-api-usage-in-integration) in the **Appendix**.
+* If you encounter any issues while synchronizing Comments, or if the Audit API is disabled for **Micro Focus ALM/QC**, refer to [Disable Audit API Usage for Comment Sync](#disable-audit-api-usage-for-comment-sync) in the **Appendix**.
 ---
 
 ## Check if entity has history
@@ -614,35 +626,3 @@ When the Audit API is disabled, **Micro Focus ALM/QC** does not provide sufficie
 
 - Updates to previously synchronized comments will not be synchronized to the target system.
 - If the integration is backdated, duplicate comments may be created in the target system because comment changes cannot be accurately distinguished from new comments.
----
-
-## Disabling Audit API Usage in Integration
-
-### Usecase for Disabling Audit API Usage
-
-If **Micro Focus ALM/QC** is configured as the source system, you can disable the use of the Audit API in the following scenarios:
-
-- If the Audit API is disabled for **Micro Focus ALM/QC**.
-- If you encounter any issues while fetching Audit/History information.
-
-### Steps
-
-Perform the following steps to disable Audit API usage:
-
-1. Navigate to the **Entity Level Advanced Configuration** section at the integration level.
-2. Locate the **Is Audit API Enabled?** field.
-3. Set the **Is Audit API Enabled?** field to **No**. The default value of this field is **Yes**.
-
-### Image
-
-<p align="center">
-  <img src="../assets/ALM_AuditDisable.png" alt="History Tab"/>
-</p>
-
-### Known Behaviour
-
-After setting the **Is Audit API Enabled?** field to **No**, the following behavior is expected:
-
-- If you update any previously synchronized Comment, the update will not be synchronized to the target system.
-- If you backdate the current integration, you might observe duplicate Comments in the target system.
-

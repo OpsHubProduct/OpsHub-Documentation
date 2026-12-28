@@ -502,12 +502,20 @@ Once you select **Yes**, the following fields will appear. You need to enter app
 
 1. Provide query to be used for search entity in the target system in native target system format. 
    For example, `Title=@Name@ and CustomId=@ID@`. Here **Name** and **ID** are the field names of source system.
-2. Fields of the target system's entity can also be used in the Target Search Query in case the source system and target system's field values format are different.
-   * For example, if the source and target system have a different entity ID format or entity display name, the target search query on the source entity fields may not be useful. In such case, a user can convert the source entity ID to the target entity Id format using the mapped target system's field; that target system field can be used in the target search query.
-   * Source entity ID: `XYZ-50` and Target entity ID: `50`, then the user can do the advanced mapping to convert the source ID format to Target entity ID format under the target field named **"ID converter."**
-     * In such case, the target look-up query can be: `Entity ID = @ID converter@`. 
-       &#xNAN;_ [Where **Entity ID** and **ID converter** both are target system fields]_
-     * **Note**: Here, instead of the target field **"ID converter,"** the user can utilize the pseudo/virtual field in the mapping to have source-to-target format conversion, and then the pseudo/virtual field can be used in the target look-up, too  [as per the use case].
+   2. Fields of the target system's entity can also be used in the Target Search Query in case the source system and target system's field values format are different.
+      * For example, if the source and target system have a different entity ID format or entity display name, the target search query on the source entity fields may not be useful. In such case, a user can convert the source entity ID to the target entity Id format using the mapped target system's field; that target system field can be used in the target search query.
+      * Source entity ID: `XYZ-50` and Target entity ID: `50`, then the user can do the advanced mapping to convert the source ID format to Target entity ID format under the target field named **"ID converter."**
+        * In such case, the target look-up query can be: `Entity ID = @ID converter@`. 
+          &#xNAN;_ [Where **Entity ID** and **ID converter** both are target system fields]_
+        * **Note**: Here, instead of the target field **"ID converter,"** the user can utilize the pseudo/virtual field in the mapping to have source-to-target format conversion, and then the pseudo/virtual field can be used in the target look-up, too  [as per the use case].
+      * **Using Target Internal ID from Source**
+        * If the source system stores the target entity's internal ID, the following query can be used:
+
+            ```{"condition":"EQUALS","field":"oh_internal_id","value":"@source_field_name@"}```
+
+          *  `oh_internal_id`: Virtual field representing the target system entity's internal ID
+          *  `source_field_name`: Source field that contains the target entity's internal ID 
+        * **Note**: In the query, replace `source_field_name` with the actual source field that stores the target entity's internal ID.
 3. For native form of end system query to be given for your system, you can refer **Target LookUp Configuration** section in the specific connector document.
 4. **What if multiple entities found in Target System matching above Query?** 
    Here you can define the action to be taken when there are multiple entities found in the target system matching query provided above in **Target Search Query**. Select appropriate options from the drop-down list.
@@ -521,6 +529,26 @@ Once you select **Yes**, the following fields will appear. You need to enter app
    Here you can define the behavior that you want when there is no matching entity found in target system. Select appropriate options from the drop-down list.
    * **Create new entity in the target**: Select this option if you want to create a new entity in the target field if the search query doesn't yield any matching results.
    * **Skip the event**: Select this option if you want <code class="expression">space.vars.OIM</code> to ignore the search information and not take any action.
+
+## Attachment Size Limit Configuration
+Click the **Configure Advance** icon > Go to **Advance Configuration** pop-up > Select **Override parameters for write operations (Destination)**.
+<p align="center">
+  <img src="../assets/Attachment_Limit.png" width="500"/>
+</p>
+
+This configuration defines how attachment size limits are managed for the target system to ensure compatibility and prevent processing issues. It establishes rules for handling attachments that exceed supported size thresholds. 
+
+Based on the values given in these inputs, the system determines whether to process or skip oversized attachments, ensuring consistent and controlled behavior across all scenarios, including attachments, inline images and field-level attachments and inline images.
+
+### Attachment size limit (MB)
+* Defines the maximum allowed attachment size for the target system. 
+* This limit ensures that any attachments exceeding the threshold are managed appropriately. Use the “Skip attachment if size exceeds limit” option to determine behavior.
+
+### Skip attachment if size exceeds limit
+* This option determines the behavior when an attachment exceeds the size limit defined for the target system.
+* If an attachment surpasses the allowed size during synchronization, following will be the behavior based on option selected:
+  * If **Yes** is selected: The attachment will be skipped, and the remaining data will continue to be processed successfully.
+  * If **No** is selected or **Default Behavior**: The attachment will not be skipped, and the synchronization will fail.
 
 ## Workflow Association
 

@@ -7,7 +7,7 @@ if: >-
 
 ## User privileges
 
-* Create one user in codebeamer/codebeamer X that is dedicated to <code class="expression">space.vars.OIM</code>. This user should not do any operations from the system's interface. This user should not do any operations from the system's interface. This user's timezone should be same as end system's server timezone. Refer to [Add User](codebeamer.md#add-user) section to create a user in codebeamer/codebeamerX.
+* Configure a dedicated codebeamer/codebeamerX user account with a name such as **OpsHub Sync** to represent activities performed by  <code class="expression">space.vars.OIM</code>. This user should not do any operations from the system's interface. This user's timezone should be same as end system's server timezone. Refer to [Add User](codebeamer.md#add-user) section to create a user in codebeamer/codebeamerX.
 * The user must be a member of all the projects that needs to be synchronized. To add a Project member refer to section [Add Project Member](codebeamer.md#add-project-member).
 * The User group of user should have the following permissions. Refer to section [Add User Group](codebeamer.md#add-user-group) to create user group.
     * Own Account - Admin
@@ -153,9 +153,9 @@ For mapping additional fields for test steps like 'Critical' and other custom fi
 * Given below is the sample advanced mapping for synchronizing the smile emoji from codebeamer to Visual Studio Team Services(ADO).
 
 ```xml
- <Repro-space-Steps xmlns:xsl="http://www.w3.org/1999/XSL/Transform">    
-       <xsl:variable name="Description" select="SourceXML/updatedFields/Property/Description"/>
-       <xsl:value-of select="replace($Description,'<img.*/cb/images/emoticons/smile.png.*ALT_WIKI:EMOTICON:%3A%29%20">','&amp;#128522;')"/>
+ <Repro-space-Steps xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+    <xsl:variable name="Description" select="SourceXML/updatedFields/Property/Description"/>
+    <xsl:value-of select="replace($Description,'<img.*/cb/images/emoticons/smile.png.*ALT_WIKI:EMOTICON:%3A%29%20">','&amp;#128522;')"/>
 </Repro-space-Steps>
 ```
 
@@ -188,10 +188,9 @@ In codebeamer/codebeamerX, Associations and Reference fields will be supported a
 ### Reference Fields
 
 * A reference field is added on one entity (the **base** entity) and points to another entity (the **linked** entity). For example, a **Risk** entity has a reference field that points to a **Bug**, so Risk is the base entity and Bug is the linked entity.
-* When you set up link metadata for the **base** entity in <code class="expression">space.vars.OIM</code>, two link types are available for each reference field:
+* When you set up link metadata for the **base** entity in <code class="expression">space.vars.OIM</code>, one link type is available for each reference field:
   * `<reference_field_name>` - the link from the base entity to the linked entity.
-  * `<reference_field_name> (Downstream Reference)` - the same link seen in the opposite direction, from the linked entity back to the base entity.
-* This means the relationship can be configured fully from the **base** entity side.
+
 
 #### Downstream Reference Linkage
 
@@ -252,9 +251,9 @@ For step-by-step instructions for configuring any-to-any transition refer: [Conf
 **Known Limitations**:
 
 * When Codebeamer is configured as the source system in <code class="expression">space.vars.OIM</code>:
-  * When rank change is performed on tracker item within same parent item, any field needs to be updated after changing the rank of the tracker item.
-    * Reason: When rank is changed for any tracker item within the same parent, neither its **Updated** time is changed nor revision gets generated in codebeamer.
-    
+    * When rank change is performed on tracker item within same parent item, any field needs to be updated after changing the rank of the tracker item.
+        * Reason: When rank is changed for any tracker item within the same parent, neither its **Updated** time is changed nor revision gets generated in codebeamer.
+
 ## Mapping For Test Run
 
 * Codebeamer allows the creation of only a Test Run (Parent). The corresponding Test Run (Child), which contains the result information, is automatically generated.
@@ -353,7 +352,7 @@ To configure criteria in codebeamer/codebeamerX, integration needs to be created
 4. Adding an association does not change the modified time of the entity. Hence, entity's associations will not synchronize until the next update on the entity updates its modified time.
 5. **Rich text field sync limitations in Codebeamer**
 
-    * **OIM mapping:** JSPWiki fields will be shown as HTML in OpsHub Integration Manager.
+    * **OIM mapping:** JSPWiki fields will be shown as HTML in <code class="expression">space.vars.OIM</code>.
 
     * **Sync behaviour**
         - Due to current behaviour and limitations in the Codebeamer UI and APIs, the following rich text formatting will not be fully preserved during synchronization:
@@ -882,7 +881,7 @@ Following are the steps to configure any-to-any transition:
 
 1. Download the zip file from [here](https://opshubtrial-my.sharepoint.com/:u:/g/personal/support_opshub_com/ES82OMoxmvJKvZ-P72JL-ScBeg6_W_38JGyU-KXm7FqJKQ) and extract it.
 2. Open the extracted folder and locate the `gradle.properties` file. In this file, for the `cbHome` parameter, specify the path to your **codebeamer / codebeamer X** installation directory.
-> **Note**: For Codebeamer 3.3 and later, the conversion JAR must be built using Java 25 JDK (download from  [here](https://www.azul.com/downloads/?package=jdk#zulu)) and Gradle 9.2 or later (download from  [here](https://gradle.org/install/)). Ensure that Gradle is configured to use the Java 25 installation (for example, through the JAVA_HOME environment variable) before running the build.
+> **Note**: For Codebeamer 3.3 and later, the conversion JAR should be built with Java 25 (reference download [here](https://www.azul.com/downloads/?package=jdk#zulu)) and Gradle 9.2 or later (reference download [here](https://gradle.org/install/)). You may use any Java 25-compatible JDK distribution; the download links are provided for reference only. Ensure that Gradle is configured to use the Java 25 installation (for example, through the JAVA_HOME environment variable) before running the build.This requirement applies only to Codebeamer 3.3 and later. For earlier releases (3.2 and below), use the Java version supported by that corresponding Codebeamer release.
 3. Verify the configuration using `java -version` and `gradle -version` prior to building the JAR with required version.
 4. Open the command prompt (it is recommended to run as Administrator) inside the extracted folder and execute the command:
 

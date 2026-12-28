@@ -1,4 +1,6 @@
 ---
+if: >-
+  "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product 
 layout:
   width: wide
   title:
@@ -17,19 +19,17 @@ layout:
 
 # Supported Systems
 
-{% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}  
-
 Given below are the systems supported currently by <code class="expression">space.vars.OIM</code>:
 
 <table>
     <thead>
         <tr>
             <th width="50" data-type="number">No.</th>
-            <th width="160">System</th>
-            <th width="200">Versions Supported</th>
+            <th width="180">System</th>
+            <th width="150">Versions Supported</th>
             <th>Entities Supported</th>
             <th width="200">Sync Mode</th>
-            <th width="140">Formerly Known as</th>
+            <th width="160">Formerly Known as</th>
         </tr>
     </thead>
     <tbody>
@@ -53,7 +53,7 @@ Given below are the systems supported currently by <code class="expression">spac
             <td>3</td>
             <td>Azure DevOps Server</td>
             <td> 2010*, 2012*, 2013, 2015 (up to Update 3), 2017, 2017 Update 2, 2018, 2019, 2020, 2022, 2025 </td>
-            <td> Work items such as Bug, Requirement, Task, Test Case, User Story, Shared Steps and All Custom Entity Types <br>Test Entities such as Test Plan, Test Result, Test Run, Test Suite <br>Iteration, Area Path, User Group, Team and User: 2010 and above <br>Delivery Plan: 2018 and above <br>Git Commit Information (only read): 2016 and above<br>Dashboard, Query, Widget: 2017 and above <br>Pull Request (only read), Build Pipeline**, Release Pipeline**, Service Connection, Task Group, Variable Group : 2018 and above <br>Build* (only read): 2019 and above <br>  Agent Pool : 2020 and above</td>
+            <td> Work items such as Bug, Requirement, Task, Test Case, User Story, Shared Steps and All Custom Entity Types <br>Test Entities such as Test Plan, Test Result, Test Run, Test Suite <br>Iteration, Area Path, User Group, Team and User: 2010 and above <br>Delivery Plan: 2018 and above<br>Git Commit Information (only read): 2016 and above<br>Dashboard, Query, Widget: 2017 and above <br>Pull Request (only read), Build Pipeline**, Release Pipeline**, Service Connection, Task Group, Variable Group : 2018 and above <br>Build* (only read): 2019 and above <br>  Agent Pool : 2020 and above</td>
             <td><strong>History sync:</strong> Work Items, Custom Entity Types, Test Plan, Test Suite, Test Case, Git Commit Information, Build Pipeline, Release Pipeline<br><strong>Current state:</strong> Delivery Plan, Task Group, Build, Test Run, Test Result<br><strong>Non-timestamp:</strong> Iteration, Area Path, User Group, Team, Users, Agent Pool, Variable Group, Dashboard, Query, Widget, Pull Request, Service Connection</td>
             <td>Team Foundation Server (TFS)</td>
         </tr>
@@ -115,7 +115,7 @@ Given below are the systems supported currently by <code class="expression">spac
         </tr>
         <tr>
             <td>11</td>
-            <td>Broadcom Service Desk Manager*</td>
+            <td>Broadcom Service Desk Manager</td>
             <td>alb-165</td>
             <td>Change Request, Incident, Problem, Issue</td>
             <td>Current state</td>
@@ -156,7 +156,7 @@ Given below are the systems supported currently by <code class="expression">spac
         <tr>
             <td>16</td>
             <td>Database</td>
-            <td>See <a href="../getting-started/prerequisites.md#database-prerequisites">Database Prerequisites</a> for MySQL, MS SQL Server/Azure SQL, Oracle, PostgreSQL (MariaDB version support not separately documented)</td>
+            <td>All versions supported for MySQL, MS SQL Server/Azure SQL, Oracle, PostgreSQL, MariaDB</td>
             <td>All tables or views in the database</td>
             <td>History sync</td>
             <td></td>
@@ -212,7 +212,7 @@ Given below are the systems supported currently by <code class="expression">spac
         <tr>
             <td>23</td>
             <td>GitHub</td>
-            <td>GitHub Enterprise - From 2.7 to 2.20<br/>SaaS - 2.1</td>
+            <td>GitHub Enterprise - From 2.7 till 3.18.x<br/>SaaS - 2.1</td>
             <td>Issue, Commit Information (read only), Pull Request, Milestone</td>
             <td>Current state (history events synced only for Pull Request status)</td>
             <td></td>
@@ -261,22 +261,22 @@ Given below are the systems supported currently by <code class="expression">spac
             <td>29</td>
             <td>IBM Engineering Requirements Management DOORS Next</td>
             <td>6.0.x*, 7.0.1, 7.0.2 to 7.0.2 IFix25, 7.0.3</td>
-            <td>All Artifacts (Text + Collection)</td>
+            <td>All Artifacts (Text, Collection, Module, File, and Diagram)</td>
             <td>History sync</td>
             <td>IBM DOORS NG</td>
         </tr>
         <tr>
             <td>30</td>
             <td>IBM Engineering Test Management</td>
-            <td>6.0.5 - 7.1.x</td>
-            <td>Test Plan, Test Suite, Test Case, Test Script, Test Case Execution Record, Test Case Result, Keyword, Test Suite Execution record</td>
+            <td>6.0.x*, 7.0.1 - 7.1.x</td>
+            <td>Test Plan, Test Suite, Test Case, Test Script, Test Case Execution Record, Test Case Result, Keyword, Test Suite Execution record, Test Suite Result</td>
             <td>Current state</td>
             <td></td>
         </tr>
         <tr>
             <td>31</td>
             <td>IBM Engineering Workflow Management</td>
-            <td>5.0.2, 6.0.1, 6.0.2, 6.0.3, 7.0.1, 7.0.2</td>
+            <td>5.0.2, 6.0.x, 7.0.x</td>
             <td>Process Template/All Custom Entities</td>
             <td>History sync</td>
             <td>Rational Team Concert</td>
@@ -380,7 +380,7 @@ Given below are the systems supported currently by <code class="expression">spac
         <tr>
             <td>44</td>
             <td>Jira R4J</td>
-            <td>4.4.x–4.18.4</td>
+            <td>Cloud,<br/> On Premise*: 4.4.x–4.18.4</td>
             <td>Folders, R4J Relationships (Folders ↔ Jira Issues)</td>
             <td>Current state</td>
             <td></td>
@@ -413,7 +413,7 @@ Given below are the systems supported currently by <code class="expression">spac
             <td>48</td>
             <td>Jira Xray**</td>
             <td>On Premise: 3.6.x–6.1.3<br/>Cloud: 16.32.0</td>
-            <td>On Premise: Test, Test Plan, Test Execution, Test Set, Sub Test Execution, Pre-Condition, Test Repository Folder<br/>Cloud: Xray Test, Test Plan, Test Execution, Test Set, Test Run, Precondition</td>
+            <td>On Premise: Test, Test Plan, Test Execution, Test Set, Sub Test Execution, Pre-Condition, Test Repository Folder<br/>Cloud: Xray Test, Test Plan, Test Plan Folder, Test Execution, Test Set, Test Run, Precondition</td>
             <td><strong>On Premise:</strong><br><strong>Current state:</strong> Test, Test Plan, Test Execution, Test Set, Sub Test Execution, Pre-Condition<br><strong>Non-timestamp:</strong> Test Repository Folder<br><br><strong>Cloud:</strong><br><strong>Current state:</strong> Xray Test, Test Plan, Test Execution, Test Set, Test Run, Precondition<br><strong>Non-timestamp:</strong> Test Plan Folder, Test Repository Folder</td>
             <td></td>
         </tr>
@@ -476,7 +476,7 @@ Given below are the systems supported currently by <code class="expression">spac
         <tr>
             <td>56</td>
             <td>OpenText ALM Quality Center</td>
-            <td>SaaS: 15.x<br/>On-Prem: 10.0+ to 24.x</td>
+            <td>SaaS: 15.x*<br/>On-Prem: 10.x*, 11.x*, 12.x to 24.x</td>
             <td>Defect, Requirement, Test, Test Set, Release, Cycle, Test Run, Folders, Configurations, Execution Request</td>
             <td><strong>History sync:</strong> Defect, Requirement, Test, Test Set, Release, Cycle, Test Run, Configuration, Execution<br><strong>Current state:</strong> Test Set folder, Test folder<br><strong>Non-timestamp:</strong> Release folder</td>
             <td>Micro Focus ALM/QC, HPALM</td>
@@ -524,7 +524,7 @@ Given below are the systems supported currently by <code class="expression">spac
         <tr>
             <td>62</td>
             <td>Redmine</td>
-            <td>3.1.2+</td>
+            <td>3.1.2 to 3.4.5</td>
             <td>Redmine Issue + Custom Issue Types</td>
             <td>History sync</td>
             <td></td>
@@ -579,7 +579,7 @@ Given below are the systems supported currently by <code class="expression">spac
         </tr>
         <tr>
             <td>69</td>
-            <td>SolarWinds Service Desk</td>
+            <td>SolarWinds Service Desk*</td>
             <td>SaaS</td>
             <td>Catalog Items, Change Catalog, Changes, Incidents, Problems, Releases, Solutions, Tasks</td>
             <td><strong>History sync:</strong> Change Catalog, Changes, Incidents, Problems, Releases<br><strong>Current state:</strong> Catalog Items, Tasks<br><strong>Non-timestamp:</strong> Solutions</td>
@@ -612,7 +612,7 @@ Given below are the systems supported currently by <code class="expression">spac
         <tr>
             <td>73</td>
             <td>Tricentis qTest</td>
-            <td>Cloud (All)<br/>On Premise: 8.4.2–2023.x.x</td>
+            <td>Cloud,<br/>On Premise: 8.4.2–2023.x.x</td>
             <td>Defect, Requirement, Testcase, Testlog, Release, Test Suite, Test Run, Module, Test Cycle, Build (read only)</td>
             <td><strong>History sync:</strong> Defect, Requirement, Testcase, Test Suite, Test Run<br><strong>Current state:</strong> Testlog<br><strong>Non-timestamp:</strong> Release, Build, Test Cycle, Module</td>
             <td>QA Symphony</td>
@@ -643,9 +643,10 @@ Given below are the systems supported currently by <code class="expression">spac
         </tr>
         <tr>
             <td>77</td>
-            <td>Windchill PLM*</td>
+            <td>Windchill PLM</td>
             <td>13.x</td>
-            <td>Issue, Part, Change Request, and Engineering Material (each with associated Soft Types and Subtypes)</td>
+            <td>Issue, Part, Change Request, and Engineering Material (each with associated Soft Types and Subtypes).
+            </td>
             <td>Current state</td>
             <td>PDM Link</td>
         </tr>
@@ -661,7 +662,7 @@ Given below are the systems supported currently by <code class="expression">spac
             <td>79</td>
             <td>Zephyr Enterprise</td>
             <td>8.6.0</td>
-            <td>Cycle, Folder, Phase, Phase Folder, Test Case, Test Execution</td>
+            <td>Cycle,Folder, Phase, Phase Folder, Test Case, Test Execution</td>
             <td><strong>Current state:</strong> Folder, Phase Folder, Test Case, Test Execution<br><strong>Non-timestamp:</strong> Cycle, Phase</td>
             <td></td>
         </tr>
@@ -676,52 +677,5 @@ Given below are the systems supported currently by <code class="expression">spac
     </tbody>
 </table>
 
-{% endif %}    
-
-{% if "OM4ADO" === visitor.claims.unsigned.product %}
-
-Given below are the systems currently supported by <code class="expression">space.vars.OM4ADO</code>:
-
-<table>
-    <thead>
-        <tr>
-            <th width="50" data-type="number">No.</th>
-            <th width="160">System</th>
-            <th width="200">Versions Supported</th>
-            <th>Entities Supported</th>
-            <th width="200">Sync Mode</th>
-            <th width="140">Formerly Known as</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>1</td>
-            <td>Azure DevOps Server</td>
-            <td> 2010*, 2012*, 2013, 2015 (up to Update 3), 2017, 2017 Update 2, 2018, 2019, 2020, 2022, 2025 </td>
-            <td> Work items such as Bug, Requirement, Task, Test Case, User Story, Shared Steps and All Custom Entity Types <br>Test Entities such as Test Plan, Test Result, Test Run, Test Suite <br>Iteration, Area Path, User Group, Team and User: 2010 and above <br>Delivery Plan: 2018 and above <br>Git Commit Information (only read): 2016 and above<br>Dashboard, Query, Widget: 2017 and above <br>Pull Request (only read), Build Pipeline**, Release Pipeline**, Service Connection, Task Group, Variable Group : 2018 and above <br>Build* (only read): 2019 and above <br>  Agent Pool : 2020 and above</td>
-            <td><strong>History sync:</strong> Work Items, Custom Entity Types, Test Plan, Test Suite, Test Case, Git Commit Information, Build Pipeline, Release Pipeline<br><strong>Current state:</strong> Delivery Plan, Task Group, Build, Test Run, Test Result<br><strong>Non-timestamp:</strong> Iteration, Area Path, User Group, Team, Users, Agent Pool, Variable Group, Dashboard, Query, Widget, Pull Request, Service Connection</td>
-            <td>Team Foundation Server (TFS)</td>
-        </tr>
-        <tr>
-            <td>2</td>
-            <td>Azure DevOps Server Version Control</td>
-            <td> 2010*, 2012*, 2013, 2015 (up to Update 3), 2017, 2017 Update 2, 2018, 2019, 2020, 2022, 2025 </td>
-            <td> Commit Information </td>
-            <td>History sync</td>
-            <td> Team Foundation Server Version Control </td>
-        </tr>
-        <tr>
-            <td>3</td>
-            <td>Azure DevOps Services</td>
-            <td>All</td>
-            <td> Work items such as Bug, Requirement, Task, Test Case, User Story, Shared Steps and All custom workitem types <br>Test entities such as Test Plan, Test Result, Test Run, Test Suite<br>Iteration, Area Path, Group, Team, User, Delivery Plan, Dashboard, Query, Widget, Pipeline**, Release Pipeline**, Agent Pool, Service Connection, Task Group, Variable Group  <br> Git Commit Information(only read), Pull Request(only read), Build* (only read) </td>
-            <td><strong>History sync:</strong> Work Items, Custom Entity Types, Test Plan, Test Suite, Test Case, Git Commit Information, Build Pipeline, Release Pipeline<br><strong>Current state:</strong> Delivery Plan, Task Group, Build, Test Run, Test Result<br><strong>Non-timestamp:</strong> Iteration, Area Path, User Group, Team, Users, Agent Pool, Variable Group, Dashboard, Query, Widget, Pull Request, Service Connection</td>
-            <td>Visual Studio Team Services (VSTS)</td>
-        </tr>
-    </tbody>
-</table>
-
-
-{% endif %}  
 
 (*) Professional services required for version specific certification. <br> (**) Professional services recommended due to modelling complexity.

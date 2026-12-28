@@ -72,7 +72,7 @@ void getFileContent(String fileLocationUri)
     * Return HTTP `404 Not Found`
 6. If access is denied:
 
-    * Return HTTP `403 Forbidden`
+    * Return HTTP `404 Not Found`
 7. If file retrieval fails:
 
     * Return HTTP `500 Internal Server Error`

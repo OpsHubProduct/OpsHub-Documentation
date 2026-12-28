@@ -176,10 +176,54 @@ To configure an integration based on criteria, follow the steps given below:
   while synchronizing the Requirement link with the Build entity. A possible cause could be:
   * The Requirement to be linked with the build is not linked with its parent Release. In qTest, the Requirement can only be linked with build if it is linked with Parent Release.
 
+## Test Log
+
+* A Test Log in qTest has only one set of step results. If the source sends more than one set (iteration), only the first one is synchronized.
+  * For example, if the source is a different system, where one test can be run with three sets of data, only the results of the first set are synchronized to qTest.
+* When qTest is the target system, step results are matched with the steps of the qTest Test Case by their position:
+  * If the source has more step results than the Test Case has steps, the extra results are skipped.
+  * If the source has fewer step results, the remaining steps are set to **Unexecuted**.
+  * For example, if the Test Case has 5 steps and the source sends 3 step results, steps 1 to 3 get these results, and steps 4 and 5 are set to **Unexecuted**. If the source sends 7 step results, the last 2 are skipped.
+* The executed date of each step must be between the start date and end date of the Test Log, otherwise qTest rejects the Test Log. Hence, it is recommended not to change the Test Log's start date in later updates.
+  * For example, a Test Log runs from 10:00 to 11:00 and one of its steps was executed at 10:15. If the start date is later changed to 10:30, the step falls outside the Test Log's time and qTest rejects the update.
+* A defect can be linked to a Test Log in two ways:
+  * **Defects** link: the defect is linked to the Test Log as a whole.
+  * **Step Defects** link: the defect is linked to one or more steps of the Test Log.
+* For the **Step Defects** link, the `stepOrders` link property tells which steps the defect is linked to. Its value is the step numbers, separated by commas. For example, `1,3` means that the defect is linked to step 1 and step 3.
+  * **When qTest is the source system**: `stepOrders` is available in the link properties of the **Step Defects** link, in the same format. For example, if a defect is linked to steps 1 and 3 in qTest, its value is `1,3`.
+  * **When qTest is the target system**: `stepOrders` must be set in the mapping, under the link properties of the **Step Defects** link.
+    * If some of the step numbers do not exist in the Test Log, they are skipped, and the defect is linked to the remaining steps. For example, if the Test Log has 4 steps and the value is `2,6`, the defect is linked only to step 2.
+    * If `stepOrders` is empty, or none of its step numbers exist in the Test Log, the synchronization fails. For example, if the Test Log has 4 steps and the value is `6,7`.
+    * If the **Step Defects** link is removed in the source, the defect is removed from all steps of the Test Log. If the same defect is also linked to the Test Log through the **Defects** link, that link is kept.
+
+* Inline images in the actual result of a step are not synchronized.
+
+## Test Run
+
+* Once a parameter value is set on a Test Run, qTest does not allow it to be changed or cleared:
+  * A different value from the source is skipped, and the existing value is kept.
+  * An empty value from the source does not clear the existing value.
+* qTest does not allow an empty value followed by a filled value in the same step. If such values come from the source, the synchronization fails.
+  * For example, a step uses the parameters User and Role, in this order. If User is empty and Role is "Admin", the synchronization fails. If User is "Alice" and Role is empty, it is synchronized.
+* If a value is given for a different parameter than the one at that position, it is skipped. The values after it in the same step are skipped as well.
+  * For example, a step uses the parameters User, Role and Browser, in this order. If the source sends User, Country and Browser, only User is set. Country is skipped as qTest expects Role there, and Browser is skipped as it comes after it.
+* If fewer values are received than the Test Run needs, the remaining parameters stay empty. If more values are received, the extra values are ignored.
+* If a received value does not exist yet in the parameter's list of values in qTest, it is added to the list automatically.
+* If the same test case is called more than once in a Test Run, qTest keeps one set of values for all the calls. The values received last are used for all of them.
+  * For example, if the "Login" test case is called twice, first with the user "Alice" and then with "Bob", both calls get "Bob".
+* Once a Test Run is executed (it has a Test Log), its parameter values are not changed anymore. Other fields of the Test Run are still synchronized.
+* The **Test Case Details** field is read only. It shows the steps the Test Run executes, with the steps of called test cases in their place, numbered the same way as the step results of a Test Log.
+  * For example, a Test Case has 3 steps, and its step 2 calls the "Login" test case, which has 2 steps. The field shows 4 steps: step 1, the two "Login" steps as steps 2 and 3, and the last step as step 4.
+
 # Known Limitations
 
-* Testlog step polling is not supported.
-* Testlog steps' result update is not supported.
+* When an existing Test Log is edited in qTest, only a change of a step's status updates the Test Log's execution end date. Hence, only a step status change makes <code class="expression">space.vars.OIM</code> pick the Test Log for synchronization.
+* Files attached to a step result in Test Log are added to the same step in the target. A file that already exists on the target step (same name) is not added again, and files are never removed from the target step.
+* For qTest as the source system, the parameter values of steps that come from a called test case cannot be read, due to a qTest API limitation. Hence, they are synchronized as empty unless values are provided through mapping.
+  * For example, a Test Run has its own parameter Browser with the value "Chrome", and calls the "Login" test case with User as "Alice". Browser is synchronized as "Chrome", but User is synchronized as empty.
+* Changing only the parameter values of a Test Run does not mark the Test Run as updated in qTest. Hence, such a change is synchronized only along with a change in another field of the Test Run.
+* qTest does not allow executing a Test Run (adding a Test Log) until all its parameters have a value.
+* If the name of a parameter used in a called test case cannot be found in qTest, the synchronization of that Test Run fails.
 * Synchronizing empty values to the 'Combo-Box' and 'Date' type of system fields are not supported due to Qtest API limitation.
 * Link to 'Testlog from Defect' is not supported.
 * Parent Release can be set at the creation time of the Build only; it cannot be changed via <code class="expression">space.vars.OIM</code> afterwards due to an API limitation.

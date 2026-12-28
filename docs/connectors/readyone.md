@@ -7,7 +7,7 @@ if: >-
 
 ## User Privileges
 
-- Create a user in ReadyOne that is dedicated for <code class="expression">space.vars.OIM</code>. The user shouldn't perform any other action from ReadyOne user interface. Refer to [Add User in ReadyOne](#add-users) section to learn how to add a new user in ReadyOne.
+- Configure a dedicated ReadyOne user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space.vars.OIM</code>. The user shouldn't perform any other action from ReadyOne user interface. Refer to [Add User in ReadyOne](#add-users) section to learn how to add a new user in ReadyOne.
 - The user identity of the user dedicated for <code class="expression">space.vars.OIM</code> must have the following permissions for the 'item type' to be integrated:
 
 | **Permission Types**         | **Justification**                                                                                                                                                                                        | **Needed When**                                                                                                                                                | **How To**                                                                                                                           |
@@ -74,7 +74,7 @@ Before the user continues with the integration, he/she must first configure Read
 > Separate configurations can be defined for different item types.
 
 ```json
-{
+{    
   "Part": {
     "PrimaryNameField": "name"
   },
@@ -147,6 +147,14 @@ Set polling time as the time after which the user wants to synchronize data betw
 
 **Reference Field Lookup Behavior**
 * For reference fields, if the referenced entity uses a field other than the standard name field, configure the correct field in Metadata details (JSON) using PrimaryNameField.
+
+**Requirement Entity Type Synchronization**
+* Requirements can be synchronized using either the base **Requirement** entity type or the classification-specific entity types, such as **Requirement (Process)** and **Requirement (Hardware)**.
+* An integration configured with the base **Requirement** entity type synchronizes the Requirements of all the classifications available in the project.
+    * When the base **Requirement** entity type is selected, the attributes of all classes are listed together in the format `<attribute> (<Class>)`, for example, `process_date (Process)`. Map the attributes of each class that needs to be synchronized.
+    * This does not apply to classification-specific entity types, such as **Requirement (Process)**, where only the attributes belonging to the selected class are listed.
+* Integrations configured with the base **Requirement** entity type and classification-specific entity types can run simultaneously, if required.
+    * However, if the same Requirement is polled by both integrations, duplicate entities will be created in the target system. For example, a Requirement with the **Process** classification will be polled by both the base **Requirement** integration and the **Requirement (Process)** integration.
 
 # Known Limitations
 
@@ -373,17 +381,16 @@ Make sure the following prerequisites are met:
 
 - The Client ID is configured as described in the [Get Client ID](#get-client-id) section. Ensure that the Client ID is configured with the required `Innovator offline_access` scope.
 - The Client ID is configured with a Refresh Token Lifetime.
-- The ReadyOne user account used to generate the token must have the required permissions for the ItemTypes being integrated or migrated. Refer to the [ReadyOne User Privileges](#User-Privileges) section for the required permissions.
-- Sync user ?
-    - You have the following information:
-        - ReadyOne OAuth Server URL
-        - Client ID
-        - ReadyOne username
-        - ReadyOne password
+- The ReadyOne user account used to generate the token must have the required permissions for the ItemTypes being integrated or migrated. Refer to the [ReadyOne User Privileges](#User-Privileges) section for the required permissions
+- You have the following information:
+      - ReadyOne OAuth Server URL
+      - Client ID
+      - ReadyOne username
+      - ReadyOne password
 
 ### Generate the Refresh token
 
-1. Open Postman and create a new POST request.
+1. Open Postman(or any rest client) and create a new POST request.
 2. Enter the following URL:
 
 ```text
@@ -414,11 +421,10 @@ Content-Type: application/x-www-form-urlencoded
 ![Response for successful request of generating refresh token](refresh_token_response_readyone.png)
 
 5. Configure the Refresh Token in OIM
-- Copy the value of the `refresh_token` field.
-- While creating or updating the ReadyOne system in OIM, paste the token into the **Refresh Token** field in the System Configuration form.
+- Copy the value of the `refresh_token` field and use that token in Readyone system configuration in OIM.
 
 **Note:** Refresh tokens remain valid only for the configured refresh token lifetime. If the token expires, generate a new refresh token using the same API and update the Refresh Token field in OIM with the new value.
-
+    
 ## Check Administration Tab
 
 1. Login to ReadyOne.

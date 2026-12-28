@@ -7,7 +7,7 @@ if: >-
 
 ## User Privileges
 
-* Create a user in Aras Innovator that is dedicated for <code class="expression">space.vars.OIM</code>. The user shouldn't perform any other action from Aras Innovator user interface. Refer to [Add User in Aras Innovator](aras.md#add-users) section to learn how to add a new user in Aras Innovator.
+* Configure a dedicated Aras Innovator user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space.vars.OIM</code>. The user shouldn't perform any other action from Aras Innovator user interface. Refer to [Add User in Aras Innovator](aras.md#add-users) section to learn how to add a new user in Aras Innovator.
 * The user identity of the user dedicated for <code class="expression">space.vars.OIM</code> must have the following permissions for the 'item type' to be integrated:
 
 | **Permission Types**        | **Justification**                                                                                                                                                                          | **Needed When**                                                                                                                                                                                                                                                                                                                                                             | **How To**                                                                                                                                                                                                                   |
@@ -23,9 +23,34 @@ if: >-
 * For any Item Type in Aras Innovator, the versions/history for the item gets generated only when the item is versionable. Hence for <code class="expression">space.vars.OIM</code> to synchronize the items with their revisions, they need to be versionable.
 * In case they are not versionable, <code class="expression">space.vars.OIM</code> will synchronize the item as per the current state of that item, available at the time of synchronization. Follow [Make Item Type Versionable](aras.md#make-item-type-versionable) in the Appendix section to learn how to make item types versionable.
 
+
+
 ## Hosting Opshub Aras Service 
 
-<code class="expression">space.vars.OIM</code> requires this service to communicate with Aras Innovator server. It acts as a communication layer between Aras Innovator and <code class="expression">space.vars.OIM</code>.
+Hosting the OpsHub Aras Service is **optional**. <code class="expression">space.vars.OIM</code> requires this service only in the following cases:
+
+* The environment variable `DISABLE_SERVER_EVENTS` is set to `true`. Refer to [Disable Server Events](aras.md#disable-server-events) for more details, or
+* The **OH_Version** field is mapped. Refer to [Version Control of Aras Innovator Items (OH_Version)](aras.md#version-control-of-aras-innovator-items-oh_version) for more details.
+
+If neither of the above is applicable, there is no need to host the service and the **Webservice URL** can be left blank in the system configuration.
+
+When hosted, it acts as a communication layer between Aras Innovator and <code class="expression">space.vars.OIM</code>.
+
+## Disable Server Events
+
+By default, the changes synchronized by <code class="expression">space.vars.OIM</code> invoke the server events configured in Aras Innovator. To synchronize changes without triggering these events, configure the following environment variable on the machine where <code class="expression">space.vars.OIM</code> is hosted:
+
+| **Environment Variable** | **Value**                    |
+| ------------------------ | ---------------------------- |
+| `DISABLE_SERVER_EVENTS`  | `true`, `True` or `TRUE`     |
+
+When this environment variable is set to `true`:
+
+* The update entity, add/delete link and add attachment operations invoke the OpsHub Aras Service. Refer to [Hosting Opshub Aras Service](aras.md#hosting-opshub-aras-service) to learn how to host the service.
+* These operations are performed without invoking the server events of Aras Innovator.
+
+> **Note**:
+> The OpsHub Aras Service must be hosted and its URL must be provided in the **Webservice URL** field of the system configuration when this environment variable is set to `true`.
 
 ### System Prerequisites
 
@@ -42,16 +67,19 @@ Before the user continues with the integration, he/she must first configure Aras
 
 <div align="center"><img src="../assets/Aras_System.png" alt="" width="1100"></div>
 
-| **Field Name**       | **Description**                                                                                                                                                                                                                                  |
-|----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **System Name**      | Provide a unique name to the Aras Innovator System.                                                                                                                                                                                              |
-| **Version**          | Provide version for Aras Innovator Instance. Check [Get Aras Innovator Version](aras.md#get-aras-innovator-version) in the Appendix section to learn how to get Aras Innovator version.                                                          |
-| **Instance URL**     | Provide URL for Aras Innovator Instance. Example: `<hostname>/InnovatorServer/Server/InnovatorServer.aspx`                                                                                                                                       |
-| **User Name**        | Provide username of the user dedicated for <code class="expression">space.vars.OIM</code>. Please ensure that user has the necessary permissions. Refer to [User privileges](aras.md#user-privileges) for permissions required by user identity. |
-| **User Password**    | Provide password of user dedicated for <code class="expression">space.vars.OIM</code> - use plain text if FIPS is disabled, or MD5-hashed if FIPS is enabled.                                                                                    |
-| **Database name**    | Provide Aras Innovator Database name to which the connection needs to be done. Refer to [Get Database Name](aras.md#get-database-name) in the Appendix section to learn how to get Database name.                                                |
-| **Web Service URL**  | Provide URL for the hosted OpsHubArasService. Refer to [Hosting opshub Aras service](aras.md#hosting-opshub-aras-service) to learn how to host <code class="expression">space.vars.OIM</code> Aras Webservice.                                   |
-| **Metadata Details** | Override default entity properties using metadata configuration.. Refer to [Understanding JSON Input](aras.md#understanding-json-input) to learn how to specify the metadata details.                                                            |
+| **Field Name**          | **Description**                                                                                                                                                                                                                                                                                                                                                                                 |
+|-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **System Name**         | Provide a unique name to the Aras Innovator System.                                                                                                                                                                                                                                                                                                                                             |
+| **Version**             | Provide version for Aras Innovator Instance. Check [Get Aras Innovator Version](aras.md#get-aras-innovator-version) in the Appendix section to learn how to get Aras Innovator version.                                                                                                                                                                                                         |
+| **Instance URL**        | Provide URL for Aras Innovator Instance. Example: `<hostname>/InnovatorServer/Server/InnovatorServer.aspx`                                                                                                                                                                                                                                                                                      |
+| **Username**            | Provide username of the user dedicated for <code class="expression">space.vars.OIM</code>. Please ensure that user has the necessary permissions. Refer to [User privileges](aras.md#user-privileges) for permissions required by user identity.                                                                                                                                                |
+| **Client Id**           | Provide the Client ID whose OAuth settings include `Innovator` and `offline_access` as scope. Refer to [Get Client Id](aras.md#get-client-id) to learn how to get the Client ID.                                                                                                                                                                                                                |
+| **OAuth Grant Type**    | Select the authentication mode to communicate with the Aras API. Supported grant types are `Password Based` and `Refresh Token Based`.                                                                                                                                                                                                                                                          |
+| **Password Based**      | Displayed when the OAuth Grant Type is `Password Based`. Provide the password of the Aras user dedicated for <code class="expression">space.vars.OIM</code>. Use the actual password value and not an MD5 hash or any other encrypted/hashed version of the password. The Password grant type must be enabled for the above Client Id in Aras.                                                  |
+| **Refresh Token Based** | Displayed when the OAuth Grant Type is `Refresh Token Based`. Provide the refresh token generated from Aras Innovator. The refresh token needs to be renewed and updated in the **System configuration form** whenever the existing token expires to ensure uninterrupted synchronization. Refer to [Get Refresh Token](aras.md#get-refresh-token) to learn how to generate a new refresh token |
+| **Database Name**       | Displayed when the OAuth Grant Type is `Password Based`. Provide Aras Innovator Database name to which the connection needs to be done. Refer to [Get Database Name](aras.md#get-database-name) in the Appendix section to learn how to get Database name.                                                                                                                                      |
+| **Webservice URL**      | **Optional.** Provide URL for the hosted OpsHubArasService. It is required only when the environment variable `DISABLE_SERVER_EVENTS` is set to `true` or when **OH_Version** is mapped. Refer to [Hosting opshub Aras service](aras.md#hosting-opshub-aras-service) to learn when the service is required and how to host <code class="expression">space.vars.OIM</code> Aras Webservice.      |
+| **Metadata Details**    | Override default entity properties using metadata configuration. Refer to [Understanding JSON Input](aras.md#understanding-json-input) to learn how to specify the metadata details.                                                                                                                                                                                                            |
 
 * If the system is deployed on HTTPS and a self-signed certificate is used, then the user should import the SSL Certificate to be able to access the system from <code class="expression">space.vars.OIM</code>. Check [Import SSL Certificates](../getting-started/ssl-certificate-configuration.md) to learn how to import SSL certificate.
 
@@ -101,74 +129,65 @@ Check [Mapping Configuration](../integrate/mapping-configuration.md) to learn th
 
 ## Version Control of Aras Innovator Items (OH_Version)
 
-Aras Innovator creates a new generation (version) of a versionable item every time the item is edited. As <code class="expression">space.vars.OIM</code> edits the item for every change it synchronizes, every synchronization adds a generation to the item's version history in Aras Innovator. Map the **OH_Version** field if the versions in Aras Innovator are to be controlled.
+Aras Innovator creates a new version (generation) of a versionable item every time the item is edited. As <code class="expression">space.vars.OIM</code> edits the item whenever the entity is updated, it adds a generation to the item's version history in Aras Innovator. Adding or deleting a link and adding an attachment do not create a new generation of the item. Map the **OH_Version** field if the versions in Aras Innovator are to be controlled.
 
 ### About the OH_Version Field
 
-* **OH_Version** is available in the list of target fields for every item type.
-* It is a **boolean** field and it is **not mandatory** to map it. If it is not mapped, the items are versioned exactly the way they are versioned today, so the existing integrations are not impacted in any manner.
+* **OH_Version** is available in the list of fields for every item type.
+* It is a **boolean** field and it is **not mandatory** to map it. If it is not mapped, a new version is created whenever the entity itself is updated. However, updates to its links or attachments do not create a new version.
 * It is not an actual property of the item type in Aras Innovator, and no value is stored against it in Aras Innovator. Its value only decides whether the write performed by <code class="expression">space.vars.OIM</code> creates a new generation of the item, or updates the current generation of the item.
-* The item type has to be versionable for this field to have any effect. Refer to [Versionable Item Type](aras.md#versionable-item-type) section.
+* The item type should be versionable for this field to have any effect. Refer to [Versionable Item Type](aras.md#versionable-item-type) section.
+* When this field is mapped, the OpsHub Aras Service is required for the update entity, add/delete link and add attachment operations. Hence, host the service and provide its URL in the **Webservice URL** field of the system configuration. Refer to [Hosting Opshub Aras Service](aras.md#hosting-opshub-aras-service) section.
 
-| **Value resolved for OH_Version**            | **Behaviour in Aras Innovator**                                                                                                                                     |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Field is not mapped                          | A new generation of the item is created. This is the default behaviour.                                                                                             |
-| `true`                                       | A new generation of the item is created.                                                                                                                            |
-| Blank, i.e. the mapping resolves to no value | A new generation of the item is created.                                                                                                                            |
-| `false` or `0`                               | The change is written to the current generation of the item. The item is updated, i.e. its 'Modified On' and 'Modified By' change, but no new generation is created. |
+| **Value resolved for OH_Version**             | **Behaviour in Aras Innovator**                                                                                                                                     |
+|-----------------------------------------------| ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Field is not mapped (or resolves to no value) | A new generation of the item is created only when the entity is updated. This is the default behaviour.                                                             |
+| `true`                                        | A new generation of the item is created only when the entity is updated.                                                                                            |
+| `false` or `0`                                | The update is written to the current generation of the item. The item is updated, i.e. its 'Modified On' and 'Modified By' change, but no new generation is created. |
 
-* The value is resolved once per entity per synchronization, and the same value is applied to every write that <code class="expression">space.vars.OIM</code> performs for that entity in that synchronization, including the relationships and the attachments processed along with it.
 
 ### Operations for Which OH_Version is Considered
 
-| **Operation performed by <code class="expression">space.vars.OIM</code>**                              | **Is the item edited, i.e. can a new generation be created?**        | **Is OH_Version considered?**                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create an entity                                                                                       | The item is created with generation 1                                | Not applicable. A create always results in generation 1.                                                                                                                                                                                                 |
-| Update field values                                                                                    | Yes                                                                  | Yes                                                                                                                                                                                                                                                      |
-| Add or remove a relationship                                                                           | Yes                                                                  | Yes. Refer to [Version Control for Reverse Relationship Types](aras.md#version-control-for-reverse-relationship-types) in the Known Behaviors section for the relationship types that are stored on the linked entity.                                     |
-| Add an attachment                                                                                      | Yes                                                                  | Yes                                                                                                                                                                                                                                                      |
-| Delete an attachment                                                                                   | No. Only the relationship between the item and the file is deleted.  | Not applicable                                                                                                                                                                                                                                           |
-| Add a comment                                                                                          | No                                                                   | Not applicable                                                                                                                                                                                                                                           |
-| Change the state, i.e. Life Cycle transition                                                           | No. The item is promoted, it is not edited.                          | Not applicable                                                                                                                                                                                                                                           |
+| **Operation performed by OpsHub Integration Manager**                              | **Does the operation create a new generation?**                     | **Is OH_Version considered?**                            |
+| ------------------------------------------------------------------------------------------------------ |---------------------------------------------------------------------|----------------------------------------------------------|
+| Create an entity                                                                                       | The item is created with generation 1                               | Not applicable. A create always results in generation 1. |
+| Update field values                                                                                    | Yes                                                                 | Yes                                                      |
+| Add or remove a relationship                                                                           | No                                                                  | Yes                                                      |
+| Add an attachment                                                                                      | No                                                                  | Yes                                                      |
+| Delete an attachment                                                                                   | No. Only the relationship between the item and the file is deleted. | Not applicable                                           |
+| Add a comment                                                                                          | No                                                                  | Not applicable                                           |
+| Change the state, i.e. Life Cycle transition                                                           | No. The item is promoted, it is not edited.                         | Not applicable                                           |
 
 ### When to Use the OH_Version Field
 
-* To keep the version history of the item in Aras Innovator meaningful, i.e. a generation is created only when a user changes the item in Aras Innovator, and not every time <code class="expression">space.vars.OIM</code> synchronizes a change into it.
-* To avoid multiple generations for a single change of the source entity. A change that updates the fields and also adds relationships or attachments is written to Aras Innovator as more than one edit, and each edit creates a generation.
-* To keep the rule for versioning with the user, as it differs from one organization to another. The value can be a constant, or it can be computed for every entity using [Advanced XSLT](../integrate/mapping-configuration.md#view-edit-xslt-configurations-options), for example, 'do not create a version if the item was last changed by <code class="expression">space.vars.OIM</code> itself'.
+Map the **OH_Version** field when:
+
+* Versions in Aras Innovator are to be created only for the changes made by the users, and not for every update synchronized by <code class="expression">space.vars.OIM</code>.
+* A new version should not be created for every field update synchronized by <code class="expression">space.vars.OIM</code>. By default, each entity field update creates a new version in Aras Innovator, whereas link and attachment updates do not create a new version.
+* The rule for creating a version is specific to the organization. The value can be a fixed `true` or `false`, or it can be decided for each entity using an Advanced XSLT script.
 
 ### Configure the OH_Version Field in the Mapping
 
-**Map a constant value**
-
-Use this when the versioning behaviour is the same for all the entities synchronized by the integration.
-
 1. Open the mapping with Aras Innovator as the target system.
 2. Select **OH_Version** from the list of the target fields and keep the source field as **--NONE--**.
-3. Configure **false** as the value of this field using [Default Value Mapping](../integrate/mapping-configuration.md#default-value-mapping), so that the changes are always written to the current generation of the item.
+3. Configure the value of the field in one of the following ways:
+   * **Same behaviour for all the entities:** Configure **false** as the value using [Default Value Mapping](../integrate/mapping-configuration.md#default-value-mapping), so that the changes are always written to the current generation of the item.
+   * **Decision for each entity:** Click ![XSLT Icon](../assets/XSLT_icon_blue.png) for this field and configure the Advanced XSLT for it. Refer to [View/Edit XSLT Configurations options](../integrate/mapping-configuration.md#view-edit-xslt-configurations-options) and [Advance Mapping Utility](../integrate/advance-mapping-utility.md) for the utilities which can be used in the XSLT script. The XSLT script has to return `false` when the change is to be written to the current generation of the item, and `true` when the item is to be versioned.
 4. Save the mapping.
 
-**Compute the value using Advanced XSLT**
+**Sample XSLT script**
 
-Use this when the decision has to be taken for each entity, for example, when only the changes made by the users in Aras Innovator are to be versioned.
-
-1. Select **OH_Version** from the list of the target fields and keep the source field as **--NONE--**.
-2. Click ![XSLT Icon](../assets/XSLT_icon_blue.png) for this field and configure the Advanced XSLT for it. Refer to [View/Edit XSLT Configurations options](../integrate/mapping-configuration.md#view-edit-xslt-configurations-options) and [Advance Mapping Utility](../integrate/advance-mapping-utility.md) for the utilities which can be used in the script.
-3. The script has to return `false` when the change is to be written to the current generation of the item, and `true` when the item is to be versioned.
-4. Save the mapping.
-
-**Sample script**
-
-The following script writes the change to the current generation of the item when the item was last modified by the user configured in the Aras Innovator system in <code class="expression">space.vars.OIM</code>, and lets Aras Innovator create a new generation when a user has changed the item since the last synchronization.
+The following XSLT script writes the change to the current generation of the item when the item was last modified by the user configured in the Aras Innovator system in <code class="expression">space.vars.OIM</code>, and lets Aras Innovator create a new generation when a user has changed the item since the last synchronization.
 
 ```xml
 <OH_Version xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
   <!-- The integration user, as its value can appear in the 'modified_by_id' field of the item -->
+  <!-- Replace the value of ohIntegrationUser with the user configured in the Aras Innovator system in OpsHub Integration Manager. -->
   <xsl:variable name="ohIntegrationUser" select="'<integration_user_id>'"/>
   <xsl:variable name="ohEventType" select="translate(normalize-space(string(SourceXML/opshubEventType)), 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"/>
   <xsl:choose>
-    <!-- Create: the item is created with generation 1 in this synchronization, so the relationships and the
-         attachments added right after it should not version it -->
+    <!-- Create: the item is created with generation 1 and does not exist in Aras Innovator yet, so there is
+         no target item to read -->
     <xsl:when test="$ohEventType = 'CREATE'">false</xsl:when>
     <xsl:otherwise>
       <!-- Find the Aras Innovator item to which the source entity is synchronized -->
@@ -194,12 +213,10 @@ The following script writes the change to the current generation of the item whe
 </OH_Version>
 ```
 
-Replace the value of `ohIntegrationUser` with the user configured in the Aras Innovator system in <code class="expression">space.vars.OIM</code>.
+**Points to consider while writing the XSLT script**
 
-**Points to consider while writing the script**
-
-* A blank value means 'create a version'. If the script should decide 'do not create a version' by default, return `false` explicitly using `xsl:otherwise`, instead of leaving the output empty.
-* On a create event, the entity does not exist in Aras Innovator yet, so any condition which reads the target item returns a blank value. Handle the create event explicitly, the way it is handled in the sample script.
+* A blank value means 'create a version'. If the XSLT script should decide 'do not create a version' by default, return `false` explicitly using `xsl:otherwise`, instead of leaving the output empty.
+* On a create event, the entity does not exist in Aras Innovator yet, so any condition which reads the target item returns a blank value. Handle the create event explicitly, the way it is handled in the sample XSLT script.
 
 # Integration Configuration
 
@@ -243,6 +260,23 @@ Set polling time as the time after which the user wants to synchronize data betw
 **Reference Field Lookup Behavior**
 * For reference fields, if the referenced entity uses a field other than the standard name field, configure the correct field in Metadata details (JSON) using PrimaryNameField.
 
+**Reverse Linkage**
+* In Aras Innovator, a link type is created on one item type and points to another item type. The item type on which it is created is the **base entity**, and the item type it points to is the **linked entity**.
+* The link type is available for mapping on the base entity. To map the same relationship from the linked entity as well, <code class="expression">space.vars.OIM</code> lists it on the linked entity as **`<LinkType> (Reverse)`**.
+* Select the `<LinkType> (Reverse)` link type in the mapping, the same way as any other link type. Refer to [Mapping Configuration](../integrate/mapping-configuration.md) to learn how to configure the mapping.
+
+**Example**
+
+Consider an example where a link type named `Related Part` that is created on the `Requirement` item type and points to a `Part` item type.
+
+| **Entity**                    | **Link type shown in the mapping** |
+| ----------------------------- | ---------------------------------- |
+| `Requirement` (base entity)   | `Related Part`                     |
+| `Part` (linked entity)        | `Related Part (Reverse)`           |
+
+* To synchronize the relationship from `Requirement` entity, map the `Related Part` link type.
+* To synchronize the same relationship from `Part` entity, map the `Related Part (Reverse)` link type.
+
 ## Version Control in Bidirectional Integrations
 
 * When **OH_Version** is mapped to `false` without any condition, every change synchronized by <code class="expression">space.vars.OIM</code> is written to the current generation of the item. As no new generation is created, the values which the item had before that write are not retained in any generation of the item.
@@ -251,12 +285,6 @@ Set polling time as the time after which the user wants to synchronize data betw
   * Map **OH_Version** with a condition, so that the item is versioned when it is changed by a user and the current generation is updated only when the last change on the item was written by <code class="expression">space.vars.OIM</code>. Refer to the sample script in [Configure the OH_Version Field in the Mapping](aras.md#configure-the-oh_version-field-in-the-mapping) section.
   * Run the integration, in which Aras Innovator is the source system, in the **Current State** mode. In this mode, <code class="expression">space.vars.OIM</code> compares the current state of the item with the state which it had synchronized earlier, instead of reading the changes from the version history. Hence, the changes made by the users are synchronized even when they are written in the same generation. Refer to [Sync Only Current State](../integrate/integration-configuration.md#sync-only-current-state).
 
-## Version Control for Reverse Relationship Types
-
-* For most of the relationship types in Aras Innovator, the relationship is stored on the entity which is being synchronized. While adding or removing such a relationship, that entity is edited, and hence the value resolved for **OH_Version** decides whether a new generation of that entity is created.
-* Some relationship types are stored on the linked entity instead, and Aras Innovator shows them on the entity being synchronized through a relationship view. For such relationship types, the item which is actually edited while adding or removing the relationship is the **linked entity**. Hence, it is the linked entity for which a new generation is created, and not the entity being synchronized.
-* For such relationship types, <code class="expression">space.vars.OIM</code> applies the same **OH_Version** value, which is resolved for the entity being synchronized, to the write performed on the linked entity as well. So, when the resolved value is `false`, the relationship is added to or removed from the current generation of the linked entity, and the linked entity is not versioned either.
-* The mapping provides one value per synchronization. So, while writing a conditional script, consider that the condition is evaluated for the entity being synchronized, and the same result is applied to the linked entity, whose state in Aras Innovator can be different.
 
 # Known Limitations
 
@@ -265,7 +293,7 @@ Set polling time as the time after which the user wants to synchronize data betw
 * "No Related" Relationship Type is not supported.
 * For Aras Innovator as Target System, if the attachment filename contains Windows special characters (/,,",:,\*,?,<,>), then file will not be added in Aras Innovator. As a result, the user will encounter a processing failure. This is because Aras Innovator does not support Windows special characters in filename.
   Please check [Synchronise file with Windows special characters](../help-center/troubleshooting/errors/aras/oh-aras-1502.md) to find how to synchronise attachment with Windows special characters in filename.
-* The **OH_Version** field is not considered for the values which <code class="expression">space.vars.OIM</code> writes back into the Aras Innovator item apart from the synchronized data, i.e. Remote Id, Remote Link, sync status and criteria information. Such writes always create a new generation of the item. Configure these fields only when the additional generations are acceptable. Refer to the [Tracking Id and Link of Entities Across Systems](../integrate/integration-configuration.md#tracking-id-and-link-of-entities-across-systems) section on the Integration Configuration page.
+* The **OH_Version** field is not considered for the values which <code class="expression">space.vars.OIM</code> writes back into the Aras Innovator item apart from the synchronized data, i.e. remote id, remote link and sync status. Such writes always create a new generation of the item. Configure these fields at the integration level, only when the additional generations are acceptable.
 
 ## Limitations to be Resolved in Upcoming Releases of <code class="expression">space.vars.OIM</code>
 
@@ -273,7 +301,6 @@ Set polling time as the time after which the user wants to synchronize data betw
 * Comments with attachments are not supported.
 * Synchronisation of Inline image in a Formatted text field is only **supported** for **External Files of Image type**.
   Inline image synchronisation in Formatted text fields is **not supported** for **Aras Innovator's Internal Images**.
-* For the events in which the source system reports a change in the relationships or the attachments without a corresponding revision of the entity, the mapped fields, including **OH_Version**, are not evaluated. Hence, Aras Innovator creates a new generation of the item for such changes.
 
 # Appendix
 
@@ -359,6 +386,9 @@ Set polling time as the time after which the user wants to synchronize data betw
 1. Login to the Aras Innovator with user having Administrator Privileges.
 2. Navigate to **Administration → ItemTypes**.
 3. Search for the ItemType that you want to make versionable.
+
+<div align="center"><img src="../assets/Aras_versionable_6.png" alt="" width="1250"></div>
+
 4. Open the Item Type in edit mode.
 5. Check the **Versionable** checkbox under Versioning.
 6. Select **Automatic** in the drop-down list of **Discipline**.
@@ -409,6 +439,92 @@ Set polling time as the time after which the user wants to synchronize data betw
 2. The version of the instance is shown on the page.
 
 <div align="center"><img src="../assets/Aras_Version_Name_1.png" alt="" width="1250"></div>
+
+## Get Client Id
+
+Client Id can be obtained from the Aras Innovator installation directory.
+
+* Navigate to the following path:
+  `<Aras Innovator installation directory>/OAuthServer/OAuth.config`
+* Open the `OAuth.config` file and locate the client registry entry (`<clientRegistry>`) to be used for <code class="expression">space.vars.OIM</code>.
+* For example:
+
+```xml
+<clientRegistry id="IOMApp" enabled="true">
+    <allowedScopes>
+        <scope name="openid"></scope>
+        <scope name="Innovator"></scope>
+        <scope name="offline_access"></scope>
+    </allowedScopes>
+    <allowedGrantTypes>
+        <grantType name="password"></grantType>
+        <grantType name="authorization_code"></grantType>
+    </allowedGrantTypes>
+    <redirectUris>
+        <redirectUri value="iomapp://token/"></redirectUri>
+    </redirectUris>
+    <tokenLifetime accessTokenLifetime="3600" authorizationCodeLifetime="300"
+                   refreshTokenSlidingLifetime="36000" refreshTokenOneTimeOnly="true"
+                   refreshTokenAbsoluteExpiration="false">
+    </tokenLifetime>
+</clientRegistry>
+```
+
+* The required Client ID is the value of the `id` attribute of the `<clientRegistry>` tag. In the example above it is `IOMApp`. For the authorization code flow, Aras documents `InnovatorClient` as the Client ID.
+* Ensure that the registry is enabled (`enabled="true"`) and that `openid`, `Innovator` and `offline_access` are listed under `allowedScopes`.
+* Ensure that the grant type required for the selected **OAuth Grant Type** is listed under `allowedGrantTypes`:
+
+| **OAuth Grant Type in <code class="expression">space.vars.OIM</code>** | **Grant type required in `allowedGrantTypes`** |
+|-------------------------------------------------------------------------|------------------------------------------------|
+| Password based                                                          | `password`                                     |
+| Refresh token based                                                     | `authorization_code`. The refresh token is generated using the Authorization Code (with PKCE) flow. Refer to [Get Refresh Token](aras.md#get-refresh-token). |
+
+* For the Authorization Code flow, the Callback URL used while generating the refresh token must be listed under `redirectUris` of the same registry.
+* Use the Client ID in the **System configuration form** while creating the Aras Innovator system in <code class="expression">space.vars.OIM</code>. Ensure that it matches the `id` configured in the `OAuth.config` file.
+* For more details about the client registry configuration and token lifetime parameters, refer to the [Aras OAuth Registry Administrator Guide](https://www.aras.com/community/documentationlibrary/ALL%20PDFs/OAuth/32/Aras%20OAuth%20Registry%2032%20-%20Administrator%20Guide.pdf).
+
+## Get Refresh Token
+
+The refresh token is required in the **System configuration form** when the OAuth Grant Type is `Refresh token based`. It is generated by authenticating the Aras Innovator user through the Aras Innovator OAuth server using the Authorization Code (with PKCE) flow. The steps below use Postman, but any API platform that supports OAuth 2.0 can be used.
+
+### Before you begin
+
+Make sure the following prerequisites are met:
+
+* The Client ID is configured as described in the [Get Client Id](aras.md#get-client-id) section. Ensure that the Client ID is configured with the required `Innovator offline_access` scope.
+* The Client ID is configured with a Refresh Token Lifetime.
+* The Aras Innovator user account used to generate the token must have the required permissions for the ItemTypes being integrated. Refer to the [User Privileges](aras.md#user-privileges) section for the required permissions.
+* You have the following information:
+  * Aras Innovator server name and web alias (`<servername>/<web alias>`)
+  * Client ID
+  * Aras Innovator username and password of the user dedicated for <code class="expression">space.vars.OIM</code>
+
+### Generate the Refresh Token
+
+1. Open Postman and create a new Collection.
+2. Open the **Authorization** tab of the collection and select **OAuth 2.0** as the **Type**.
+3. Scroll down to **Configure New Token** and set the **Configuration Options** as given below:
+
+| Field                 | Value                                                                       |
+|-----------------------|-----------------------------------------------------------------------------|
+| **Token Name**        | Any name, for example `Aras Innovator Token`                                |
+| **Grant Type**        | `Authorization Code (With PKCE)`                                            |
+| **Callback URL**      | `http://<servername>/<web alias>/Client/OAuth/PopupCallback`                |
+| **Auth URL**          | `http://<servername>/<web alias>/oauthserver/connect/authorize`             |
+| **Access Token URL**  | `http://<servername>/<web alias>/oauthserver/connect/token`                 |
+| **Client ID**         | Client ID configured in `OAuth.config`, for example `InnovatorClient`       |
+| **Client Secret**     | Leave blank                                                                 |
+| **Code Challenge Method** | `SHA-256`                                                               |
+| **Code Verifier**     | Leave blank. Postman generates it automatically.                            |
+| **Scope**             | `openid Innovator offline_access`                                           |
+
+4. Click **Get New Access Token** at the bottom of the page.
+5. In the Aras Innovator login pop-up window, log in with the username and password of the user dedicated for <code class="expression">space.vars.OIM</code>.
+6. After a successful login, Postman displays the token details in a pop-up window. Copy the value of the **Refresh Token** (`refresh_token`) from it.
+7. Use that token in the **Refresh Token** field of the Aras Innovator system configuration in <code class="expression">space.vars.OIM</code>.
+
+> **Note**:
+> Refresh tokens remain valid only for the configured refresh token lifetime. If the token expires, generate a new refresh token using the same steps and update the Refresh Token field in <code class="expression">space.vars.OIM</code> with the new value.
 
 ## Check Administration Tab
 

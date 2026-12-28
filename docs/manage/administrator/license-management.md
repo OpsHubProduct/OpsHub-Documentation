@@ -34,7 +34,6 @@ After installing, refresh the browser.
 
 **Note** : You can check the status of license and even delete the license from this window.
 
-
 # View License
 
 * Navigate to the Administration section and select **License Management** from the drop-down options.  

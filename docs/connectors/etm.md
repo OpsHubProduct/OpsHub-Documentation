@@ -7,7 +7,7 @@ if: >-
 
 ## User privileges
 
-- Create a dedicated integration user in ETM. This user shouldn't perform any other action from ETM interface.
+- Configure a dedicated ETM user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space. vars.OIM</code>. This user shouldn't perform any other action from ETM interface.
 - User must be a member of projects used to synchronize entities/artifacts.
 - User can use **Forms-based authentication** or **OAuth 1.0** authentication mode to communicate with API for ETM.  
   * Refer to [OAuth Configuration](#oauth-configuration) section to learn how to create OAuth token.
@@ -157,110 +157,6 @@ This allows:
 - To only enable the logical delete operation in the target, "OH Soft Delete" field shall be mapped with the default value "No" in the [Delete Mode](../integrate/mapping-configuration.md#delete-mode) mapping.
 
 
-## Additional fields
-
-The following read-only fields are available in field mapping. Their value is not a single text like other fields. It is a list of rows, and every row has a few parts.
-
-| Field Name | Entity Types | Parts of each row |
-|------------|--------------|-------------------|
-| **Entry Criteria** | Test Plan | **objective**, **description**, **status**, **comment**, **actualValue**, **expectedValue** |
-| **Exit Criteria** | Test Plan | Same parts as **Entry Criteria** |
-| **Formal Review Comments** | Test Case, Test Case Result, Test Suite Result | **review**, **author**, **date**, **comment** |
-| **Review Comments** | Test Script | Same parts as **Formal Review Comments** |
-
-**How the data comes from ETM**
-
-For example, a Test Plan has two rows in its Entry Criteria. <code class="expression">space.vars.OIM</code> reads them as two rows, and every part of a row comes separately:
-
-```xml
-<entryCriteria>
-  <list>
-    <Property><objective>Number of open severity 1 defects</objective></Property>
-    <Property><description>Count of open defects with severity 1</description></Property>
-    <Property><status></status></Property>
-    <Property><comment>No open defects</comment></Property>
-    <Property><actualValue>0</actualValue></Property>
-    <Property><expectedValue>0</expectedValue></Property>
-  </list>
-  <list>
-    <Property><objective>Number of blocked test case execution records</objective></Property>
-    <Property><description>Count of blocked execution records</description></Property>
-    <Property><status>success</status></Property>
-    <Property><comment>Nothing blocked</comment></Property>
-    <Property><actualValue>0</actualValue></Property>
-    <Property><expectedValue>0</expectedValue></Property>
-  </list>
-</entryCriteria>
-```
-
-* **status** is empty when the row has no status in ETM.
-* **Formal Review Comments** and **Review Comments** come the same way, with one row for each comment. A review with two comments gives two rows with the same **review** name.
-
-**How to map these fields**
-
-As the value is a list of rows, map it to a text field of the target system with [advanced mapping](../integrate/mapping-configuration.md), and write every row as one line. A multi-line text field is the best fit in the target system.
-
-Sample advanced mapping for **Entry Criteria** (use `exitCriteria` in place of `entryCriteria` for **Exit Criteria**). Replace `Target-Field` with the name of the target field:
-
-```xml
-<xsl:element name="Target-Field">
-  <xsl:for-each select="SourceXML/updatedFields/Property/entryCriteria/list">
-    <xsl:value-of select="concat(Property/objective, ' | Status: ', Property/status, ' | Actual: ', Property/actualValue, ' | Expected: ', Property/expectedValue, ' | Comment: ', Property/comment)"/>
-    <xsl:text>&#10;</xsl:text>
-  </xsl:for-each>
-</xsl:element>
-```
-
-For the example above, the target field gets:
-
-```
-Number of open severity 1 defects | Status:  | Actual: 0 | Expected: 0 | Comment: No open defects
-Number of blocked test case execution records | Status: success | Actual: 0 | Expected: 0 | Comment: Nothing blocked
-```
-
-Sample advanced mapping for **Formal Review Comments** and **Review Comments**:
-
-```xml
-<xsl:element name="Target-Field">
-  <xsl:for-each select="SourceXML/updatedFields/Property/formalReviewComments/list">
-    <xsl:value-of select="concat(Property/review, ' | ', Property/author, ' | ', Property/date, ' | ', Property/comment)"/>
-    <xsl:text>&#10;</xsl:text>
-  </xsl:for-each>
-</xsl:element>
-```
-
-For a review with one comment, the target field gets:
-
-```
-TC Review 4 - Peer review | john | 2026-10-30T13:00:00.000Z | Steps look fine
-```
-
-> **Note**: Keep only the parts you need in the `concat`. For example, to keep only the review comments, use `Property/comment` alone.
-
-> **Note**: These fields cannot be written in ETM. When ETM is the target system, map them to a custom text field of ETM in the same way.
-
-## Additional links
-
-The following link types are available in relationship mapping for the given entity types.
-
-| Link Type | Entity Type | Linked entity | Read-only | Description |
-|-----------|-------------|---------------|-----------|-------------|
-| **Blocking Defects** | Test Case Execution Record | IBM Engineering Workflow Management (EWM) work item | No | The defects that block the execution record. They can be read, added and removed. |
-| **Defects** | Test Case Result | EWM work item | No | The defects of the result. They can be read, added and removed. |
-| **Requirement** | Test Script | IBM DOORS Next requirement | No | The requirements validated by the Test Script. They can be read, added and removed. |
-| **Previous Result Details** | Test Case Execution Record | Test Case Result | Yes | The Test Case Results of every run of the execution record, the latest one included. |
-| **Previous Result Details** | Test Suite Execution Record | Test Suite Result | Yes | The Test Suite Results of every run of the execution record, the latest one included. |
-
-**How to map these links**
-
-* **Blocking Defects**, **Defects** and **Requirement** link to an item of another IBM system, not to an ETM item.
-  * To have the same link in the target system, synchronize the linked EWM work items or DOORS Next requirements to the target system as well, in their own integration. Then map the link in relationship mapping. The link is created to the synchronized item in the target system.
-  * To keep the link to the same EWM or DOORS Next item, refer to [Cross-System Linkage with Other IBM Systems](#cross-system-linkage-with-other-ibm-systems).
-* **Previous Result Details** gives the run history of an execution record.
-  * To see this history in the target system, synchronize the Test Case Results (or Test Suite Results) as well, and map this link to a link between the record and its results in the target system.
-  * This link can only be read from ETM. ETM creates these results itself every time a test is run, so if this link is mapped with ETM as the target system, it is skipped with a warning.
-
-
 ## Cross-System Linkage with Other IBM Systems
 
 - For more information on configuring cross-system linkages, refer to the following document: [**Cross System Linkages for IBM System**](../help-center/faqs/general/how-to-configure-cross-system-linkage-in-ibm-systems.md)
@@ -329,10 +225,41 @@ Provide query in Target Search Query field to be able to search the entity in ET
   **Reason:** After adding this link, instead of **Test Case**, **Test Plan** is being updated on ETM interface.
 - If **Parent Test Cases** link is added to **Test Script** artifact, it will be synchronized to target system with next update.  
   **Reason:** After adding this link, instead of **Test Script**, **Test Case** is being updated on ETM interface.
-- **Blocking Status** of a **Test Case Execution Record** cannot be set by <code class="expression">space.vars.OIM</code>.  
-  **Reason:** ETM sets the Blocking Status itself, based on the **Blocking Defects** links of the record.
-- **Previous Result Details** link of a **Test Case Execution Record** is read-only. It lists the Test Case Results of every run of the record.  
-  **Reason:** ETM creates these results itself every time a test is run.
+
+## Test Suite Execution Record
+- Only one Test Suite Execution Record can exist for a unique combination of Test Suite, Test Plan, Iteration, and Test Environment. If a record already exists for the same combination, <code class="expression">space.vars.OIM</code> returns the following error when ETM is configured as the target system:
+  - `Duplicate Test Suite Execution Record found with internal id: {id}. One record exists per combination of Test Suite, Test Plan, Test Milestone and Test Environment.`
+- A Test Suite is required when creating a Test Suite Execution Record. After creation, the associated Test Suite and Test Plan links cannot be changed.
+  - Reason: The Test Suite link can only be set during record creation, and the ETM REST API does not support updating the Test Plan link after the Test Suite Execution Record has been created.
+- The Test Case Execution Record link is read-only and is available only after the Test Suite Execution Record has been executed at least once, resulting in a Test Suite Result.
+  - Reason: Test Case Execution Records are retrieved from the Test Suite Result and cannot be accessed before a corresponding result exists. Since the link is system-generated, it cannot be created or modified directly.
+
+## Test Suite Result
+
+- **A Test Suite Result can be created only under an existing Test Suite Execution Record.** Its Test Suite Execution Record, Test Suite and Test Plan links cannot be changed afterward, and an attempt to change them fails with an error.
+  - **Reason:** ETM sets these links when the result is created and does not accept changes to them later.
+
+- **Test Case Results link only within the same Test Suite Execution Record.** A Test Case Result can be linked to a Test Suite Result only if its Test Case Execution Record belongs to the Test Suite Result's Test Suite Execution Record. Otherwise the sync fails with an error.
+
+- **End Time is set in a separate update.** ETM accepts an End Time only while the result is Inconclusive. When an End Time is set for the first time, <code class="expression">space.vars.OIM</code> sets the State to Inconclusive, sets the End Time, and then restores the original State. Once the End Time exists, it can be changed normally. You may see an extra update on the result in ETM.
+
+- **Stop-on-failure needs sequential execution.** "Stop test suite execution if the verdict of any test case execution is not passed" can be set to true only when "Run this suite in parallel" is false. An update that breaks this rule fails with an error.
+
+- **Fields that refer to other ETM items sync as titles only.** Test Environment, Team Area, Build, Iteration and Test Cell are independent items in ETM. A normal sync brings only their titles into the Test Suite Result. To get other details of these items, use the <code class="expression">space.vars.OIM</code> utility methods in the mapping.
+
+- **State is read-only.** The State of a Test Suite Result is never set or updated by the connector.
+  - **Reason:** ETM ignores the State value sent in an update.
+
+- **Points are read-only.** Points are not synchronized to ETM.
+  - **Reason:** ETM does not allow Points to be set to zero through its API, and its sum-of-points rules make the update fail when they are not followed.
+
+## Synchronization order
+When ETM is the target system, synchronize the entities in this order. ETM needs each entity's related items to exist before it can create that entity, so syncing out of order can cause failures. Entities listed together can be synchronized in parallel:
+  1. Test Case, Test Scripts, Test Suite, Test Plan
+  2. Test Case Execution Record
+  3. Test Suite Execution Record
+  4. Test Case Result
+  5. Test Suite Result
 
 ## OAuth Access Token Timeout
 - On ETM admin panel, you can specify the timeout seconds for the OAuth Access Token.
@@ -363,13 +290,15 @@ Provide query in Target Search Query field to be able to search the entity in ET
 - **Locked** field is supported as Read-only.
 - Following fields are not supported:
 
-| Artifact                | Not supported fields                                                                                                                      |
-|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
-| Test Plan              | Development Plan Links, Test Environment, Test Suite Execution Records, Test Suite Results, Test Suite, Test Team, Risk Assessment, Test Schedule, Resources, Normative and Informative Documents, Formal Review, Quality Objectives, Application Security, Associated Electronic Signatures, Subscribers |
-| Test Case              | Development Items, Architecture Element Links, Risk Assessment, Execution Variables, Normative and Informative Documents, Formal Review (only the review comments are supported, as the read-only **Formal Review Comments** field), Associated Electronic Signatures, Subscribers |
-| Test Script            | Test Data, Formal Review (only the review comments are supported, as the read-only **Review Comments** field), Quality Task, Associated Electronic Signatures, Subscribers                                                      |
-| Test Case Execution Record | Deployment plan, Test Environment, Iteration, rolled-up result, Subscribers                                             |
-| Test Case Result       | Test Environment, Build, Test Data, Iteration, Custom properties, Weight Distribution, Formal Review (only the review comments are supported, as the read-only **Formal Review Comments** field), Execution Variables, Associated Electronic Signatures |
+| Artifact                | Not supported fields                                                                                                                     |
+|------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Test Plan              | Development Plan Links, Test Suite Execution Records, Test Suite Results, Test Suite, Test Team, Risk Assessment, Test Schedule, Resources, Normative and Informative Documents, Formal Review, Quality Objectives, Exit Criteria, Entry Criteria, Application Security, Associated Electronic Signatures, Subscribers |
+| Test Case              | Development Items, Architecture Element Links, Risk Assessment, Execution Variables, Normative and Informative Documents, Formal Review, Associated Electronic Signatures, Subscribers |
+| Test Script            | Test Data, Formal Review, Quality Task, Associated Electronic Signatures, Subscribers                                                     |
+| Test Case Execution Record | Blocking Defects, Deployment plan, rolled-up result, Subscribers                                             |
+| Test Case Result       | Defect, Test Environment, Build, Test Data, Iteration, Custom properties, Weight Distribution, Formal Review, Execution Variables, Associated Electronic Signatures |
+
+
 
 # Appendix
 ## Permission Configuration

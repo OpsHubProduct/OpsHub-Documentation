@@ -6,7 +6,7 @@ if: >-
 # Pre-requisites
 
 ## User privileges
-* Create one user of DOORS System, dedicated to <code class="expression">space.vars.OIM</code>. User should not be used to do any operations from system's user interface.
+* Configure a dedicated DOORS user account with a name such as **OpsHub Sync** to represent activities performed by <code class="expression">space.vars.OIM</code>. User should not be used to do any operations from system's user interface.
 * User should have Read (R), Modify (M), Create(C) access rights for each module of the project that required synchronization. For more details on setting access rights, please refer [How to add permissions on module](#how-to-add-permissions-on-module) in appendix.
 
 ## DOORS client
@@ -138,6 +138,47 @@ In this step, set a time to synchronize data between DOORS and the other system 
     1. When object is purged from DOORS.
     2. When baseline is deleted from DOORS.
 
+# Module Entity
+<code class="expression">space.vars.OIM</code> supports the **Module** entity of DOORS. No additional system configuration or DOORS permission is required; the Module entity is configured within the existing DOORS system setup.
+
+This section describes only the behavior that is **specific to the Module entity**. Anything not mentioned here follows the standard DOORS connector behavior described in the sections above.
+
+## Ways to Set Up a Module Integration
+
+There are two ways to set up a Module integration in <code class="expression">space.vars.OIM</code>, depending on the path you select as the scope of your DOORS system. The entity that becomes available depends on the level of the selected path:
+
+| **Selected scope path** | **Entity available** | **What gets synchronized** |
+|    -|    -|    -|
+| Project or Folder | **Module** | Every module under the selected project/folder |
+| Module | **Module** and **Object (Requirement)** | The selected module (and, if required, its requirements) |
+
+Supported path formats:
+
+* **Project or Folder**: `Project`, `Project/Project`, `Project/Folder`, `Project/Folder1/Folder2`
+* **Module**: `Project/Module`, `Project/Folder/Module`
+
+### Use Case 1 — Sync Modules to/from DOORS Projects/Folders, given the Modules in the same project have the same fields
+
+* **Prerequisite**: All modules under the selected project/folder should have the **same set of custom fields**. The easiest way to ensure this is to create your modules from a **common DOORS template (master module)**, so every new module comes with the same fields.
+* **Field mapping**: For mapping, we show you the fields of the **first module** under the selected project or folder — both its system and custom fields.
+* **Integration**: You can add more than one project or folder in the same integration. All the paths in one integration must be at the **same level** — you cannot mix a Project/Folder path and a Module path in the same integration.
+* **Known behavior**: If there is no module yet under the selected project/folder, only the standard system fields are shown for mapping (no custom fields), as there is no module whose fields we can show.
+
+### Use Case 2 — Sync specific Modules, given the fields are defined module-wise (per module)
+
+* **Prerequisite**: If you configure multiple modules together under same integration, they should share the **same set of custom fields**.
+* **Field mapping**: For mapping, we show you the fields of the selected module itself — both its system and custom fields.
+* **Integration**: You can add more than one module in the same integration, as long as all the paths are at the **Module** level.
+* **Known behavior**: A new module **cannot be created** in this setup, because DOORS does not allow creating a module inside another module. So, configure the mapping to sync **only update events, not create events**, using the [Sync When](../integrate/mapping-configuration.md#sync-when) option.
+
+> **Note**: It is assumed that all modules under the same project/folder have the same set of custom fields. When DOORS is the **source**, each module is handled on its own during synchronization — if a mapped custom field is missing in a particular module, that field is simply skipped for that module and synchronization continues. When DOORS is the **target**, however, this is not skipped: if a mapped field does not exist in the module being written to, the write **fails** at that point, and the change is not synchronized for that module.
+
+## Target Lookup
+
+Target lookup for a module is available on the **Module ID** field only; provide the Module ID in the lookup query (for example, `@id@`). For more details on how to configure target lookup, refer to the [Search in Target Before Sync](../integrate/integration-configuration.md#search-in-target-before-sync).
+
+> **Note**: For behavior specific to the Module entity, see [Module Entity Behavior](#module-entity-behavior) under Known Synchronization Behavior.
+
 ## Sync Remote Entity Link as an External Link
 
 **Want to open the synchronized entity of the other system directly from DOORS, without adding a custom attribute for its URL?** <code class="expression">space.vars.OIM</code> can add its link as an External Link on the DOORS object. To know more, refer to [Sync Remote Entity Link as an External Link](../integrate/integration-configuration.md#sync-remote-entity-link-as-an-external-link).
@@ -184,6 +225,8 @@ Set configure criteria to as per requirement of integration.
 * Query
   * Query in DOORS system is the valid filter query on any attribute.
   * Query in OIM should be given as expected in DOORS
+
+> **Note**: Criteria is not supported for the [Module entity](#module-entity), as DOORS does not allow a native query to retrieve the modules via API.
     
 ## Sample Query Snippets
 
@@ -192,7 +235,7 @@ Where, **attr:** The display name of the attribute .
 **text:** attribute value .  
 
 | **Syntax** | **Description** | **Snippet** |
-|    |     --|    -|
+| --- | --- | --- |
 | (attribute 'attr' operator 'text') | Syntax for attribute comparison on 'Status'(Lookup type), 'Last Modified On'(Date type) and 'Created By'(User type) fields | (attribute 'Status' == 'Active')  <br><br> (attribute 'Last Modified On' > '05/25/2018')  <br><br> ((attribute 'Status' == 'Active') && (attribute 'Created By' == 'User1'))  <br><br> ((attribute 'Status' == 'Active') \|\| (attribute 'Created By' == 'User1')) |
 | includes(attribute 'attr', 'text') | Syntax for multi-valued attribute | includes(attribute 'MultiProject','Project1') |
 | excludes(attribute 'attr', 'text') | Syntax for multi-valued attribute | excludes(attribute 'MultiProject','Project1') |
@@ -233,6 +276,26 @@ When user wants to install OpsHub's DOORS Remote Services on any machine (which 
   * Run `OpsHubDoorsRemoteServiceUtility.bat`.
 
 # Known Synchronization Behavior
+
+## Module Entity Behavior
+
+The behavior below is specific to the **Module** entity. Any other known synchronization behavior remains the same as for all the other entities. The limitations are of two kinds — those that come from **DOORS itself**, and those that come from the **DOORS API** that <code class="expression">space.vars.OIM</code> uses.
+
+**Not supported by DOORS**
+
+* **Module name cannot be changed**: In DOORS, a module's name is fixed once the module is created and cannot be changed afterwards. The name is therefore synchronized only while the module is being created. If the name is changed later and comes in as an update, the change is not applied and a message is logged noting that the name update was skipped.
+* **Attachments**: Attachments are not synchronized, because DOORS does not provide an attachment mechanism for modules.
+
+**Not available through the DOORS API**
+
+The following are not supported because the DOORS API does not provide them:
+
+1. **History-based synchronization**: DOORS does not expose module history through the API.
+2. **Criteria for the Module entity**: The DOORS API does not allow a native query to retrieve modules, so you cannot use the Criteria Configuration of the integration screen to provide a criteria for modules.
+3. **Statistics tab fields**: The fields shown on the module's Statistics tab are not returned by the DOORS API, so they do not appear in the field list and cannot be mapped.
+4. **Rich Text and OLE**: Rich text (including OLE) is supported for reading only. When DOORS is the target system, the value is written as plain text.
+5. **Recovery for the 'Start at' field**: Recovery is not supported for the **Start at** field, because this field cannot be read from DOORS.
+
 ## Picture Object as Inline Image
 
 * Picture Object as Inline Image is only supported for DOORS as Source system.

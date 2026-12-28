@@ -562,17 +562,53 @@ Update the custom workflow as described below:
 * The prerequisite to rename Jira Xray entities has been removed.
 
 
+# Migrating <code class="expression">space.vars.OIM</code> version to 7.227 or above
+
+## Generate and replace ptc.jar
+
+**Applicable When**
+
+* Windchill RV&S is configured as one of the endpoints in the integration.
+
+**Actions**
+
+* Create a new ptc.jar file by following the steps described in the [Windchill RV&S connector guide](../../connectors/windchillrv&s.md#create-ptc-jar-using-web-service-wsdl).
+* Replace the existing ptc.jar file in your setup with the newly generated one. Follow the steps given [here](../../connectors/windchillrv&s.md#library-configuration) for configuration.
+
+
+**Reason**
+
+* Earlier versions of ptc.jar were generated using Apache Axis, which is now outdated and has known security vulnerabilities.
+To address this and align with modern standards:
+  * Now it has moved to Apache CXF, a more actively maintained and secure framework for generating web service clients from WSDL
+  * CXF enforces stronger security practices, offers better protocol support, and ensures improved compatibility with modern systems
+
+  
 # Migrating <code class="expression">space.vars.OIM</code> version to 7.229 or above
 
 **Applicable When**
-* CodeBeamer is configured as one of the endpoints in the integration, and reference field are mapped from CodeBeamer to another system.
+* CodeBeamer is configured as one of the endpoints in the integration, and mapped reference field has custom advance mapping configured.
 
 **Actions**
 * If you are using custom or advanced XSLT logic with reference fields, please contact the support to ensure the advanced logic remains compatible with the updated reference field structure and to identify and make any required changes.
 <br>**Note**: If any required changes are not made, synchronization may fail.
 
 **Reason**
-* Full support for reference fields has been introduced in Codebeamer. As part of this enhancement, the reference field data structure has changed, which may impact custom or advanced XSLT logic.
+* Full support for reference fields has been introduced in Codebeamer.
+
+# Migrating <code class="expression">space.vars.OIM</code> version to 7.231 or above
+
+## Configure the Authentication User field in Tricentis Tosca system form
+
+**Applicable When**
+* Tricentis Tosca is configured as one of the endpoints in <code class="expression">space.vars.OIM</code> using **Personal Access Token(PAT)** or **Client Credentials** authentication.
+
+**Actions**
+* Enter the dedicated OpsHub synchronization username associated with the configured PAT or Client Credentials in the **Authentication User** field of the Tricentis Tosca system configuration. For more details please refer to [Tosca system configuration](../../connectors/tricentis-tosca.md#system-configuration). 
+
+**Reason**
+* <code class="expression">space.vars.OIM</code> introduces enhanced authentication handling for Tricentis Tosca integrations. As part of this change, the **Authentication User** must be specified in <code class="expression">space.vars.OIM</code> ensure reliable interaction with the Tosca system. 
+
 
 # Migrating <code class="expression">space.vars.OIM</code> version to 7.235 or above
 
@@ -586,13 +622,26 @@ Update the custom workflow as described below:
 * The OAuth Grant Type is automatically set to Password Based.
 * Existing Username and Password values configured for the ReadyOne system are retained and used for OAuth authentication.
 * The Client ID is automatically set to IOMApp, which is the default Client ID provided by ReadyOne.
-* If your ReadyOne environment uses a custom Client ID configured in OAuth.config. In ReadyOne system installation folder, update the Client ID field in the ReadyOne system form in OIM accordingly.
+* If your ReadyOne environment uses a custom Client ID configured in OAuth.configin ReadyOne system installation folder, update the Client ID field in the ReadyOne system form in OIM accordingly.
 * If you want to use `Refresh token based` instead of `Password based` as the OAuth Grant Type:
   1. Select `Refresh token based` as the **OAuth Grant Type**.
   2. Provide a valid ReadyOne **Refresh Token** in the **Refresh Token** field.
-  3. Refer to [Generate Refresh Token](../../connectors/readyone.md#Generate-the-Refresh-token) to learn how to generate a refresh token.
+  3. Refer to [Generate Refresh Token](../../connectors/readyone.md#Generate-Refresh-token) to learn how to generate a refresh token.
 
 **Why this change?**
 * ReadyOne authentication has been migrated to OAuth to:
   * Eliminate the dependency on the ReadyOne service.
   * Align with modern security and authentication standards.
+
+
+
+# Migrating <code class="expression">space.vars.OIM</code> version to 7.242 or above
+
+**Applicable When**
+
+* System: Jira
+* Scenario: Applicable only when the Jira deployment type is Cloud and Zephyr Scale is selected as the test management plugin.
+
+**Actions**
+
+* Provide the Zephyr Scale Extension ID for the Jira instance in the system configuration. For instructions on obtaining the Extension ID, refer to the [Zephyr Scale Extension ID](../../connectors/jirazephyrscale.md#zephyr-scale-extension-id)   section.

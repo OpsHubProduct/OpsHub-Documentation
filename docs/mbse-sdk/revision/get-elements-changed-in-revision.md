@@ -30,7 +30,7 @@ Connector implementation must:
 
 - Compare `parentRevisionId` and `revisionId`
 - Return only elements that were changed between these two revisions
-- Filtering changes based on provided `elementTypeIds` is optional. If the end system does not support filtering by element type, OIM will handle the filtering.
+- Filter changes based on the provided `elementTypeIds` if the connector allows filtering; if not, OIM will handle the filtering.
 - Return results in the expected MBSE change format
 
 ---
@@ -53,7 +53,7 @@ GET: /mbse/api/1.0/revisions/diff
 | Name              | Mandatory | Type          | Description |
 |-------------------|-----------|--------------|-------------|
 | projectId         | True      | String       | ID of the project. |
-| elementTypeIds    | False     | List<String> | List of element type IDs defined in `element-types` JSON configuration. Only changes related to these element types must be returned. |
+| elementTypeIds    | False     | List<String> | List of element type IDs defined in `element-types` JSON configuration. If the connector allows filtering, filter and return only changes related to these element types; otherwise, OIM will handle the filtering. |
 | branchId          | False     | String       | ID of the branch. If omitted, default branch behavior of the end system should apply. |
 | revisionId        | True      | String       | Target revision ID for which diff is required. |
 | parentRevisionId  | True      | String       | Source (previous) revision ID from which the diff must be calculated. |

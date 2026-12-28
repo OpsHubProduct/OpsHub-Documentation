@@ -25,12 +25,12 @@ Refer to the following screenshot for reference:
 **Aha! System form details** 
 
 
-| **Field Name**               | **Description**                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---------------------------- |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **System Name**              | Provide the system's name                                                                                                                                                                                                                                                                                                                                                                                     |
-| **Instance URL**             | Provide Instance URL of the Aha! instance. This URL will be used for communicating to Aha! API. The format of the URL is: https:// <company _name>.aha.io Example: https://opshub-inc.aha.io                                                                                                                                                                                                                  |
-| **User Email**               | Provide the email Id of a dedicated user who will be used for communicating with Aha! API. This user should have the required privileges to use the Aha! API. For more details on the required privileges, please refer to [User privileges](aha.md#user-privileges) section.                                                                                                                                 |
-| **API Token**                | Provide the bearer API Token generated in Aha! for the user given in "User Email" field. Please refer to [Steps for generating the API token](aha.md#steps-for-generating-the-api-token) section for generating the API token.                                                                                                                                                                                |
+| **Field Name**               | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------------------- |---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **System Name**              | Provide the system's name                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Instance URL**             | Provide Instance URL of the Aha! instance. This URL will be used for communicating to Aha! API. The format of the URL is: https:// <company _name>.aha.io Example: https://opshub-inc.aha.io                                                                                                                                                                                                                                          |
+| **User Email**               | Provide the email Id of a dedicated user who will be used for communicating with Aha! API. This user should have the required privileges to use the Aha! API. For more details on the required privileges, please refer to [User privileges](aha.md#user-privileges) section.                                                                                                                                                         |
+| **API Token**                | Provide the bearer API Token generated in Aha! for the user given in "User Email" field. Please refer to [Steps for generating the API token](aha.md#steps-for-generating-the-api-token) section for generating the API token.                                                                                                                                                                                                        |
 | **Metadata Details**         | The user can edit entity types based on his/her Aha! instance details for system metadata. For the format and guidance related to filling these details in JSON form, please refer to [Understanding JSON Input](aha.md#understanding-json-input) section.                                                                                                                                                                            |
 | **Base URL for Remote Link** | Provide different Instance URL of the Aha! instance. This URL is used for generating the Remote Link. E.g., if the Instance URL is https://opshubTest33.aha.io/ or any API node URL, but Remote Link needs to be generated with a different Instance URL such as https://opshubTest.aha.io/. **Note** : If "Base URL for Remote Link" is empty, it will use Instance/Server URL to generate Remote Link if configured on Integration. |
 
@@ -40,9 +40,9 @@ During system configuration, user can customize entity names and field definitio
 This configuration can be used in the following scenarios:
 
 #### 1. Mapping Renamed Entities
-Aha! uses fixed standard entities, but user can customize their labels (for example, renaming **Initiative** to **Product initiatives**).
+Aha! has default display names for the entities, but user can customize them (for example, renaming **Initiative** to **Product initiatives**).
 * **Internal Entity Names:** Please ensure the `internalName` values remain exactly as provided in the example JSON below.
-* **Display Names:** The user can update the `displayName` values to match the custom terminology configured in the Aha! workspace.
+* **Display Names:** The user can update the `displayName` values to match the configured display name of entities in the Aha! workspace.
 
 #### 2. Updating Field Metadata
 If the user introduces new system fields, updates field types, or adjusts standard/custom field configurations in Aha!, the user can define them here to ensure the integration reflects the latest workspace setup. Please refer to the JSON structure provided below for the required schema and attributes.
@@ -209,6 +209,7 @@ Set the **Query** as per Aha! encoded query format. Criteria is only applicable 
 | -------------- | --------------------------------------------------------------- | ------------------------ |
 | `q`            | Target lookup on entity having source entity's id in name field | q='@source _system _id@' |
 
+
 # Known Behaviour
 
 * From Aha! UI, issue type can be changed for entity. Currently, such conversions will create a new entity in the target and the previous one will be orphaned.
@@ -219,7 +220,7 @@ Set the **Query** as per Aha! encoded query format. Criteria is only applicable 
   * **Note** The above fields will be deprecated in future releases and replaced with link-based support.
 * Hierarchy sync is not supported. Hence, the synchronization of ranking the requirements and to-dos will not be supported.
 * Attachment and inline image synchronization is not supported for fields of type Table and other complex type of fields.
-* User mention for portal users will not be processed as user mention and its value will be synchronized as text(Value from source).
+* User mention for portal users will be synchronized as text(user value coming from source).
 * Entity mention is not supported for the following entities in the given scenarios:
   * **When Aha! is configured as the target system,** Entity mention is not supported for Goals, Notes, and To-Do entities.
   * **When Aha! is configured as the source system,** Entity mention through source URL configuration is not supported for the Goals entity.
@@ -239,6 +240,8 @@ Set the **Query** as per Aha! encoded query format. Criteria is only applicable 
 * Renaming a custom link type will not update the previously synchronized link with old name.
   * For example, if name of the custom link is **goals** and few links are synchronized under link type **goals**.
   * If the link type is changed from **goals** to **custom_goals** then all the links will be synchronized as new link type, and the old links will not be updated.
+* Records of a **Table** field, which the integration user does not have permission to access, will be skipped during synchronization and will not be synchronized to the target entity.
+  * For example, if a table field links records from an Aha! workspace in which the integration user has no access, then those inaccessible records will not be synchronized.
 
 ### User type field sync
 * **History synchronization is not supported** for **System user** and **Custom user** fields due to Aha! API limitations. These fields support **Current state** synchronization only.
@@ -247,24 +250,24 @@ Set the **Query** as per Aha! encoded query format. Criteria is only applicable 
       <FieldName>.Name
       ```
 
-    The `.Name` field stores the history of the corresponding user field as the user's **display name**.
+      The `.Name` field stores the history of the corresponding user field as the user's **display name**.
 
-    Examples:
+      Examples:
 
-    | **User-type Field** | **Read-only Text Field**  |
-    |---------------------|---------------------------|
-    | Owner               | Owner.Name                |
-    | Custom User         | Cusotm User.Name          |
-    | Created By          | Created By.Name           |
+      | **User-type field** | **Read-only text field** |
+      |---------------------|--------------------------|
+      | Owner               | Owner.Name               |
+      | Custom User         | Cusotm User.Name         |
+      | Created By          | Created By.Name          |
 
-    If history synchronization is required for a User-type field, map the corresponding `.Name` field along with User-type field.
+      If history synchronization is required for a User-type field, map the corresponding `.Name` field along with User-type field.
 
-    | **Requirement**               | **Field to Map**                   |
-    |-------------------------------|------------------------------------|
-    | Current state synchronization | `Assigned to`                      |
-    | History state synchronization | `Assigned to` & `Assigned to.Name` |
+      | **Requirement**               | **Field to map**                   |
+      |-------------------------------|------------------------------------|
+      | Current state synchronization | `Assigned to`                      |
+      | History state synchronization | `Assigned to` & `Assigned to.Name` |
 
-    For History state synchronization, map both the User-type field and its corresponding `.Name` field. The User-type field is used to synchronize the current user value, while the corresponding `.Name` field provides the user's display name for history sync.
+      For History state synchronization, map both the User-type field and its corresponding `.Name` field. The User-type field is used to synchronize the current user value, while the corresponding `.Name` field provides the user's display name for history sync.
 
 
 ![Read only text type field for each system and custom user type field](img.png)
@@ -302,19 +305,18 @@ Set the **Query** as per Aha! encoded query format. Criteria is only applicable 
         * Total delay = 5 minutes (processing) + configured polling interval.
         * Example: If polling is set to 5 minutes, creations/updates may reflect after approximately 10 minutes.
       * **Current-State-Based Synchronization with Revision History**
-        * In current state-based synchronization, if a **getEntityRevisions** utility method is used to retrieve history during mapping, synchronization of event will be in 5-minutes delay from curren time. This happens because aha merges audit records within 5-minute intervals done on the same field.
+        * If the integration is running on  current state-based synchronization and you are syncing history of source to target system's field or comment, then the field updates may be delayed if changes are made within last 5 minutes.
+          * Reason: This happens because Aha merges audit records within 5-minute intervals done on the same field.
         * Example Timeline:
           * Time T1: field1 value changed from **A** to **B**
           * Time T2: field2 value changed from **1** to **2**
           * Time T3: field1 value changed from **B** to **C**
           * Time T4: field1 value changed from **C** to **D**
-        * Aha end system Audits will be as follows:
+        * Aha end system audits will be as follows:
           * Time T1: field1 value changed from **A** to **D**
           * Time T2: field2 value changed from **1** to **2**
-        * Current sync execution starts at time T5.
-        * As part of the history stabilization mechanism, the system will wait for 5 minutes before processing revisions.
-        * During this waiting interval, if field2 undergoes another update in the end system, the revision corresponding to field2 may fetch the newer value of the field, whereas the current entity state may still show older value of field2.
-        * The latest update for field2 will be captured and synchronized in the subsequent synchronization cycle.
+        * OIM current sync execution starts at time T5.
+        * The updates made on the field2 will be synchronized in next synchronization cycle because of Aha's audits behavior.
   * Metadata is not available for the system fields. So, we are providing static metadata in the system itself. Here, the user can change the display name of the entity. User can provide the entity name using the JSON input, and if any user doesn't provide any JSON input, an inbuild entity display name will be considered.
   * In Aha! Develop instance, for **Epic & Feature** type of entities, **Workspace** field is not available for synchronization.
   * In Aha! Develop instance, for **Requirement** type of entity, **Initial estimate, Detailed estimate & Actual effort** fields will not be synced.
@@ -322,6 +324,7 @@ Set the **Query** as per Aha! encoded query format. Criteria is only applicable 
   * For synchronizing updates of **Proxy votes** and **Submission portal details** fields for Idea entities, an additional field update is required. This is because changes to these fields do not update the entity's last modified time.
   * **Custom Key Result** field is treated as a **text** field due to API unavailability.
   * Attachment field: If Aha! is the target system and the attachment mapping is configured to use field-type attachments, at least one attachment should be present in the corresponding field.
+  * Soft delete is not supported for the To-Do entity, as the Aha does not provide a way to recover/restore entity.
   * **Hierarchical relationship limitation for Goal, Initiative and Release entity:**
     * The **"Contains goals"** relationship for **Goal** entities is not available through the Aha! API and therefore cannot be synchronized.
     * The **"Child initiatives"** relationship for **Initiative** entities is not available through the Aha! API and therefore cannot be synchronized.
