@@ -2549,6 +2549,25 @@ After synchronization, the Jira entity has an External Link with the **Remote UR
     **For example -** 
     Wiki text `"     Test No Format"` → will be rendered as `"Test No Format"` (without space)
 
+## Markdown and Wiki Conversion
+
+When a Markdown field (for example, the GitHub Issue Description) is synchronized with a Jira Wiki field, <code class="expression">space.vars.OIM</code> converts the formatting in both directions.
+
+**Markdown to Wiki**
+
+* Standard Markdown elements such as headings, lists, tables, links and code blocks are converted to the equivalent wiki formatting.
+* HTML that is embedded in Markdown content is converted to the equivalent wiki formatting wherever possible.
+* Limitations:
+  * Task lists (`- [ ]`, `- [x]`) are not supported due to a limitation in the Jira API. They are converted as plain text.
+  * Lists inside tables: line breaks are not preserved correctly, and the nested list formatting inside table cells is flattened or distorted.
+
+**Wiki to Markdown**
+
+* Wiki content is converted to Markdown through an intermediate HTML conversion.
+* Limitations:
+  * Macros that have no Markdown equivalent (for example, `{panel}`, `{info}` and custom macros) are kept as raw text.
+  * Lists inside tables: line breaks are not preserved correctly, and the nested list formatting inside table cells is flattened or distorted.
+
 ## For Team-Managed type of Projects in Jira Cloud
 
 * User can't create single Integration for Multiple Projects synchronization  [i.e. Multiproject Integration]. Multi project integration can be configured for projects having same Templates  [i.e. Same/Shared Issue Types, Fields details etc...] whereas Team-Managed Project type is explicitly designed for teams who want to control their own working processes and practices in a self-contained space. Which leads to different configurations for different project as well as different entity types. Hence for Team Managed projects, user need to configure individual integrations for each projects as per their Template.
