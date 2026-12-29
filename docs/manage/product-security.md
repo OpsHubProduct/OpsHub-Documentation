@@ -66,7 +66,7 @@ Our security practices are aligned with widely accepted standards and frameworks
             <td>7.242</td>
             <td>7.243</td>
         </tr>
- <tr>
+     <tr>
             <td>Third party</td>
             <td>High</td>
             <td>Apache Tomcat Missing Release of Memory via WebSocket (<a href="https://github.com/advisories/GHSA-7pw5-29rm-g4w8">GHSA-7pw5-29rm-g4w8</a>)</td>
@@ -75,14 +75,12 @@ Our security practices are aligned with widely accepted standards and frameworks
             <td>7.243</td>
         </tr>
     <tr>
-        <td>Third party</td>
-        <td>Medium</td>
-        <td>Security vulnerability in Apache Log4j Core
-            (<a href="https://cvemon.intruder.io/cves/CVE-2026-49844">CVE-2026-49844</a>)
-        </td>
-        <td>Not directly impacted as we do not use Log4j's MapMessage for logging.</td>
-        <td>7.227</td>
-        <td>7.243</td>
+            <td>Third party</td>
+            <td>Medium</td>
+            <td>Security vulnerability in Apache Log4j Core (<a href="https://cvemon.intruder.io/cves/CVE-2026-49844">CVE-2026-49844</a>)</td>
+            <td>Not directly impacted as we do not use Log4j's MapMessage for logging.</td>
+            <td>7.227</td>
+            <td>7.243</td>
     </tr>
     </tbody>
 </table>
@@ -123,22 +121,6 @@ Our security practices are aligned with widely accepted standards and frameworks
             <td>High</td>
             <td>Apache Tomcat Denial of Service in HTTP/2 Initial Connection Handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-118233">CVE-2026-118233</a>)</td>
             <td>Not directly impacted as OIM does not use HTTP/2 in the connectors.</td>
-            <td>7.242</td>
-            <td>Dec 2026</td>
-        </tr>
-        <tr>
-            <td>Third Party</td>
-            <td>High</td>
-            <td>Apache Tomcat Missing Release of Resource in HTTP/2 Initial Connection Handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-116830">CVE-2026-116830</a>)</td>
-            <td>Not directly impacted as OIM does not use HTTP/2 in the connectors.</td>
-            <td>7.242</td>
-            <td>Dec 2026</td>
-        </tr>
-        <tr>
-            <td>Third Party</td>
-            <td>High</td>
-            <td>Apache Tomcat Missing Release of Memory via WebSocket (<a href="https://www.cve.org/CVERecord?id=CVE-2026-116600">CVE-2026-116600</a>)</td>
-            <td>Not directly impacted as OIM does not rely on WebSocket interactions for its operations.</td>
             <td>7.242</td>
             <td>Dec 2026</td>
         </tr>
