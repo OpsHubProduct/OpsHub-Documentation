@@ -85,48 +85,6 @@ Our security practices are aligned with widely accepted standards and frameworks
     </tbody>
 </table>
 
- 
-### Open Vulnerabilities
-
-<table>
-    <thead>
-        <tr>
-            <th width="100">Category</th>
-            <th width="60">Severity</th>
-            <th>Summary</th>
-            <th width="250">Impacted Area</th>
-            <th width="90">Reported In Release</th>
-            <th width="80">ETA</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>Third Party</td>
-            <td>High</td>
-            <td>Apache Tomcat Denial of Service via HTTP Upgrade Memory Leak (<a href="https://github.com/advisories/GHSA-v63r-6wjc-6qxc">GHSA-v63r-6wjc-6qxc</a>)</td>
-            <td>Not directly impacted as OIM does not expose unauthenticated HTTP endpoints.</td>
-            <td>7.242</td>
-            <td>Dec 2026</td>
-        </tr>
-        <tr>
-            <td>Third Party</td>
-            <td>High</td>
-            <td>Apache Tomcat Denial of Service via WebSocket Memory Leak (<a href="https://github.com/advisories/GHSA-7pw5-29rm-g4w8">GHSA-7pw5-29rm-g4w8</a>)</td>
-            <td>Not directly impacted as OIM does not rely on WebSocket interactions for its operations.</td>
-            <td>7.242</td>
-            <td>Dec 2026</td>
-        </tr>
-        <tr>
-            <td>Third Party</td>
-            <td>High</td>
-            <td>Apache Tomcat Denial of Service in HTTP/2 Initial Connection Handling (<a href="https://www.cve.org/CVERecord?id=CVE-2026-118233">CVE-2026-118233</a>)</td>
-            <td>Not directly impacted as OIM does not use HTTP/2 in the connectors.</td>
-            <td>7.242</td>
-            <td>Dec 2026</td>
-        </tr>
-    </tbody>
-</table>
-
 ## Application Security
 
 OpsHub applies a multi-layered approach to ensure the security of OpsHub Integration Manager.
