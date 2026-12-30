@@ -12,7 +12,7 @@ To get a complete picture of <code class="expression">space.vars.OIM</code> inst
 | Component | Detail |
 |-----------|--------|
 | **User prompt** | "Give me a full health check of my OIM instance — I want to know the resource usage, how integrations are doing, and if there are any failures I should be worried about." |
-| **MCP tools invoked** | `health_checkup_planner` → `get_oim_system_information` → `get_integrations_list` → `get_systems_list` → `get_processing_failures_list` → `get_global_failures_list` → `get_mappings_list` |
+| **MCP tools invoked** | `guide` (`plan`) → `metadata` (`oim_system`) → `integration` (`list`) → `system` (`list`) → `failure` (`list_processing`) → `failure` (`list_global`) → `mapping` (`list`) |
 | **AI assistant steps** | Fetches instance resource data (RAM allocation, memory used, disk space, DB connections, HTTP threads) → retrieves integrations with entity pair execution statuses, last sync times, and failure counts → retrieves and groups failures by cause. |
 | **AI assistant output** | A health dashboard with overall status (HEALTHY / WARNING / CRITICAL), resource summary, integration and failure summaries, and prioritised recommendations. |
 

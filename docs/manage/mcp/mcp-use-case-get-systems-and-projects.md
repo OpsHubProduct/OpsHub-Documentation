@@ -12,7 +12,7 @@ A user wants to find out which systems are configured in <code class="expression
 | Component | Detail |
 |-----------|--------|
 | **User prompt** | "What systems are configured in OIM? And what projects are integrated between System A and System B?" |
-| **MCP tools invoked** | `get_systems_list` → `get_integrations_list` → extract project pairs from integration details |
+| **MCP tools invoked** | `system` (`list`) → `integration` (`list`) → extract project pairs from integration details |
 | **AI assistant steps** | Retrieves all configured systems → filters integrations by the two specified systems → extracts project pairs and sync directions. |
 | **AI assistant output** | A summary of all configured systems, followed by a list of project pairs with sync directions between the two specified systems. |
 

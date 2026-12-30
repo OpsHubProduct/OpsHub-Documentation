@@ -120,10 +120,10 @@ GET `/export/usage-reports`
 
 ## Using MCP
 
-The usage reports can also be downloaded through the MCP server, using the `export_usage_report` tool. The tool takes an optional `months` input, a whole number from 1 to 12:
+The usage reports can also be downloaded through the MCP server, using the `export_usage` action of the `reporting` tool. It takes an optional `months` input, a whole number from 1 to 12:
 
-- Without `months`, the tool returns the **Usage Reports.zip** file with the default reports.
-- With `months`, the tool returns the **Usage Report (Last N Months).xlsx** file.
+- Without `months`, the action returns the **Usage Reports.zip** file with the default reports.
+- With `months`, the action returns the **Usage Report (Last N Months).xlsx** file.
 
 For example, you can ask the AI assistant: *"Export the usage report for the last 3 months."* For more details, refer to [MCP Available Tools](../mcp/mcp-available-tools.md#reporting-tools).
 

@@ -645,3 +645,21 @@ To address this and align with modern standards:
 **Actions**
 
 * Provide the Zephyr Scale Extension ID for the Jira instance in the system configuration. For instructions on obtaining the Extension ID, refer to the [Zephyr Scale Extension ID](../../connectors/jirazephyrscale.md#zephyr-scale-extension-id)   section.
+
+# Migrating <code class="expression">space.vars.OIM</code> version to 7.245 or above
+
+## Update the tool names used by MCP clients
+
+**Applicable When**
+
+* An AI assistant or any other MCP client is connected to the <code class="expression">space.vars.OIM</code> MCP server, and any prompts or scripts that mention tool names are defined.
+
+**Actions**
+
+1. Reconnect or restart the MCP client so that it loads the new tool list.
+2. Replace the old tool names in the settings of the MCP client, such as lists of automatically approved tools. Refer to [MCP Tool Name Changes](../mcp/mcp-tool-name-changes.md).
+3. Replace the old tool names in saved prompts and instructions. Prompts that describe a task without naming tools need no change.
+
+**Reason**
+
+* Earlier versions had a separate tool for each operation. To optimize token consumption, these tools have been merged into one tool for each functionality, with an `action` input that selects the operation. **Every operation is still available**, but the old names no longer work.

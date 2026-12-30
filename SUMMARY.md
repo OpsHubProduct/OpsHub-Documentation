@@ -95,6 +95,7 @@
         * [Get Started](docs/manage/mcp/getting-started-with-mcp.md)
         * [Configuration](docs/manage/mcp/mcp-configuration.md)
         * [Available Tools](docs/manage/mcp/mcp-available-tools.md)
+            * [MCP Tool Name Changes](docs/manage/mcp/mcp-tool-name-changes.md)
         * [MCP Capability Matrix](docs/manage/mcp/mcp-capability-matrix.md)
         * [Sample Use Cases](docs/manage/mcp/mcp-sample-use-cases.md)
             * [Integration Health Monitoring](docs/manage/mcp/mcp-use-case-integration-healthcheck.md)

@@ -12,7 +12,7 @@ A user wants to review the processing failures across integrations and retry the
 | Component | Detail |
 |-----------|--------|
 | **User prompt** | "Show me the processing failures and retry them." |
-| **MCP tools invoked** | `get_processing_failures_list` → `retry_processing_failures` |
+| **MCP tools invoked** | `failure` (`list_processing`) → `failure_write` (`retry`) |
 | **AI assistant steps** | Retrieves failures with messages and item details → presents list for user review → retries on confirmation → reports results. |
 | **AI assistant output** | A list of processing failures with failure details, followed by confirmation of which failures were successfully re-queued. |
 

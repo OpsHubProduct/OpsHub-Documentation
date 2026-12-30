@@ -19,22 +19,22 @@ The `[User:<username>]` and `[ReqId:<correlation_id>]` prefixes identify the use
 
 For example:
 ```
-2026-08-13 10:38:26.570+05:30 DEBUG [boundedElastic-1] co.op.mc.McpToolRegistrar - [User:admin] [ReqId:448d8ff2-dab5-4da6-ba8a-24bdde8e57c9] Executing tool=get_schema with arguments={toolName=update_system}
-2026-08-13 10:38:26.701+05:30 DEBUG [boundedElastic-1] co.op.mc.McpToolRegistrar - [User:admin] [ReqId:448d8ff2-dab5-4da6-ba8a-24bdde8e57c9] Successfully executed MCP tool: update_system, Tool Call Result: ...
+2026-08-13 10:38:26.570+05:30 DEBUG [boundedElastic-1] co.op.mc.McpToolRegistrar - [User:admin] [ReqId:448d8ff2-dab5-4da6-ba8a-24bdde8e57c9] Executing tool=mapping:list with arguments={action=list, listParams={searchText=Jira}}
+2026-08-13 10:38:26.701+05:30 DEBUG [boundedElastic-1] co.op.mc.McpToolRegistrar - [User:admin] [ReqId:448d8ff2-dab5-4da6-ba8a-24bdde8e57c9] Successfully executed MCP tool: mapping:list, Tool Call Result: ...
 ```
 
 Typical entries include:
 
-- **Tool invocations**: Logged  with prefix `Executing tool=<tool_name>` - shows the tool called and the arguments passed
-- **Tool results**: Logged  with prefix `Successfully executed MCP tool: <tool_name>` - shows the result returned
+- **Tool invocations**: Logged  with prefix `Executing tool=<tool_name>:<action>` - shows the tool and action called and the arguments passed
+- **Tool results**: Logged  with prefix `Successfully executed MCP tool: <tool_name>:<action>` - shows the result returned
 
 > **Note**: Credential-like values (passwords, tokens, API keys, secrets) are not present in the logs as-is - they appear masked as `********`.
 
 ## Debugging
 
 - **To verify MCP server started and tools are registered**: Search for `Registering MCP tool` - confirms the MCP server started and all tools are available.
-- **To check if an MCP request is being processed**: Search for `Executing tool=<tool_name>` (e.g., `Executing tool=get_integrations_list`) - confirms the request reached the server and processing has begun.
-- **To check the result of a processed request**: Search for `Successfully executed MCP tool: <tool_name>` - confirms the request completed and returned a result.
+- **To check if an MCP request is being processed**: Search for `Executing tool=<tool_name>:<action>` (e.g., `Executing tool=integration:list`) - confirms the request reached the server and processing has begun.
+- **To check the result of a processed request**: Search for `Successfully executed MCP tool: <tool_name>:<action>` - confirms the request completed and returned a result.
 - **To trace a single tool call end-to-end**: Search the log for its `[ReqId:<id>]` correlation ID - this returns the request, the response, and any error logged for that call. If a tool call fails, the same correlation ID is also included in the error returned to the client.
 - **To find failures**: Search for `ERROR` or `WARN` in the log.
 ---
