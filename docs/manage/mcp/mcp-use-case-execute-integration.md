@@ -13,7 +13,7 @@ A user wants to immediately trigger all active integrations between two configur
 | Component | Detail |
 |-----------|--------|
 | **User prompt** | "Execute all active integrations between Jira and HP ALM right now." |
-| **MCP tools invoked** | `get_integrations_list` (filtered by system pair and ACTIVE status) → `execute_status_change` (status: EXECUTE) |
+| **MCP tools invoked** | `integration` (`list`, filtered by system pair and ACTIVE status) → `integration_write` (`execute`) |
 | **AI assistant steps** | Retrieves active integrations between the specified systems → presents list for user confirmation → triggers sync cycle for each and reports results. |
 | **AI assistant output** | A list of integrations that were successfully triggered, along with their IDs and names. |
 
