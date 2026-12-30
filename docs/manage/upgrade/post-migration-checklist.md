@@ -645,3 +645,28 @@ To address this and align with modern standards:
 **Actions**
 
 * Provide the Zephyr Scale Extension ID for the Jira instance in the system configuration. For instructions on obtaining the Extension ID, refer to the [Zephyr Scale Extension ID](../../connectors/jirazephyrscale.md#zephyr-scale-extension-id)   section.
+
+# Migrating <code class="expression">space.vars.OIM</code> version to 7.245 or above
+
+## Recommended MSSQL JDBC driver update
+
+**Applicable When**
+
+* Database: MSSQL 2014 or above
+* Scenario: The installed MSSQL JDBC driver version is lower than 13.6.3.
+
+> **Note:** This update is recommended, not mandatory. Existing 10.x and 12.x drivers continue to work. For MSSQL 2012, continue using driver version 10.2.
+
+**Actions**
+
+1. Stop the OpsHub Server service.
+2. Take a backup of the existing MSSQL JDBC driver files from the directories mentioned in the steps below, and keep it outside the installation folder.
+3. Download [sqljdbc_13.6.3.0_enu.tar.gz](https://go.microsoft.com/fwlink/?linkid=2390232) and extract it.
+4. In `<INSTALLATION_PATH>/AppData/Connector_Jars`, delete the existing `mssql-jdbc-<version>.jre11.jar` and copy `mssql-jdbc-13.6.3.jre11.jar` from `sqljdbc_13.6/enu/jars` of the extracted package.
+5. If `<INSTALLATION_PATH>/OpsHubServer/lib` also contains an `mssql-jdbc-<version>.jre11.jar`, delete it.
+6. If Windows authentication is being used, delete the existing `mssql-jdbc_auth-<version>.x64.dll` from `<INSTALLATION_PATH>/OpsHub_Resources/jre/bin` and copy `mssql-jdbc_auth-13.6.3.x64.dll` from `sqljdbc_13.6/enu/auth/x64` of the extracted package.
+7. Start the OpsHub Server service.
+
+**Reason**
+
+* With older MSSQL JDBC driver versions, some operations may intermittently fail with the NullPointerException `Cannot read the array length because "params" is null`.

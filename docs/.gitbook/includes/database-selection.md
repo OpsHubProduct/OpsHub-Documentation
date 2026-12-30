@@ -205,9 +205,9 @@ with the Latin1_General_CS_AS collation (default collation), consider [Advance I
 
 - MSSQL with version 2014 onwards:
 
-  - sqljdbc_12.2.0.0_enu.tar.gz databse connector driver.
+  - sqljdbc_13.6.3.0_enu.tar.gz databse connector driver.
 
-  - The path to sqljdbc_12.2.0.0_enu.tar.gz is required while installing <code class="expression">visitor.claims.unsigned.product</code> with MSSQL database.
+  - The path to sqljdbc_13.6.3.0_enu.tar.gz is required while installing <code class="expression">visitor.claims.unsigned.product</code> with MSSQL database.
 
 
 **a) SQL Authentication Mode**  

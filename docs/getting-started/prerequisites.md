@@ -61,8 +61,8 @@ Note: If the database is hosted on a separate Windows machine, the operating sys
 | Database Type  | Database Version | Download Link                                                                                                               |
 | -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | **MySQL**      | All              | [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j)                                                            |
-|  **MSSQL**     | 2012 and lower   | [Download Link](https://www.microsoft.com/en-in/download/details.aspx?id=11774)                                             |
-|  | 2014 onward      | [Release Notes](https://learn.microsoft.com/en-us/sql/connect/jdbc/release-notes-for-the-jdbc-driver?view=sql-server-ver16) |
+|  **MSSQL**     | 2012             | [sqljdbc_10.2.0.0_enu.tar.gz](https://go.microsoft.com/fwlink/?linkid=2186164)                                             |
+|  | 2014 onward      | [sqljdbc_13.6.3.0_enu.tar.gz](https://go.microsoft.com/fwlink/?linkid=2390232)                                             |
 | **Oracle**     | 19c              | [Oracle JDBC 19c](https://www.oracle.com/database/technologies/appdev/jdbc-ucp-19c-downloads.html)                         |
 | **PostgreSQL** | All              | [PostgreSQL JDBC](https://jdbc.postgresql.org/download/)                                                                    |
 

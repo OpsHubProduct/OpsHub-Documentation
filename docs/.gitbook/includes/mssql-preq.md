@@ -2,6 +2,10 @@
 
 - **Supported versions:** 2012 or above  
 - MS SQL version should support TLS v1.2 protocol or above, as it is recommended to use MS SQL with TLSv1.2 enabled. Refer [this link](https://support.microsoft.com/en-us/topic/kb3135244-tls-1-2-support-for-microsoft-sql-server-e4472ef8-90a9-13c1-e4d8-44aad198cdbe) to upgrade MS SQL server to enable support for TLSv1.2 or above.
+- **Recommended JDBC driver:**                                                                                                                                                                          
+    - **MS SQL 2014 or above:** version 13.6.3 ([download sqljdbc_13.6.3.0_enu.tar.gz](https://go.microsoft.com/fwlink/?linkid=2390232))                                                                  
+    - **MS SQL 2012:** version 10.2.0 ([download sqljdbc_10.2.0.0_enu.tar.gz](https://go.microsoft.com/fwlink/?linkid=2186164))                                                                           
+    - **Note:** Existing installations with driver versions 10.x and 12.x are still supported. However, with driver versions below 13.6.0, some operations may intermittently fail with the error `Cannot read the array length because "params" is null`.
 - Enable Client protocols **TCP/IP** and **Named pipes** on MSSQLSERVER instance
 
 <span style="color:blue">**User permission pre-requisites list:**</span>
