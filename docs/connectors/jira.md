@@ -1897,7 +1897,7 @@ Also, the user can rename the "Default Folder" as per his/her liking.
     * A Test Run is synchronized when it is executed (its status changes) or when its Test Execution is updated. A change made to an already executed Test Run without a change of its status, for example, a comment added later or a changed custom field, is synchronized with the next update of its Test Execution.
 4. Call Test steps: If only the Test called by a Call Test step is changed, the change is not detected as an update of the calling Test. It is synchronized with the next update of the calling Test.
     * Example: Step 2 of Test `T1` calls Test `T2`. If step 2 is changed to call Test `T3` instead, with no other change in `T1`, the target copy of `T1` keeps calling `T2`. When `T1` is updated next, for example its summary, step 2 in the target calls the synchronized copy of `T3`.
-5. Test steps: User mentions within test steps are not translated.
+5. Test steps: User mentions within test steps are not supported.
 
 ### Jira Cloud Instance
 
