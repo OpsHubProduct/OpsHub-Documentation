@@ -1,37 +1,72 @@
 {% if "OM4ADO" !== visitor.claims.unsigned.product && "OAM" !== visitor.claims.unsigned.product %}
+
+# New Versions
+
+* Jira Xray Data Center: 8.6.3
+
 # New Entities
-* Azure DevOps Server/Services: Delivery Plan
-* Zephyr Enterprise: Phase
- 
+
+* Jira Xray (Cloud and Data Center): Test Repository Folder
+
 # Enhancements
-## Azure DevOps Server/Services
-* Added support for Defect-to-Test Result relationship synchronization.
- 
-## ReadyOne
-* Enhanced ReadyOne Poly Item reference synchronization to prevent failures when the referenced entity has not yet been synchronized.
- 
-## Tricentis Tosca
-* Added support for Tosca workspaces using the Tricentis Server repository type, in addition to SQL Server repositories.
-* Enhanced Personal Access Token (PAT) authentication by adding an authentication user input to the Tosca system configuration.
- 
-# Major Bug Fixes
+
 ## Common
-* Resolved an issue where the Metrics & Trends dashboard displayed the following error for a newly created integration that had not yet been executed: `OH-API-0002: java.lang.NullPointerException: Cannot invoke "java.util.Date.getTime()" because "lastRefreshedDate" is null`
-* Resolved an issue where Metrics & Trends dashboard refresh operations failed in PostgreSQL-based OIM deployments with the following error: `ERROR: column "last_refreshed_at" does not exist`
-* Resolved an issue where renewed SSL certificates for cloud-based systems were not automatically installed after editing and saving the system configuration.
- 
-## Jira
-* Resolved an issue where inline images embedded in Jira rich text fields were not rendered correctly in HTML rich text fields in the target system.
-* Resolved an issue where Jira Service Management Request Type values were not synchronized when multiple Jira fields shared the same schema identifier. This caused OIM to retrieve values from an incorrect field during synchronization.
-* Resolved an issue where issue statuses were not updated correctly during failure retry processing after a previously unavailable Jira workflow transition became available.
- 
-# Documentation
-## Jira Service Management
-* Updated the Jira connector documentation to include the additional permissions required when configuring Jira Service Management as a source or target system.
-{% endif %}
- 
-{% if "OM4ADO" === visitor.claims.unsigned.product %}
+
+* Added support for synchronizing Remote Links as External Links without requiring additional fields.
+    * Please refer to [Sync Remote Entity as an External Link](../integrate/integration-configuration.md#sync-remote-entity-link-as-an-external-link) for more details.
+
+## GitHub
+
+* Reduced GitHub API calls for repository and commit information by approximately 38%.
+
+## MBSE
+
+* Added support for bidirectional synchronization of entity mentions.
+
+## qTest
+
+* Enhanced the Test Log entity to support Test Step Results, and added support for the Parameter Values and Test Case Steps fields in the Test Run entity.
+    * Please refer to the [Test Log documentation](../connectors/tricentis-qTest.md#test-log) for more details.
+
+## ReadyOne
+
+* Added a base Requirement entity type to support synchronizing Requirements across different classifications through a single integration.
+    * Please refer to [Requirement Entity Type Synchronization](../connectors/readyone.md#known-behaviors) for more details.
+
+## ServiceNow
+
+* Enhanced Delete sync performance when processing large numbers of entities.
+
 # Major Bug Fixes
-* Resolved an issue where Area Path migration failed with the following error when the target Azure DevOps project name contained parentheses: `VS402485: The Area/Iteration name is not recognized: Demo Project (ID)`
-* Resolved an issue where HTML fields in Azure DevOps Server 2020 and later versions were incorrectly processed as text fields during migration.
+
+## Common
+
+* Fixed an issue where reconciliation ignored target lookup settings at the integration level and created or updated entities even when configured to **Skip the event** if the target entity is not found.
+
+## Aha
+
+* Fixed an issue where active integrations encountered a global failure with a `NullPointerException` after upgrading to OIM version 7.226 or later, when a lookup field from another system was mapped to the **--None--** field in Aha!.
+
+## HubSpot
+
+* Fixed an issue where synchronization failed for entity types with a large number of fields, resulting in an `HTTP 431` error.
+
+## IBM Engineering Test Management
+
+* Fixed an issue where the Description and Expected values of Entry Criteria and Exit Criteria from Test Plans were not synchronized to the target system.
+* Fixed an issue where attachments of cloned work items across projects were skipped during synchronization to the target system.
+
+## ReadyOne
+
+* Fixed an issue where links between Requirements belonging to different classifications were not synchronized.
+
+{% endif %}
+
+{% if "OM4ADO" === visitor.claims.unsigned.product %}
+
+# Enhancements
+
+* Added support for migrating deployment groups with different names in the target project.
+    * Please refer to [Release Pipeline known limitations and behavior](../.gitbook/includes/tfs-release-pipeline-known-limitations-behavior.md) for more details.
+
 {% endif %}
