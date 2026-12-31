@@ -680,7 +680,7 @@ To address this and align with modern standards:
 **Actions**
 
 1. Reconnect or restart the MCP client so that it loads the new tool list.
-2. Replace the old tool names in the settings of the MCP client, such as lists of automatically approved tools. Refer to [MCP Tool Name Changes](mcp-tool-name-changes.md).
+2. Replace the old tool names in the settings of the MCP client, such as lists of automatically approved tools. Refer to [MCP Tool Name Changes](../mcp/mcp-tool-name-changes.md).
 3. Replace the old tool names in saved prompts and instructions. Prompts that describe a task without naming tools need no change.
 
 **Reason**

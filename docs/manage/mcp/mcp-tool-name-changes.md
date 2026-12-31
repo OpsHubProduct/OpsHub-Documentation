@@ -3,7 +3,7 @@ if: >-
   visitor.claims.unsigned.product !== "OM4ADO" && visitor.claims.unsigned.product !== "OAM"
 ---
 
-This page lists the names of the MCP tools in <code class="expression">space.vars.OIM</code> versions prior to 7.245, and the tool and action that replace each of them. For the steps to follow after an upgrade, refer to [Post Migration Checklists](post-migration-checklist.md). For a description of each tool, refer to [Available Tools](../mcp/mcp-available-tools.md).
+This page lists the names of the MCP tools in <code class="expression">space.vars.OIM</code> versions prior to 7.245, and the tool and action that replace each of them. For the steps to follow after an upgrade, refer to [Post Migration Checklists](../upgrade/post-migration-checklist.md). For a description of each tool, refer to [Available Tools](mcp-available-tools.md).
 
 | Earlier tool | Tool | Action |
 |--------------|------|--------|
