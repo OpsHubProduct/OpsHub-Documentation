@@ -2549,7 +2549,7 @@ After synchronization, the Jira entity has an External Link with the **Remote UR
     **For example -** 
     Wiki text `"     Test No Format"` → will be rendered as `"Test No Format"` (without space)
 
-## Markdown and Wiki Conversion
+## **Markdown and Wiki Conversion**
 
 When a Markdown field (for example, the GitHub Issue Description) is synchronized with a Jira Wiki field, <code class="expression">space.vars.OIM</code> converts the formatting in both directions.
 
