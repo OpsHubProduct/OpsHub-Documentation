@@ -109,6 +109,7 @@
       * [Upgrading Application Version](docs/manage/upgrade/upgrade-application.md)
         * [Pre Migration Checklists](docs/manage/upgrade/pre-migration-checklist.md)
         * [Post Migration Checklists](docs/manage/upgrade/post-migration-checklist.md)
+          * [MCP Tool Name Changes](docs/manage/upgrade/mcp-tool-name-changes.md)
       * [Upgrading Application Version](docs/manage/upgrade/upgrade-application-om4ado.md)
       * [Taking Application Backup](docs/manage/upgrade/taking-application-backup.md)
 * [Supported Connectors](docs/supported-connectors/systems-supported-oim.md)
