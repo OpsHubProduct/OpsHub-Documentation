@@ -13,6 +13,7 @@ An important point to remember is that Reconciliation is not Integration or Migr
 > - Inactive the integration to be reconciled. If the integration is not inactivated, then it will be automatically inactivated once data reconciling starts.  
 > - When Reconciliation is configured on integration, all Failed Events currently associated with the integrations would be **deleted**.
 > - Workspace / Project / Entity type name with Unicode character is not supported.
+> - Remote Entity Id and Remote Entity Link are supported in reconciliation. After an entity is reconciled, the post sync workflow of the integration updates these fields on the source entity. For more information, refer to [Post Sync Workflow](integration-configuration.md#post-sync-workflow).
 
 - To configure Reconciliation, navigate to the integration to be reconciled. Click on reconcile icon as shown below:  
 
