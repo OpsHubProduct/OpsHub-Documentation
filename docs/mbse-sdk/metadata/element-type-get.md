@@ -74,19 +74,11 @@ GET: /mbse/api/1.0/element-types?projectId=<projectId>&elementTypeId=<elementTyp
 
   "comments": {
 
-    "commentElementMetadata": {
-      
-      "elementTypeId": "id of the element type",
-              
-      "titlePropertyName": "property name of element in which title of comment is stored",
-      
-      "bodyPropertyName": "property name of the element in which body of the comment is stored"
-      
-    },
-    
     "commentBodyDataType": "TEXT, HTML, WIKI",
     
     "authorDataType": "USERNAME_AS_USER, EMAIL_AS_USER",
+    
+    "htmlReplacementForNewLine": "<br/>, \\n, or null",
     
     "typesOfComments": [
 
@@ -96,7 +88,11 @@ GET: /mbse/api/1.0/element-types?projectId=<projectId>&elementTypeId=<elementTyp
 
       "etc."
 
-    ]
+    ],
+
+    "commentDateFormat": "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
+
+    "elementReferenceSupported": "true/false | datatype: boolean"
 
   },
 
@@ -127,7 +123,55 @@ GET: /mbse/api/1.0/element-types?projectId=<projectId>&elementTypeId=<elementTyp
 
   },
   
-  "updateLockScope": "ELEMENT, PROJECT, NONE"
+  "updateLockScope": "ELEMENT, PROJECT, NONE",
+
+  "inlineFileUrlPrefix": [
+
+    "https://example.com/files/"
+
+  ],
+
+  "elementReference": {
+
+    "elementReferenceDetails": [
+
+      {
+
+        "tagOrPropertyDataType": "HTML",
+
+        "elementReferenceUrlSelectors": ["a[href^=https://example.com/elements/]"],
+
+        "referenceTemplate": "<a href=\"https://example.com/elements/${entityId}\">${entityDisplayId}</a>",
+
+        "elementId": {
+
+          "attributeName": "href",
+
+          "valueRegex": "^https://example\\.com/elements/([^?#/]+)"
+
+        },
+
+        "elementType":"elementType", 
+        
+        "elementProject": "elementProject"
+
+      }
+
+    ],
+
+    "elementReferenceUrlDetails": [
+
+      {
+
+        "elementWebUrlMatcher": "(https://example\\.com/elements/[^\\s\"'<>]+)",
+
+        "elementIdRegex": "^https://example\\.com/elements/([^?#/]+)"
+
+      }
+
+    ]
+
+  }
 
 }
 ```
@@ -169,15 +213,13 @@ GET: /mbse/api/1.0/element-types?projectId=<projectId>&elementTypeId=<elementTyp
 
 | Parent Parameter | Name                                     | Required | Type | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 |------------------|------------------------------------------|----------|------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **comments**     |                                          | False | | Provide this parameter if the end system supports comments as elements for a given element type. If this parameter is included, the MBSE SDK must implement all required Comment APIs. If comments are not supported, this parameter should not be sent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-|                  | **commentElementMetadata**               | True |  | Metadata configuration required when comments are treated as elements in the end system. Defines how comment information is stored and mapped |
-|                  | commentElementMetadata.elementTypeId     | True | String  | Identifier of the element type that represents comments in the end system.                                                                                                                                                                                                                                                                             |
-|                  | commentElementMetadata.titlePropertyName | True | String  | Name of the property of the comment element in which the comment title is stored. If the end system does not support a separate title field, this may be set to null.                                                                                                                                                                                                                                                                            |
-|                  | commentElementMetadata.bodyPropertyName  | True | String  | Name of the property of the comment element in which the comment body/content is stored                                                                                                                                                                                                                                                                            |
+| **comments**     |                                          | False | | Provide this parameter if the end system supports comments for a given element type. If this parameter is included, the MBSE SDK must implement all required Comment APIs. If comments are not supported, this parameter should not be sent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 |                  | **commentBodyDataType**                  | True | Enum | Data type of the comment body. Supported values: TEXT, HTML, WIKI.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 |                  | **authorDataType**                       | False | Enum | Defines how user information should be provided when creating or syncing comments. Use USERNAME_AS_USER if the end system expects a username. Use EMAIL_AS_USER if the end system expects an email address.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 |                  | **htmlReplacementForNewLine**            | True | String | Exact value for new line character in the comment.<br>Possible values are: ‘<br/>’, ‘\n’ or null.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 |                  | **typesOfComments**                      | True | List`<String>` | The supported list of comment types. E.g., Internal, External, Work Notes, Additional etc. OpsHub will display these comment types under comment mapping. The user can map comment types across connectors to decide the type of comments they want to integrate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|                  | **commentDateFormat**                    | False | String | Date format of the comment dates (`createdDate` and `lastUpdatedDate`). |
+|                  | **elementReferenceSupported**            | False | Boolean | Send true if other elements can be referenced (mentioned) in the comment body; otherwise, false. If true, **elementReference** must also be provided. |
 
 | Parent Parameter | Name | Required | Type | Description                                                                                                                                                                                                |
 |------------------|------|----------|------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -194,3 +236,20 @@ GET: /mbse/api/1.0/element-types?projectId=<projectId>&elementTypeId=<elementTyp
 |                  | isMultiRelationAllowed | True | Boolean | Indicates whether multiple relations of this type can be created for a single element.<br><br>True: If multiple relations of this type can be created.<br>False: if only one relation of this type can be created.<br><br> For example: Adding only one parent is allowed to be added for any element, so set multiRelationAllowed to false for Parent Type. On the other hand, for the ‘Related’ relation type, any number of relations can be added, so send true                                                                                                                                                                                                                                      |
 |                  | isMandatory        | True | Boolean | Indicates whether this relation type is mandatory during element creation or update.<br><br> Set to true if at least one relation of this type must exist.<br>Set to false if the relation is optional.<br><br> For example, it might be mandatory to have a Parent relation to another work item for sub-task or task element type. In this case, send true for the Parent relation type for Task                                                                                                                                                                                                                                                                                                       |
 | | updateLockScope      | True | Enum | OpsHub uses this flag to determine the scope at which a lock should be applied during an update operation. This helps prevent concurrent modification conflicts based on how the end system manages updates.<br><br> * ELEMENT: A lock is applied only at the individual element level during update. Other elements within the same project can still be updated concurrently.<br><br>* PROJECT: A lock is applied at the project level. While an element is being updated, other elements within the same project cannot be updated simultaneously.<br><br>* NONE: No explicit lock is applied during update operations. The end system handles concurrency independently or does not require locking. |
+| | inlineFileUrlPrefix | False | List`<String>` | Prefixes of the inline files and images stored in the end system. <br><br>MBSE Core reads the content of the URLs starting with any of these prefixes with the [Get File](../file/file-get.md) API. All the other URLs are synchronized as they are.<br><br>E.g., if the end system has inline image URLs like `https://example.com/files/image1.png` and `https://example.com/files/image2.png`, the prefix is `https://example.com/files/`. |
+
+| Parent Parameter | Name | Required | Type | Description |
+|------------------|------|----------|------|-------------|
+| **elementReference** | | False | | Provide this parameter if the rich text (comment body, properties or tags) of the given element type can reference (mention) other elements. It defines how a reference is identified and how it is written in the end system. If element references are not supported, this parameter should not be sent.<br><br>MBSE Core converts the references using this metadata. The connector receives the value with the references already in the end system's format. |
+| | **elementReferenceDetails** | True | List | Details of how an element reference looks in the rich text. Provide one entry per supported data type. |
+| | tagOrPropertyDataType | True | Enum | Data type of the rich text containing the reference. Supported values: HTML, HTML_REGEX, WIKI, TEXT, MARKDOWN.<br><br>Use HTML_REGEX if the rich text is HTML, but the references cannot be identified with an HTML selector. |
+| | elementReferenceUrlSelectors | True | List`<String>` | For HTML: selectors of the reference tag.<br>*E.g.* `a[href^=https://example.com/elements/]`<br><br>For other data types: regexes to search the reference. Each regex must have only one group, which captures the ID of the referenced element. |
+| | referenceTemplate | True | String | Template used to write an element reference in the end system. The following variables can be used:<br><br>`${entityId}`: ID of the element<br>`${entityDisplayId}`: Display ID of the element<br>`${entityProject}`: Project name of the element<br>`${entityProjectId}`: Project ID of the element<br>`${entityType}`: Type of the element<br><br>For HTML, the template must be a single HTML element. |
+| | **elementId** | True | | Defines from where the ID of the referenced element is read. |
+| | elementId.attributeName | False | String | Name of the HTML attribute containing the ID. E.g., `href`. If it is null, the inner text of the HTML tag is used. Applicable only for HTML. |
+| | elementId.valueRegex | False | String | Regex with only one group to extract the ID from the attribute or text. |
+| | **elementType** | False | | Defines from where the type of the referenced element is read. It has the same parameters as **elementId**. Provide it only if the reference contains the element type. |
+| | **elementProject** | False | | Defines from where the project of the referenced element is read. It has the same parameters as **elementId**. Provide it only if the reference contains the project. |
+| | **elementReferenceUrlDetails** | False | List | Details to identify the web URL of an element written as plain text, e.g., an element link pasted in a comment. |
+| | elementWebUrlMatcher | True | String | Regex with only one group to match the web URL of an element. |
+| | elementIdRegex | True | String | Regex with only one group to extract the element ID from the matched web URL. |

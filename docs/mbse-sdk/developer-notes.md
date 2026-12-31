@@ -7,6 +7,7 @@ if: >-
 
 | SDK Server                                                                                                                                | OIM                 | Remarks                                                                                                                                                                                                                                                                                                                                 |
 |-------------------------------------------------------------------------------------------------------------------------------------------|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 1.8.0                                                                                                                                     | \>=7.241            | <ul><li>Added support for comment synchronization</li><li>Added support for adding and deleting files of an element</li><li>Added support for element references (mentions) in rich text</li><li>Added support for inline images in rich text</li><li>Added the qualified name of the parent package in the Get Element API</li></ul> |
 | 1.7.0                                                                                                                                     | \>=7.240            | <ul><li>Added 'Get types' and 'Get stereotype grouping' APIs to ease the usability of integration. These APIs enable automatic detection of element types based on the data created in the end system</li></ul> |
 | [1.6.0](https://opshubtrial-my.sharepoint.com/:f:/g/personal/support_opshub_com/IgDQ5-eZor_WSZ_OMD0AnpgNAct9hePsCUCzYrbrjoP5VMs?e=hsfMV0) | \>=7.238            | To enhance the Sync Performance: <br><ul><li>Made elementTypeIds parameter optional in [Get Elements Changed In Revision API](revision/get-elements-changed-in-revision.md).</li><li>Updated [Get Elements at Revision](revision/get-elements-at-revision.md) to POST method with request body and updated response structure</li></ul> |
 | [1.5.0](https://opshubtrial-my.sharepoint.com/:f:/g/personal/support_opshub_com/IgDVoYanXCKIR53wkZIGrnwyAb4YFw7Ub6LTzjd5ug1Zcm0?e=zbjYb1) | \>=7.237 and <7.238 | <ul><li>Added support for Project as an entity type</li></ul>                                                                                                                                                                                                                                                                           |
@@ -18,6 +19,27 @@ if: >-
 ---
 
 # Developer Notes
+## MBSE SDK Release 1.8.0
+**Breaking API changes**
+- Removed `commentElementMetadata` from the `comments` metadata of the [Get Element Type](metadata/element-type-get.md) API. Comments are now synchronized with the Comment APIs.
+
+**Backward Compatible Changes**
+- **Added support for comment synchronization**
+    - Added [Get Comments](comment/get-comments.md) API (`POST /mbse/api/1.0/comments/{elementId}/query`), with optional `commentIds` in the request body to get specific comments.
+    - Added [Add Comment](comment/add-comment.md) API (`POST /mbse/api/1.0/comments/{elementId}`).
+    - Added `COMMENTS` to the `expand` parameter of the [Get Element](element/element-get.md), [Query Elements](element/element-query.md), and [Get Elements at Revision](revision/get-elements-at-revision.md) APIs. It returns the `commentIds` of the element.
+- **Added support for adding and deleting files**
+    - Added [Add File](file/file-add.md) API (`POST /mbse/api/1.0/files/{elementId}`).
+    - Added [Delete File](file/file-delete.md) API (`DELETE /mbse/api/1.0/files/{elementId}`).
+- **Added support for element references (mentions) in rich text**
+    - Added `elementReference` to the [Get Element Type](metadata/element-type-get.md) API, which defines how an element reference is identified and written in the end system.
+    - Added `elementReferenceSupported` to the `comments` metadata.
+    - Added `isElementReferenceSupported` to the metadata of properties and tags in the [Get Properties](metadata/properties-list.md) and [Get Stereotypes](metadata/stereotype-details.md) APIs.
+- **Added support for inline images in rich text**
+    - Added `renderUrl` to the file object, for end systems which refer to a file in rich text with a URL other than `downloadUrl`.
+    - The `fileLocationUri` parameter of the [Get File](file/file-get.md) API can now be the reference of an inline image.
+- Added `parentPackageQualifiedName` to the response of the [Get Element](element/element-get.md) API.
+
 ## MBSE SDK Release 1.7.0
 **Breaking API changes**
 - Added the following new APIs to ease the usability of integration. These APIs enable automatic detection of element types based on the data created in the end system:

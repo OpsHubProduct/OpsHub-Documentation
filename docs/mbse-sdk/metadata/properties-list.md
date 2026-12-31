@@ -90,6 +90,7 @@ GET: /mbse/api/1.0/properties
     "isMandatory": true,
     "isMultiSelect": false,
     "isReadOnly": false,
+    "isElementReferenceSupported": false,
     "timeUnit": null,
     "dateFormat": null,
     "canBeSetAtElementCreateTime": true,
@@ -102,6 +103,7 @@ GET: /mbse/api/1.0/properties
     "isMandatory": false,
     "isMultiSelect": false,
     "isReadOnly": false,
+    "isElementReferenceSupported": false,
     "timeUnit": "DAYS",
     "dateFormat": null,
     "canBeSetAtElementCreateTime": true,
@@ -124,6 +126,7 @@ GET: /mbse/api/1.0/properties
 | isMandatory                  | True     | Boolean    | Indicates whether the property is mandatory. |
 | isMultiSelect                | True     | Boolean    | Indicates whether the property supports multiple values. |
 | isReadOnly                   | True     | Boolean    | Indicates whether the property is read-only. |
+| isElementReferenceSupported  | False    | Boolean    | Indicates whether other elements can be referenced (mentioned) in the value of the property. If `true`, `elementReference` must be provided in [Get Element Type](element-type-get.md). |
 | timeUnit                     | False    | Enum       | Applicable only for `TIME_UNIT` data type. |
 | dateFormat                   | False    | String     | Date format if property represents a date string. |
 | canBeSetAtElementCreateTime  | False    | Boolean    | Indicates whether the property can be set during element creation. |

@@ -44,7 +44,7 @@ GET: /mbse/api/1.0/elements/{elementId}
     ?projectId={projectId}
     &elementTypeId={elementTypeId}
     &branchId={branchId}
-    &expand=PROPERTIES,TAGS,FILES,RELATIONS
+    &expand=PROPERTIES,TAGS,FILES,RELATIONS,COMMENTS
     &properties={properties}
     &tags={tags}
 ```
@@ -61,14 +61,14 @@ GET: /mbse/api/1.0/elements/{elementId}
 
 ## URI Parameters
 
-| Name           | Mandatory | Type          | Description |
-|----------------|-----------|--------------|-------------|
-| projectId      | True      | String       | ID of the project. |
-| elementTypeId  | True      | String       | ID of the element type. |
-| branchId       | False     | String       | ID of the branch. If omitted, default branch behavior applies. |
-| expand         | False     | List<String> | Controls which additional information is included. Possible values: `PROPERTIES`, `TAGS`, `FILES`, `RELATIONS`. |
-| properties     | False     | List<String> | List of property IDs to include. Applicable only if `PROPERTIES` is included in `expand`. |
-| tags           | False     | List<String> | List of tag IDs to include. Applicable only if `TAGS` is included in `expand`. |
+| Name           | Mandatory | Type          | Description                                                                                                                 |
+|----------------|-----------|--------------|-----------------------------------------------------------------------------------------------------------------------------|
+| projectId      | True      | String       | ID of the project.                                                                                                          |
+| elementTypeId  | True      | String       | ID of the element type.                                                                                                     |
+| branchId       | False     | String       | ID of the branch. If omitted, default branch behavior applies.                                                              |
+| expand         | False     | List<String> | Controls which additional information is included. Possible values: `PROPERTIES`, `TAGS`, `FILES`, `RELATIONS`, `COMMENTS`. |
+| properties     | False     | List<String> | List of property IDs to include. Applicable only if `PROPERTIES` is included in `expand`.                                   |
+| tags           | False     | List<String> | List of tag IDs to include. Applicable only if `TAGS` is included in `expand`.                                              |
 
 ---
 
@@ -92,6 +92,9 @@ The `expand` parameter controls what additional data is returned:
 ### RELATIONS
 - Include element relations.
 
+### COMMENTS
+- Include `commentIds` present on the element.
+
 If `expand` is omitted, only base element metadata must be returned.
 
 ---
@@ -105,7 +108,7 @@ If `expand` is omitted, only base element metadata must be returned.
 2. If element does not exist:
     - Return HTTP `404 Not Found`.
 3. If `expand` is not provided:
-    - Do not return properties, tags, files, or relations.
+    - Do not return properties, tags, files, relations, or comment IDs.
 4. Respect filtering parameters (`properties`, `tags`).
 5. Do not return unrelated data.
 6. Response must strictly follow `MbseElement` structure.
@@ -128,6 +131,7 @@ If `expand` is omitted, only base element metadata must be returned.
   "createdDate": "2026-02-14T08:15:30.000Z",
   "updatedDate": "2026-02-14T10:10:15.000Z",
   "parentElementId": "package_1",
+  "parentPackageQualifiedName": "Model::System",
   "properties": {
     "status": "Approved",
     "version": "1.2"
@@ -149,6 +153,7 @@ If `expand` is omitted, only base element metadata must be returned.
       "fileName": "block-diagram.png",
       "filePath": "/attachments/block-diagram.png",
       "downloadUrl": "https://example.com/download/file_001",
+      "renderUrl": "https://example.com/files/file_001",
       "label": "Diagram",
       "contentType": "image/png",
       "contentLength": 204800,
@@ -156,6 +161,9 @@ If `expand` is omitted, only base element metadata must be returned.
       "fileType": "IMAGE",
       "lastModifiedDate": "2026-02-14T09:00:00.000Z"
     }
+  ],
+  "commentIds": [
+    "c1a2b3c4-0000-0000-0000-000000000001"
   ]
 }
 ```
@@ -166,22 +174,24 @@ If `expand` is omitted, only base element metadata must be returned.
 
 ### Element Object
 
-| Name            | Required | Type              | Description |
-|----------------|----------|-------------------|-------------|
-| elementId      | True     | String            | Unique element identifier. |
-| name           | False    | String            | Name of the element. |
-| elementTypeId  | True     | String            | ID of the element type. |
-| qualifiedName  | False    | String            | Fully qualified name. |
-| projectId      | True     | String            | Project ID. |
-| createdBy      | False    | String            | User who created the element. |
-| updatedBy      | False    | String            | User who last updated the element. |
-| createdDate    | False    | String (ISO-8601) | Creation timestamp. |
-| updatedDate    | False    | String (ISO-8601) | Last update timestamp. |
-| parentElementId| False    | String            | Parent element ID. |
-| properties     | False    | Map<String,Object>| Element properties (if expanded). |
-| tags           | False    | Map<String,Object>| Tagged values (if expanded). |
-| relations      | False    | List<Relation>    | Element relations (if expanded). |
-| files          | False    | List<File>        | Attached files (if expanded). |
+| Name            | Required | Type              | Description                                                              |
+|----------------|----------|-------------------|--------------------------------------------------------------------------|
+| elementId      | True     | String            | Unique element identifier.                                               |
+| name           | False    | String            | Name of the element.                                                     |
+| elementTypeId  | True     | String            | ID of the element type.                                                  |
+| qualifiedName  | False    | String            | Fully qualified name.                                                    |
+| projectId      | True     | String            | Project ID.                                                              |
+| createdBy      | False    | String            | User who created the element.                                            |
+| updatedBy      | False    | String            | User who last updated the element.                                       |
+| createdDate    | False    | String (ISO-8601) | Creation timestamp.                                                      |
+| updatedDate    | False    | String (ISO-8601) | Last update timestamp.                                                   |
+| parentElementId| False    | String            | Parent element ID.                                                       |
+| parentPackageQualifiedName | False | String | Fully qualified name of the nearest package containing the element. Owners which are not packages are skipped. It is null if there is no such package. |
+| properties     | False    | Map<String,Object>| Element properties (if expanded).                                        |
+| tags           | False    | Map<String,Object>| Tagged values (if expanded).                                             |
+| relations      | False    | List<Relation>    | Element relations (if expanded).                                         |
+| files          | False    | List<File>        | Attached files (if expanded).                                            |
+| commentIds     | False    | List<String>      | IDs of comments associated with the element (if `COMMENTS` is expanded). |
 
 ---
 
@@ -206,6 +216,7 @@ If `expand` is omitted, only base element metadata must be returned.
 | fileName         | True     | String | File name. |
 | filePath         | False    | String | File path. |
 | downloadUrl      | False    | String | File download URL. |
+| renderUrl        | False    | String | Reference of the file in a rich text value. Provide it only if it is different from `downloadUrl`. It must start with one of the `inlineFileUrlPrefix` values declared in [Get Element Type](../metadata/element-type-get.md). |
 | label            | False    | String | File label. |
 | contentType      | False    | String | MIME type. |
 | contentLength    | False    | Long   | File size in bytes. |

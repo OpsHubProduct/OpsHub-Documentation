@@ -260,6 +260,9 @@
         * Relation APIs
             * [Add Relation](docs/mbse-sdk/relation/create-relation.md)
             * [Delete Relation](docs/mbse-sdk/relation/delete-relation.md)
+        * Comment APIs
+            * [Get Comments](docs/mbse-sdk/comment/get-comments.md)
+            * [Add Comment](docs/mbse-sdk/comment/add-comment.md)
         * Branch APIs
             * [Get Branch](docs/mbse-sdk/branch/get-branch.md)
             * [Create Branch](docs/mbse-sdk/branch/create-branch.md)
@@ -267,6 +270,8 @@
             * [Merge Branch](docs/mbse-sdk/branch/merge-branch.md)
         * File APIs
             * [Get File](docs/mbse-sdk/file/file-get.md)
+            * [Add File](docs/mbse-sdk/file/file-add.md)
+            * [Delete File](docs/mbse-sdk/file/file-delete.md)
     * [Register Connectors](docs/mbse-sdk/register-connectors.md)
     * [Developer Notes](docs/mbse-sdk/developer-notes.md)
     * OIM Configuration for MBSE

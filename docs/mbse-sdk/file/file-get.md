@@ -11,6 +11,7 @@ This API retrieves the content of a file from the end system.
 MBSE Core uses this API to:
 
 * Download file content for attached files
+* Download inline images of rich text values
 * Retrieve binary file data for synchronization
 * Support file transfer between systems
 * Stream file content directly without storing intermediate copies
@@ -50,7 +51,7 @@ GET: /mbse/api/1.0/content
 Connector must implement:
 
 ```java
-void getFileContent(String fileLocationUri)
+void getFileContent(String projectId, String fileLocationUri)
 ```
 
 ### Method Behavior

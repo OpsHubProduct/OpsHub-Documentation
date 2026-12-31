@@ -40,7 +40,7 @@ POST: /mbse/api/1.0/elements/query
     ?projectIds={projectIds}
     &elementTypeIds={elementTypeIds}
     &branchId={branchId}
-    &expand=PROPERTIES,TAGS,FILES,RELATIONS
+    &expand=PROPERTIES,TAGS,FILES,RELATIONS,COMMENTS
     &properties={properties}
     &tags={tags}
     &pageNumber={pageNumber}
@@ -51,16 +51,16 @@ POST: /mbse/api/1.0/elements/query
 
 ## URI Parameters
 
-| Name | Mandatory | Type | Description |
-|------|-----------|------|-------------|
-| projectIds | Yes | List<String> | List of project IDs (comma-separated). |
-| elementTypeIds | Yes | List<String> | List of element type IDs. |
-| branchId | No | String | Branch ID. |
-| expand | No | List<String> | Controls additional data fetch. Values: `PROPERTIES`, `TAGS`, `FILES`, `RELATIONS`. |
-| properties | No | List<String> | List of property IDs to include (if PROPERTIES expanded). |
-| tags | No | List<String> | List of tag IDs to include (if TAGS expanded). |
-| pageNumber | Yes | Integer | 0-based page index. |
-| pageSize | Yes | Integer | Number of elements per page. |
+| Name | Mandatory | Type | Description                                                                                     |
+|------|-----------|------|-------------------------------------------------------------------------------------------------|
+| projectIds | Yes | List<String> | List of project IDs (comma-separated).                                                          |
+| elementTypeIds | Yes | List<String> | List of element type IDs.                                                                       |
+| branchId | No | String | Branch ID.                                                                                      |
+| expand | No | List<String> | Controls additional data fetch. Values: `PROPERTIES`, `TAGS`, `FILES`, `RELATIONS`, `COMMENTS`. |
+| properties | No | List<String> | List of property IDs to include (if PROPERTIES expanded).                                       |
+| tags | No | List<String> | List of tag IDs to include (if TAGS expanded).                                                  |
+| pageNumber | Yes | Integer | 0-based page index.                                                                             |
+| pageSize | Yes | Integer | Number of elements per page.                                                                    |
 
 ---
 
@@ -164,6 +164,7 @@ POST: /mbse/api/1.0/elements/query
 | TAGS | Include tags. Filter if `tags` provided. |
 | FILES | Include attached files. |
 | RELATIONS | Include relations. |
+| COMMENTS | Include `commentIds` present on the element. |
 
 If `expand` not provided:
 - Return only base element metadata.
@@ -191,7 +192,10 @@ If `expand` not provided:
       },
       "tags": {
         "criticality": "High"
-      }
+      },
+      "commentIds": [
+        "c1a2b3c4-0000-0000-0000-000000000001"
+      ]
     }
   ]
 }

@@ -48,9 +48,14 @@ Empty cells in the "Order of Implementation" column indicate optional APIs.
 | **Relation APIs**               |                                                                                     | Yes | 6                       | APIs to manage relationships between elements.                                                                                       |
 |                                 | [Add Relation](../relation/create-relation.md)                                      | Yes |                         | Creates a relation between elements.                                                                                                 |
 |                                 | [Delete Relation](../relation/delete-relation.md)                                   | Yes |                         | Deletes an existing relation.                                                                                                        |
-| **File APIs**                   |                                                                                     | Yes | 7                       | APIs to manage files between elements.                                                                                               |
-|                                 | [Get File Content](../file/file-get.md)                                             | Yes |                         | Reterives the File Content.                                                                                                          |
-| **Branch APIs** |                                                                                     | Optional* | 8                       | Required only if branch-based synchronization is enabled.                                                                            |
+| **File APIs**                   |                                                                                     | Yes | 7                       | APIs to manage files attached to elements.                                                                                               |
+|                                 | [Get File Content](../file/file-get.md)                                             | Yes |                         | Retrieves the content of a file.                                                                                                          |
+| | [Add File](../file/file-add.md) | Optional | | Attaches a file to an element. Required if files need to be synchronized to the end system. |
+| | [Delete File](../file/file-delete.md) | Optional | | Deletes a file attached to an element. Required if `deleteSupported` is `true` in the `files` metadata. |
+| **Comment APIs** |                                                                                      | Optional* | 8                       | Required only if comment synchronization is supported.                                                                               |
+| | [Get Comments](../comment/get-comments.md)                                          | Optional |                         | Retrieves comments associated with an element.                                                                                       |
+| | [Add Comment](../comment/add-comment.md)                                            | Optional |                         | Adds a new comment to an element.                                                                                                    |
+| **Branch APIs** |                                                                                     | Optional* | 9                       | Required only if branch-based synchronization is enabled.                                                                            |
 | | [Get Branch](../branch/get-branch.md)                                               | Optional |                         | Retrieves branch details.                                                                                                            |
 | | [Create Branch](../branch/create-branch.md)                                         | Optional |                         | Creates a new branch.                                                                                                                |
 | | [Delete Branch](../branch/delete-branch.md)                                         | Optional |                         | Deletes a branch.                                                                                                                    |
@@ -68,7 +73,8 @@ Empty cells in the "Order of Implementation" column indicate optional APIs.
 5. Element CRUD APIs
 6. Relation APIs
 7. File APIs
-8. Branch APIs (if applicable)
+8. Comment APIs (if applicable)
+9. Branch APIs (if applicable)
 
 
 This order ensures:

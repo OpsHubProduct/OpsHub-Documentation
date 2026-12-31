@@ -36,7 +36,7 @@ POST: /mbse/api/1.0/revisions/{revisionId}/elements
     ?projectId={projectId}
     &elementTypeIds={elementTypeIds}
     &branchId={branchId}
-    &expand=PROPERTIES,TAGS,FILES,RELATIONS
+    &expand=PROPERTIES,TAGS,FILES,RELATIONS,COMMENTS
     &tags={tags}
     &properties={properties}
 ```
@@ -53,14 +53,14 @@ POST: /mbse/api/1.0/revisions/{revisionId}/elements
 
 ## URI Parameters
 
-| Name           | Mandatory | Type          | Description                                                                                                                            |
-|----------------|-----------|--------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| projectId      | True      | String       | ID of the project.                                                                                                                     |
-| elementTypeIds | True      | List<String> | List of element Type Ids defined in `element-types` JSON configuration. Only changes related to these element types must be returned.  |
-| branchId       | False     | String       | ID of the branch. If omitted, default branch behavior of the end system should apply.                                                  |
-| expand         | False     | List<String> | Controls which additional information should be included in the response. Possible values: `PROPERTIES`, `TAGS`, `FILES`, `RELATIONS`. |
-| tags           | False     | List<String> | List of tag IDs to be included in the response. Applicable only if `TAGS` is included in `expand`.                                     |
-| properties     | False     | List<String> | List of property IDs to be included in the response. Applicable only if `PROPERTIES` is included in `expand`.                          |
+| Name           | Mandatory | Type          | Description                                                                                                                                        |
+|----------------|-----------|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| projectId      | True      | String       | ID of the project.                                                                                                                                 |
+| elementTypeIds | True      | List<String> | List of element Type Ids defined in `element-types` JSON configuration. Only changes related to these element types must be returned.              |
+| branchId       | False     | String       | ID of the branch. If omitted, default branch behavior of the end system should apply.                                                              |
+| expand         | False     | List<String> | Controls which additional information should be included in the response. Possible values: `PROPERTIES`, `TAGS`, `FILES`, `RELATIONS`, `COMMENTS`. |
+| tags           | False     | List<String> | List of tag IDs to be included in the response. Applicable only if `TAGS` is included in `expand`.                                                 |
+| properties     | False     | List<String> | List of property IDs to be included in the response. Applicable only if `PROPERTIES` is included in `expand`.                                      |
 
 ---
 
@@ -99,6 +99,9 @@ The `expand` parameter determines which additional fields are included:
 - `RELATIONS`
     - Include relations of the element.
 
+- `COMMENTS`
+    - Include `commentIds` present on the element.
+
 If `expand` is omitted, only base element metadata must be returned.
 
 ---
@@ -109,7 +112,7 @@ If `expand` is omitted, only base element metadata must be returned.
 2. Only elements specified in `elementIds` must be returned.
 3. If an element does not exist at the specified revision, it must not be returned.
 4. Filtering by `properties` and `tags` must be respected when provided.
-5. If `expand` is not specified, properties, tags, files, and relations must not be returned.
+5. If `expand` is not specified, properties, tags, files, relations, and comment IDs must not be returned.
 6. Response must not include data beyond what is requested.
 
 ---
@@ -163,6 +166,9 @@ The API returns a list of element objects.
           "fileType": "IMAGE",
           "lastModifiedDate": "2026-02-14T09:00:00.000Z"
         }
+      ],
+      "commentIds": [
+        "c1a2b3c4-0000-0000-0000-000000000001"
       ]
     }
   }
@@ -298,6 +304,7 @@ Therefore:
 | tags           | False    | Map<String,Object>| Tagged values (if expanded). |
 | relations      | False    | List<Relation>    | Element relations (if expanded). |
 | files          | False    | List<File>        | Files attached to element (if expanded). |
+| commentIds     | False    | List<String>      | IDs of comments associated with the element (if `COMMENTS` is expanded). |
 
 ---
 
@@ -322,6 +329,7 @@ Therefore:
 | fileName         | True     | String | Name of the file. |
 | filePath         | False    | String | Path of the file. |
 | downloadUrl      | False    | String | URL to download the file. |
+| renderUrl | False | String | Reference of the file in a rich text value, if it is different from `downloadUrl`. |
 | label            | False    | String | File label. |
 | contentType      | False    | String | MIME type. |
 | contentLength    | False    | Long   | File size in bytes. |

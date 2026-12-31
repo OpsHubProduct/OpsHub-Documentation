@@ -52,7 +52,7 @@ GET: /mbse/api/1.0/revisions
 | Name             | Mandatory | Type          | Description |
 |------------------|-----------|--------------|-------------|
 | projectId        | True      | String       | ID of the project for which revisions need to be fetched. |
-| elementTypeIds   | True      | List<String> | List of element type IDs defined in `element-types` JSON configuration. Only revisions affecting these element types must be returned. |
+| elementTypeIds   | False     | List<String> | List of element type IDs defined in `element-types` JSON configuration. If provided, only revisions affecting these element types should be returned. |
 | branchId         | False     | String       | ID of the branch from which revisions need to be retrieved. If omitted, default branch behavior of the end system should apply. |
 | afterTime        | False     | String       | Time filter in format `YYYY-MM-dd'T'HH:mm:ss.SSSX`. Returns revisions updated strictly after this time. If end system does not support filtering, return full data and MBSE Core will filter. |
 | beforeTime       | False     | String       | Time filter in format `YYYY-MM-dd'T'HH:mm:ss.SSSX`. Returns revisions updated strictly before this time. If end system does not support filtering, return full data and MBSE Core will filter. |
@@ -78,7 +78,7 @@ GET: /mbse/api/1.0/revisions
     - Time filtering → return complete data and allow MBSE Core to filter.
     - Branch filtering → apply default branch behavior.
 
-6. Only revisions affecting the provided `elementTypeIds` must be returned.
+6. If `elementTypeIds` is provided, only revisions affecting these element types should be returned. If it is omitted, return all revisions.
 7. This API must not return element-level change details. It only returns revision metadata.
 
 ---

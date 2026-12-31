@@ -89,6 +89,7 @@ GET: /mbse/api/1.0/stereotypes
         "isMandatory": false,
         "isMultiSelect": false,
         "isReadOnly": false,
+        "isElementReferenceSupported": false,
         "timeUnit": null,
         "dateFormat": null,
         "canBeSetAtElementCreateTime": true,
@@ -123,6 +124,7 @@ GET: /mbse/api/1.0/stereotypes
 | isMandatory                  | True     | Boolean    | Indicates whether the tag is mandatory. |
 | isMultiSelect                | True     | Boolean    | Indicates whether the tag supports multiple values. |
 | isReadOnly                   | True     | Boolean    | Indicates whether the tag is read-only. |
+| isElementReferenceSupported  | False    | Boolean    | Indicates whether other elements can be referenced (mentioned) in the value of the tag. If `true`, `elementReference` must be provided in [Get Element Type](element-type-get.md). |
 | timeUnit                     | False    | Enum       | Applicable only if `dataType = TIME_UNIT`. |
 | dateFormat                   | False    | String     | Date format if tag represents a date string. |
 | canBeSetAtElementCreateTime  | False    | Boolean    | Indicates whether the tag can be set at creation time. |
